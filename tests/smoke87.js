@@ -79,9 +79,14 @@ const ASTUB = fs.readFileSync(path.join(__dirname, 'fixtures/cs-admin-stub.js'),
 
   // 내 페이지
   const me = await open(await ctx.newPage(), 'me.html?order=o-ready'); await me.waitForFunction(() => window.ME_LOADED);
-  const cards = await me.$$eval('.ocard', c => c.map(x => x.querySelector('.badge').textContent + '|' + x.querySelector('.oact').textContent.trim() + '|' + (x.querySelector('.prog') ? 'prog' : '')));
+  const cards = await me.$$eval('.ocard', c => c.map(x => x.querySelector('.badge').textContent + '|' + x.querySelector('.oact').textContent.trim() + '|' + [...x.querySelectorAll('.st4 li')].map(l => l.classList.contains('done') ? 'd' : l.classList.contains('cur') ? 'c' : '-').join('')));
   const kick = await me.evaluate(() => window.__STUB_LOG.filter(l => l[0] === 'invoke:generate-exam').map(l => l[1].order_id));
-  check('내 페이지: 상태별 단추(응시 가능→응시하기 · 생성 중→진행 막대 · 결제 대기→결제 계속 · 리포트 완료→리포트 보기) · 생성 중 주문 깨우기', cards.join() === '응시 가능|응시하기|,문항 생성 중||prog,결제 대기|결제 계속|,리포트 완료|리포트 보기|' && kick.join() === 'o-gen', JSON.stringify([cards, kick]));
+  check('내 페이지: 상태별 단추·진행 단계(응시 가능→응시하기 · 생성 중→문항 생성 단계 · 결제 대기→결제 계속 · 리포트 완료→리포트 보기) · 생성 중 주문 깨우기', cards.join() === '응시 가능|응시하기|ddc-,문항 생성 중||dc--,결제 대기|결제 계속|c---,리포트 완료|리포트 보기|dddd' && kick.join() === 'o-gen', JSON.stringify([cards, kick]));
+  const kpis = await me.$$eval('#kpis .kpi', k => k.map(x => x.textContent.replace(/\s+/g, '')));
+  check('내 페이지: 지금 할 일 카드(응시 가능 우선) · 숫자 띠 4칸(평균 정답률 67%) · 리포트 점수 67%', /지금 할 일/.test(await me.textContent('#spot')) && /응시하기/.test(await me.textContent('#spot')) && kpis.length === 4 && /67%/.test(kpis[2]) && /67%/.test(await me.$eval('.ocard[data-status="submitted"] .score', e => e.textContent.replace(/\s+/g, ''))), JSON.stringify(kpis));
+  await me.click('#ofilter [data-f="done"]'); await me.waitForTimeout(150);
+  check('내 페이지: 리포트 거르기 → 1장', (await me.$$eval('#list .ocard', c => c.length)) === 1);
+  await me.click('#ofilter [data-f="all"]'); await me.waitForTimeout(150);
   check('내 페이지: 프로필 채움 · 포커스 주문 강조 · 머리말 로그인 링크', (await me.inputValue('#p-name')) === '테스트 학생' && (await me.$('.ocard.focus')) !== null && (await me.$eval('.ocard.focus', c => c.dataset.id)) === 'o-ready');
   await shot(me, 'cs87-me.png', { fullPage: true }); await me.close();
 
@@ -122,9 +127,11 @@ const ASTUB = fs.readFileSync(path.join(__dirname, 'fixtures/cs-admin-stub.js'),
   const ad = await ac.newPage(); ad.on('pageerror', e => errors.push('admin: ' + e.message));
   await ad.goto(base + 'admin/index.html', { waitUntil: 'load' }); await ad.waitForSelector('#shell:not([hidden])'); await ad.waitForTimeout(400);
   const stats = await ad.$$eval('.stat', s => s.map(x => x.textContent.replace(/\s+/g, '')));
-  check('운영진 개요: 통계 8칸(매출 10,100원·생성 중 1·실패 1) · 처리 중 2건 · 최근 리포트 1건', stats.length === 8 && /10,100원/.test(stats[1]) && (await ad.$$eval('#attn .oline', l => l.length)) === 2 && (await ad.$$eval('#recent .oline', l => l.length)) === 1, JSON.stringify(stats));
-  const green = await ad.evaluate(() => getComputedStyle(document.querySelector('.stat.hot')).backgroundColor);
-  check('운영진 테마: 강조색이 파란색 아님(녹색)', /rgb\(15, 123, 95\)/.test(green), green);
+  check('운영진 개요: 숫자 띠 6칸(오늘 1·생성 중 1·실패 1·평균 정답률 71%) · 처리 중 2건 · 최근 리포트 1건', stats.length === 6 && /^오늘신청1건/.test(stats[0]) && /^생성중1건/.test(stats[2]) && /^생성실패1건/.test(stats[3]) && /71%/.test(stats[5]) && (await ad.$$eval('#attn .oline', l => l.length)) === 2 && (await ad.$$eval('#recent .oline', l => l.length)) === 1, JSON.stringify(stats));
+  const rev = (await ad.textContent('#rev')).replace(/\s+/g, ''), fun = await ad.$$eval('#funnel .fsteps b', b => b.map(x => x.textContent.replace(/\s+/g, '')));
+  check('운영진 개요: 매출 카드 10,100원 · 14일 막대 14개 · 진행 단계 4칸(결제 3 → 리포트 1, 33%)', /이번달매출누적10,100원10,100원결제3건/.test(rev) && (await ad.$$eval('#rev rect', r => r.length)) === 14 && fun.length === 4 && fun[0].startsWith('3건') && /^1건·33%/.test(fun[3]), JSON.stringify([rev, fun]));
+  const green = await ad.evaluate(() => [getComputedStyle(document.querySelector('#rev')).backgroundColor, getComputedStyle(document.querySelector('.fbar i')).backgroundColor].join(' '));
+  check('운영진 테마: 강조색이 파란색 아님(짙은 녹색 카드 · 녹색 막대)', /rgb\(13, 58, 45\) rgb\(15, 123, 95\)/.test(green), green);
   await ad.click('[data-view="orders"]'); await ad.waitForTimeout(300);
   check('운영진 주문: 3줄 · 실패 거르기 1줄', (await ad.$$eval('#orders-tb tbody tr', r => r.length)) === 3 && (await ad.click('#status-filter [data-s="failed"]'), await ad.waitForTimeout(300), (await ad.$$eval('#orders-tb tbody tr', r => r.length)) === 1));
   await ad.click('#status-filter [data-s=""]'); await ad.waitForTimeout(300); await ad.click('#orders-tb tbody tr'); await ad.waitForTimeout(400);

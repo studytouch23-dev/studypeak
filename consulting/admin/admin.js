@@ -17,21 +17,47 @@
   document.querySelectorAll('.sb nav button').forEach(b => b.addEventListener('click', () => show(b.dataset.view)));
   function show(v) { document.querySelectorAll('.sb nav button').forEach(b => b.classList.toggle('on', b.dataset.view === v)); document.querySelectorAll('.view').forEach(s => s.hidden = s.id !== 'v-' + v); if (v === 'orders') loadOrders(); if (v === 'users') loadUsers(); if (v === 'home') loadHome(); }
 
-  // ── 개요 ──
+  // ── 개요: 매출 카드(14일 막대) · 진행 깔때기 · 숫자 띠 · 처리 중/최근 리포트 ──
+  const day = d => { const x = new Date(d); return `${x.getFullYear()}-${x.getMonth() + 1}-${x.getDate()}`; };
+  const PAID = ['paid', 'generating', 'ready', 'in_progress', 'submitted', 'failed'];   // 결제가 살아 있는 주문(환불·취소 제외)
+  function revCard(s, all) {
+    const now = new Date(), days = [...Array(14)].map((_, i) => { const d = new Date(now); d.setDate(now.getDate() - 13 + i); return d; });
+    const sum = Object.fromEntries(days.map(d => [day(d), 0]));
+    all.filter(o => o.paid_at && PAID.includes(o.status)).forEach(o => { const k = day(o.paid_at); if (k in sum) sum[k] += Number(o.amount || 0); });
+    const vals = days.map(d => sum[day(d)]), max = Math.max(1, ...vals), W = 14 * 20, H = 64;
+    const bars = vals.map((v, i) => { const h = v ? Math.max(4, Math.round(v / max * (H - 6))) : 2; return `<rect class="growy" x="${i * 20 + 3}" y="${H - h}" width="14" height="${h}" rx="3" fill="${i === 13 ? '#9BE3C6' : v ? 'rgba(255,255,255,.55)' : 'rgba(255,255,255,.14)'}" style="--d:${i * 25}ms"><title>${days[i].getMonth() + 1}/${days[i].getDate()} · ${won(v)}원</title></rect>`; }).join('');
+    const paid = all.filter(o => PAID.includes(o.status)), avg = paid.length ? Math.round(paid.reduce((a, o) => a + Number(o.amount || 0), 0) / paid.length) : 0, last14 = vals.reduce((a, v) => a + v, 0);
+    $('#rev').innerHTML = `<div class="ttl"><b>이번 달 매출</b><span>누적 ${won(s.revenue_total)}원</span></div>
+      <div class="big">${won(s.revenue_month)}<small>원</small></div>
+      <p class="cap">결제 ${paid.length}건 · 객단가 ${won(avg)}원 · 최근 14일 ${won(last14)}원</p>
+      <div class="chart"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="최근 14일 결제 금액">${bars}</svg><div class="axis"><span>${days[0].getMonth() + 1}/${days[0].getDate()}</span><span>최근 14일 결제</span><span>오늘</span></div></div>`;
+  }
+  function funnel(all) {
+    const live = all.filter(o => PAID.includes(o.status) || o.status === 'refunded'), n = live.length;
+    const steps = [['결제 완료', n], ['문항 준비', live.filter(o => ['ready', 'in_progress', 'submitted'].includes(o.status)).length], ['응시 시작', live.filter(o => ['in_progress', 'submitted'].includes(o.status)).length], ['리포트 완료', live.filter(o => o.status === 'submitted').length]];
+    $('#funnel').innerHTML = `<div class="ph"><h2>진행 단계</h2><span class="cnt">결제 기준 ${n}건</span></div><ol class="fsteps">${steps.map(([k, v], i) => { const p = n ? Math.round(v / n * 100) : 0; return `<li><div class="fk"><span><em>${i + 1}</em>${k}</span><b>${v}<small>건 · ${p}%</small></b></div><div class="fbar"><i class="grow" style="--w:${p}%;--d:${i * 70}ms"></i></div></li>`; }).join('')}</ol>
+      <p class="fnote">${n ? (steps[1][1] < n ? `문항 준비 전 ${n - steps[1][1]}건(생성 중·실패·환불 포함)` : '결제한 진단은 모두 문항이 준비됐습니다') : '아직 결제된 진단이 없습니다'}</p>`;
+  }
   async function loadHome() {
     try {
       const s = await DB.rpc('cs_admin_stats');
-      $('#stats').innerHTML = [
-        ['오늘 신청', s.orders_today, '건', ''], ['이번 달 매출', won(s.revenue_month), '원', 'hot'], ['누적 매출', won(s.revenue_total), '원', ''], ['가입자', s.users, '명', ''],
-        ['생성 중', s.generating, '건', s.generating ? 'alert' : ''], ['생성 실패', s.failed, '건', s.failed ? 'alert' : ''], ['응시 대기', s.ready, '건', ''], ['리포트 완료', s.submitted, '건', ''],
-      ].map(([k, v, u, c]) => `<div class="stat ${c}"><div class="k">${k}</div><div class="v">${v}<small>${u}</small></div></div>`).join('');
-      $('#n-orders').textContent = s.orders_total || ''; $('#n-users').textContent = s.users || '';
       const all = await DB.rpc('cs_admin_orders', { p_status: null, p_q: null, p_limit: 200 });
-      const line = o => `<div class="oline" data-open="${o.id}"><span class="badge ${o.status}">${ST[o.status] || o.status}</span><span><b>${esc(o.user_name || o.user_email || '')}</b><small>${esc(o.title)}${o.status === 'generating' || o.status === 'paid' ? ` · ${o.jobs_done}/${o.jobs_total} 영역` : ''}${o.status === 'submitted' ? ` · ${o.score_pct}%` : ''}</small></span><span class="r">${fmt(o.submitted_at || o.paid_at || o.created_at)}</span></div>`;
+      const sub = all.filter(o => o.score_pct != null), avgPct = sub.length ? Math.round(sub.reduce((a, o) => a + o.score_pct, 0) / sub.length) : null;
+      $('#today').textContent = new Date().toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' });
+      revCard(s, all); funnel(all);
+      $('#stats').innerHTML = [
+        ['오늘 신청', s.orders_today, '건', `전체 ${s.orders_total || 0}건`, ''], ['가입자', s.users, '명', '학생·운영진 포함', ''],
+        ['생성 중', s.generating, '건', '보통 1~3분', s.generating ? 'warn' : ''], ['생성 실패', s.failed, '건', s.failed ? '상세에서 이어가기' : '없음', s.failed ? 'bad' : ''],
+        ['응시 대기', s.ready, '건', '문항 준비 완료', ''], ['평균 정답률', avgPct == null ? '–' : avgPct, avgPct == null ? '' : '%', `리포트 ${s.submitted || 0}건 기준`, ''],
+      ].map(([k, v, u, c, cls]) => `<div class="stat ${cls}"><div class="k">${k}</div><div class="v">${v}<small>${u}</small></div><div class="c">${c}</div></div>`).join('');
+      $('#n-orders').textContent = s.orders_total || ''; $('#n-users').textContent = s.users || '';
+      const line = o => `<div class="oline" data-open="${o.id}"><span class="badge ${o.status}">${ST[o.status] || o.status}</span><span><b>${esc(o.user_name || o.user_email || '')}</b><small>${esc(o.title)}${o.status === 'generating' || o.status === 'paid' ? ` · ${o.jobs_done}/${o.jobs_total} 영역` : ''}</small></span><span class="r">${o.status === 'submitted' && o.score_pct != null ? `<b class="pct">${o.score_pct}<small>%</small></b>` : ''}${fmt(o.submitted_at || o.paid_at || o.created_at)}</span></div>`;
       const attn = all.filter(o => ['paid', 'generating', 'failed'].includes(o.status));
       $('#attn').innerHTML = attn.length ? attn.map(line).join('') : '<p class="empty">처리 중이거나 실패한 주문이 없습니다.</p>';
+      $('#attn-n').textContent = attn.length ? attn.length + '건' : '';
       const recent = all.filter(o => o.status === 'submitted').slice(0, 8);
       $('#recent').innerHTML = recent.length ? recent.map(line).join('') : '<p class="empty">아직 제출된 리포트가 없습니다.</p>';
+      $('#recent-n').textContent = recent.length ? recent.length + '건' : '';
       cache = Object.fromEntries(all.map(o => [o.id, o]));
     } catch (e) { toast(e.message); }
   }
