@@ -90,12 +90,14 @@
 
 <section id="builder"><div class="wrap" id="builder-root">
   <h2 class="rv">진단 설계</h2>
-  <p class="sub rv" style="--i:1">과목과 정밀도를 고르고 영역에 표시하면 문항 수, 소요 시간, 측정 오차, 응시료가 바로 계산됩니다. 그 구성 그대로 신청하면 됩니다.</p>
+  <p class="sub rv" style="--i:1">학년과 과목을 고르고, 난도와 정밀도를 정한 뒤 영역에 표시하면 문항 수, 소요 시간, 측정 오차, 응시료가 바로 계산됩니다. 결제가 끝나면 그 구성대로 문항이 만들어집니다.</p>
   <div class="bgrid">
     <div>
+      <div class="gline"><span class="glab">학년</span><div class="chips grades" id="grades"></div></div>
       <div class="tabs" role="tablist" id="tabs"></div>
       <div class="tools">
         <label id="curr-wrap" hidden>교육과정 <select id="curr"><option value="2022">2022 개정 (현 고1·고2)</option><option value="2015">2015 개정 (현 고3·N수)</option></select></label>
+        <label>난도 <span class="lvl" id="diff"></span></label>
         <label>정밀도 <span class="lvl" id="level"></span></label>
       </div>
       <p id="subj-note" style="font-size:13px;color:var(--mute);margin:0 0 10px"></p>
@@ -105,6 +107,7 @@
     </div>
     <aside class="panel" aria-live="polite">
       <h3>내 진단 구성</h3>
+      <p class="meta" id="sel-meta"></p>
       <div class="sel" id="sel"></div>
       <div class="kv">
         <div><b class="num" id="k-n">0</b>문항</div>
@@ -113,10 +116,10 @@
       </div>
       <div class="acc" id="acc"></div>
       <div class="actions">
-        <button class="btn pri" id="apply-btn" disabled>이 구성으로 신청</button>
+        <button class="btn pri" id="apply-btn" disabled>이 구성으로 결제하고 신청</button>
         <button class="btn sec" id="copy-btn" disabled>구성 요약 복사</button>
       </div>
-      <p class="fine">응시료는 기본료 3,000원에 문항당 단가(국어 700원, 수학 900원)를 더한 값이고, 25문항째부터 단가가 내려갑니다. 전 영역은 수능형 고정 구성입니다.</p>
+      <p class="fine">응시료는 문항당 165원(100원 단위 반올림)입니다. 30문항 5,000원, 60문항 9,900원. 결제 뒤 문항이 만들어지고, 내 페이지에서 응시하면 바로 리포트가 나옵니다.</p>
     </aside>
   </div>
 </div></section>
@@ -153,7 +156,7 @@
 
 <section id="pricing"><div class="wrap">
   <h2 class="rv">범위를 좁힐수록 싸집니다</h2>
-  <p class="sub rv" style="--i:1">기본료 3,000원에 문항당 단가를 더합니다. 문항이 많아지면 단가가 내려갑니다. 대표 구성의 응시료입니다.</p>
+  <p class="sub rv" style="--i:1">문항당 165원. 기본료도 가입비도 없습니다. 대표 구성의 응시료입니다.</p>
   <table class="pt rv" id="price-table">
     <thead><tr><th>구성</th><th>정밀도</th><th class="r">문항</th><th class="r">시간</th><th class="r">오차</th><th class="r">응시료</th></tr></thead>
     <tbody></tbody>
@@ -204,17 +207,17 @@
   <h2 class="rv">자주 묻는 질문</h2>
   <div class="faq">
     <details><summary>세부 영역 하나만 보면 문항이 너무 적지 않나요?</summary><div class="a">그래서 범위를 좁힐수록 그 범위에 문항을 몰아 넣습니다. 현대시 하나만 봐도 표준 12문항, 정밀 20문항을 씁니다. 전 영역 시험에서 현대시는 서너 문항이니 서너 배 이상입니다. 설계기가 문항 수에 따른 오차를 함께 보여 줍니다.</div></details>
-    <details><summary>문제는 누가 만드나요?</summary><div class="a">스터디피크의 유형 체계(국어 마스터 유형, 수학 마스터 유형표)에 맞춰 AI가 문항을 생성하고 검증한 뒤 담당 강사가 검수합니다. 그래서 같은 영역이라도 매번 다른 문항으로 재진단할 수 있습니다.</div></details>
-    <details><summary>어느 학년이 볼 수 있나요?</summary><div class="a">중학생부터 고3·N수생까지입니다. 수학은 교육과정을 골라 과목 이름을 맞출 수 있고, 국어는 학년에 맞는 난도로 구성합니다.</div></details>
-    <details><summary>응시는 어떻게 하나요?</summary><div class="a">문제지를 인쇄해 종이로 풀고, 문항마다 답과 확신도를 화면에 한 번씩 기록합니다. 다 풀고 한꺼번에 입력하는 방식이 아니라서 문항별 풀이 시간이 남습니다. 집에서 보는 온라인 응시가 기본입니다.</div></details>
-    <details><summary>리포트는 언제, 어떤 형태로 오나요?</summary><div class="a">응시 후 영업일 기준 이틀 안에 PDF로 보내 드립니다. 학생용과 학부모용 설명이 함께 들어 있습니다.</div></details>
+    <details><summary>문제는 누가 만드나요?</summary><div class="a">결제가 끝나면 고른 학년·영역·난도에 맞춰 AI가 문항을 새로 만들고 정답을 한 번 더 검산합니다. 운영진이 문항을 확인할 수 있고, 같은 영역이라도 매번 다른 문항으로 재진단할 수 있습니다.</div></details>
+    <details><summary>어느 학년이 볼 수 있나요?</summary><div class="a">중1부터 고3·N수생까지입니다. 설계기에서 학년을 고르면 그 학년의 과목과 단원이 나오고, 난도는 기본·표준·심화 세 단계에서 고릅니다. 고등 수학은 2022·2015 교육과정을 바꿀 수 있습니다.</div></details>
+    <details><summary>응시는 어떻게 하나요?</summary><div class="a">문항이 준비되면 내 페이지에 "응시하기"가 열립니다. 화면에 한 문항씩 나오고, 답과 확신도(확신·애매·찍기)를 고르면 다음 문항으로 넘어갑니다. 문항마다 시간이 따로 기록되고, 중간에 나가면 이어서 풀 수 있습니다. 수학은 종이에 풀고 답만 고르면 됩니다.</div></details>
+    <details><summary>리포트는 언제, 어떤 형태로 오나요?</summary><div class="a">제출하는 순간 내 페이지에 리포트가 열립니다. 영역별 정답률, 문항별 풀이 시간, 확신도별 정답률, 틀린 문항의 해설이 들어 있고 인쇄하면 PDF로 저장됩니다.</div></details>
     <details><summary>진단만 받고 컨설팅은 안 해도 되나요?</summary><div class="a">됩니다. 컨설팅은 리포트를 받은 뒤 선택하는 별도 단계이고, 신청하지 않으면 따로 연락하지 않습니다.</div></details>
   </div>
 </div></section>
 </main>
 
 <div class="band"><div class="wrap">
-  <div><h2>어느 영역부터 볼지 정해지셨나요</h2><p>고른 영역 그대로 신청됩니다. 구성은 확인 연락에서 함께 조정합니다.</p></div>
+  <div><h2>어느 영역부터 볼지 정해지셨나요</h2><p>고른 영역 그대로 문항이 만들어집니다. 결제 뒤 보통 몇 분 안에 응시할 수 있습니다.</p></div>
   <a class="btn ghost" href="#builder">진단 설계하기</a>
 </div></div>
 <footer class="site"></footer>
@@ -238,13 +241,9 @@
   document.querySelectorAll('.prec > div').forEach((d, i) => {
     const n = Object.values(C.levels)[i].n.kor; d.querySelector('.dots').innerHTML = Array.from({ length: 20 }, (_, j) => `<i class="${j < n ? 'on' : ''}" style="--i:${j}"></i>`).join('');
   });
-  const rows = [
-    ['현대시만', 'kor', 'standard', 1, 1.5], ['운문만 (현대시 + 고전시가)', 'kor', 'standard', 2, 1.5], ['현대시만', 'kor', 'precise', 1, 1.5],
-    ['문학 전체 (세부 5개)', 'kor', 'standard', 5, 1.5], ['국어 전 영역 (수능형 45문항)', 'kor', null, 0, 0],
-    ['미적분Ⅰ 미분만', 'math', 'standard', 1, 3.5], ['미적분Ⅰ 전체 (세부 3개)', 'math', 'standard', 3, 3.5], ['공통수학1 전체 (세부 4개)', 'math', 'standard', 4, 3.2]
-  ].map(([name, s, lv, leaves, mpi]) => {
-    const n = lv ? C.levels[lv].n[s] * leaves : C.subjects[s].full.n, min = lv ? Math.round(n * mpi) : C.subjects[s].full.min;
-    return `<tr class="${name === '운문만 (현대시 + 고전시가)' ? 'hi' : ''}"><td>${name}</td><td>${lv ? C.levels[lv].name : '수능형'}</td><td class="r num">${n}</td><td class="r num">${min}분</td><td class="r num">±${P.se(n).toFixed(0)}%p</td><td class="r num won">${won(P.total(s, n))}원</td></tr>`;
+  const rows = window.PRICE_ROWS.filter(r => r.home).map(r => {
+    const q = P.quote(r.spec);
+    return `<tr class="${r.hi ? 'hi' : ''}"><td>${r.name}</td><td>${C.grades[r.spec.grade].name} · ${q.isFull ? '수능형' : C.levels[r.spec.level].name}</td><td class="r num">${q.n}</td><td class="r num">${q.min}분</td><td class="r num">±${q.seAll.toFixed(0)}%p</td><td class="r num won">${won(q.price)}원</td></tr>`;
   });
   document.querySelector('#price-table tbody').innerHTML = rows.join('');
 })();

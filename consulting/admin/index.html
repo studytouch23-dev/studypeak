@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>운영진 | 스터디피크 진단 컨설팅</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy/Paperlogy.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<div class="shell" id="shell" hidden>
+  <aside class="sb">
+    <a class="brand" href="../index.html"><i></i>스터디피크<span>진단 컨설팅 운영</span></a>
+    <nav>
+      <button type="button" data-view="home" class="on">개요</button>
+      <button type="button" data-view="orders">주문 <em id="n-orders"></em></button>
+      <button type="button" data-view="users">가입자 <em id="n-users"></em></button>
+    </nav>
+    <div class="sbfoot">
+      <p id="who"></p>
+      <a href="../me.html">내 페이지</a> · <button type="button" id="out" class="lnk">로그아웃</button>
+    </div>
+  </aside>
+  <main class="main">
+    <section class="view" id="v-home">
+      <header class="vh"><h1>개요</h1><p>오늘 신청, 매출, 지금 만들어지고 있는 진단, 확인이 필요한 실패 건을 한눈에 봅니다.</p><button type="button" class="btn" id="refresh">새로 고침</button></header>
+      <div class="stats" id="stats"></div>
+      <div class="two">
+        <section class="card"><h2>지금 처리 중 · 확인 필요</h2><div class="olist" id="attn"></div></section>
+        <section class="card"><h2>최근 제출된 리포트</h2><div class="olist" id="recent"></div></section>
+      </div>
+    </section>
+    <section class="view" id="v-orders" hidden>
+      <header class="vh"><h1>주문</h1><p>누가 무엇을 신청했고 어디까지 진행됐는지. 줄을 누르면 상세가 열립니다.</p></header>
+      <div class="tools">
+        <div class="seg" id="status-filter">
+          <button type="button" data-s="" class="on">전체</button><button type="button" data-s="paid,generating">생성 중</button><button type="button" data-s="ready,in_progress">응시 가능</button><button type="button" data-s="submitted">제출</button><button type="button" data-s="failed">실패</button><button type="button" data-s="pending">미결제</button><button type="button" data-s="refunded">환불</button>
+        </div>
+        <input id="q" type="search" placeholder="이름 · 이메일 · 주문번호 검색">
+      </div>
+      <table class="tb" id="orders-tb"><thead><tr><th>주문번호</th><th>학생</th><th>내용</th><th class="r">금액</th><th>상태</th><th class="r">생성</th><th class="r">점수</th><th>신청</th></tr></thead><tbody></tbody></table>
+    </section>
+    <section class="view" id="v-users" hidden>
+      <header class="vh"><h1>가입자</h1><p>가입한 계정과 결제 이력. 운영진 지정은 여기서 합니다.</p></header>
+      <div class="tools"><input id="uq" type="search" placeholder="이름 · 이메일 · 연락처 검색"></div>
+      <table class="tb" id="users-tb"><thead><tr><th>이름</th><th>이메일</th><th>연락처</th><th>학년</th><th class="r">주문</th><th class="r">결제 합계</th><th>가입</th><th>권한</th></tr></thead><tbody></tbody></table>
+    </section>
+  </main>
+  <aside class="drawer" id="drawer" hidden>
+    <div class="dh"><div><span class="badge" id="d-status"></span><h2 id="d-title"></h2><p id="d-sub"></p></div><button type="button" class="x" id="d-close" aria-label="닫기">×</button></div>
+    <div class="dbody" id="d-body"></div>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+</div>
+<main class="gate" id="gate"><div class="card"><h1>운영진 페이지</h1><p id="g-p">확인 중…</p><p><a href="../me.html">내 페이지로</a></p></div></main>
+<div class="toast" id="toast"></div>
+<script>window.__LOGIN_URL = '../login.html';</script>
+<script src="../js/catalog.js"></script>
+<script src="../js/db.js"></script>
+<script src="admin.js"></script>
+</body></html>

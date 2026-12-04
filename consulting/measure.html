@@ -49,7 +49,7 @@
   const C = window.CATALOG, k = C.levels.standard.n;
   const tree = document.getElementById('tree');
   tree.innerHTML = Object.entries(C.subjects).map(([key, s], i) => {
-    const groups = s.curricula ? s.curricula['2022'] : s.groups;
+    const groups = window.CAT.groups(key, 'h1', '2022');
     return `<div class="rv" style="--i:${i}"><h3>${s.name}</h3>${groups.map(g => `<div class="g"><b>${g.name} <span style="background:none;color:var(--mute);padding:0">(${Math.round(k[key] * g.mpi)}분)</span></b>${g.areas.map(a => `<span>${a.name}</span>`).join('')}</div>`).join('')}</div>`;
   }).join('');
   document.querySelectorAll('#tree .rv').forEach(el => el.classList.add('in'));
