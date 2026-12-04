@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>측정 항목 | 스터디피크 진단 컨설팅</title>
+<meta name="description" content="국어·영어·수학에서 무엇을 어떤 단위로 측정하는지. 네 가지 지표와 과목별 영역 지도.">
+<meta property="og:title" content="측정 항목 | 스터디피크 진단 컨설팅">
+<meta property="og:description" content="국어·영어·수학에서 무엇을 어떤 단위로 측정하는지. 네 가지 지표와 과목별 영역 지도.">
+<meta property="og:image" content="https://www.studypeak.co.kr/og.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<header class="site"></header>
+<div class="page-head"><div class="wrap"><p class="lead-in">측정 항목</p><h1 class="rv">무엇을, 어떤 단위로 재는가</h1><p class="sub rv" style="--i:1">문항 하나에서 네 가지를 기록하고, 과목마다 다른 영역 지도 위에 올립니다. 아래 영역은 설계기에서 그대로 고를 수 있습니다.</p></div></div>
+<main>
+<section class="tight"><div class="wrap">
+  <h2 class="rv">문항마다 기록하는 네 가지</h2>
+  <div class="four" style="margin-top:28px">
+    <div class="rv"><b>01</b><h3>정답률</h3><p>세부 영역 × 문항 유형 칸마다 따로 계산합니다. 평균 한 줄이 아니라 칸 단위입니다.</p></div>
+    <div class="rv" style="--i:1"><b>02</b><h3>풀이 시간</h3><p>문항마다 기록하므로 문항별 초 단위 시간이 남습니다. 기준 시간 초과 여부를 표시합니다.</p></div>
+    <div class="rv" style="--i:2"><b>03</b><h3>확신도</h3><p>확신·애매·찍기. 찍어서 맞힌 문항을 실력에서 분리합니다.</p></div>
+    <div class="rv" style="--i:3"><b>04</b><h3>측정 오차</h3><p>문항 수에서 계산한 오차를 숫자 옆에 적습니다. 8문항 ±18%p, 12문항 ±14%p, 20문항 ±11%p.</p></div>
+  </div>
+</div></section>
+<section style="background:var(--bg2)"><div class="wrap">
+  <h2 class="rv">과목별 영역 지도</h2>
+  <p class="sub rv" style="--i:1">설계기에서 고르는 단위입니다. 괄호 안 분은 세부 영역 하나를 표준 정밀도로 볼 때의 소요 시간입니다.</p>
+  <div class="tree" id="tree"></div>
+  <p class="cap" style="margin-top:14px">수학은 2022 개정(현 고1·고2) 기준이며, 설계기에서 2015 개정(현 고3·N수) 과목명으로 바꿀 수 있습니다. 영어 영역 구성은 담당 선생님 확인 후 확정합니다.</p>
+</div></section>
+<section class="tight"><div class="wrap">
+  <h2 class="rv">문항 유형이란</h2>
+  <div class="prose rv" style="--i:1">
+    <p>같은 "현대시"라도 표현상 특징을 묻는 문항과 &lt;보기&gt;를 적용하는 문항은 다른 실력을 씁니다. 그래서 리포트는 세부 영역(행)과 문항 유형(열)을 교차한 매트릭스로 정답률을 보여 줍니다.</p>
+    <p>국어는 엄태욱 국어연구소와 함께 정리한 마스터 유형 22종(독서 9 · 문학 8 · 문법 5)을 씁니다. 수학은 스터디피크 마스터 유형표(초 350 · 중 387 · 고 734 유형)에서 단원별 유형을 가져옵니다. 영어는 문항 종류(빈칸·순서·삽입 등)가 곧 유형입니다.</p>
+  </div>
+  <div class="cta-row" style="margin-top:36px"><a class="btn pri arrow" href="index.html#builder">진단 설계하기</a><a class="btn sec" href="pricing.html">가격 보기</a></div>
+</div></section>
+</main>
+<footer class="site"></footer>
+<script src="js/catalog.js"></script>
+<script src="js/site.js"></script>
+<script>
+(function(){
+  const C = window.CATALOG, k = C.levels.standard.n;
+  const tree = document.getElementById('tree');
+  tree.innerHTML = Object.entries(C.subjects).map(([key, s], i) => {
+    const groups = s.curricula ? s.curricula['2022'] : s.groups;
+    return `<div class="rv" style="--i:${i}"><h3>${s.name}</h3>${groups.map(g => `<div class="g"><b>${g.name} <span style="background:none;color:var(--mute);padding:0">(${Math.round(k[key] * g.mpi)}분)</span></b>${g.areas.map(a => `<span>${a.name}</span>`).join('')}</div>`).join('')}</div>`;
+  }).join('');
+  document.querySelectorAll('#tree .rv').forEach(el => el.classList.add('in'));
+})();
+</script>
+</body></html>

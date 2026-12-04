@@ -1,51 +1,59 @@
 ---
 name: consulting-dev
-description: 스터디피크 진단 컨설팅 페이지(consulting/index.html) 개발 가이드. 영역별 진단 설계기·가격·신청 폼·리포트 샘플 차트를 고치거나 늘릴 때 먼저 읽는다. 카탈로그 구조, 계산 규칙, 디자인 토큰, 테스트(smoke86) 실행법, 하지 말 것.
+description: 스터디피크 진단 컨설팅 사이트(consulting/) 개발 가이드. 설계기·정밀도·가격·AI 비용·신청 폼·샘플 차트·로그인·하위 페이지를 고치거나 늘릴 때 먼저 읽는다. 파일 지도, 카탈로그 구조, 계산 규칙, 디자인 토큰, 테스트(smoke86) 실행법, 하지 말 것.
 ---
 
-# 진단 컨설팅 페이지 개발 가이드
+# 진단 컨설팅 사이트 개발 가이드
 
-`consulting/index.html` 한 파일(CSS+HTML+JS, ~46KB). 외부 의존성은 Pretendard CDN(jsdelivr)만. 빌드 없음.
-기획·점검표·레퍼런스는 `consulting/PLAN.md`를 먼저 읽을 것.
+`consulting/` 폴더, 정적 파일 여섯 쪽(`index about measure pricing login policy`) + `css/site.css` + `js/{catalog,builder,charts,site}.js`. 빌드 없음.
+외부 의존성은 Pretendard CDN과 `login.html`의 supabase-js(jsdelivr)뿐. 기획·점검표·가격 근거는 `consulting/PLAN.md`를 먼저 읽을 것.
 
-## 코드 지도 (파일 안 `/* ═══ 섹션명 ═══ */` 주석으로 검색)
+## 파일 지도
 
-| 섹션 | 내용 |
+| 파일 | 내용 |
 |---|---|
-| 토큰(`:root`) | 종이색·먹색·퍼플(강조 하나)·리포트 면(딥 그린+골드). 메인 `index.html` 토큰과 같은 값 |
-| `CATALOG` | **내용은 전부 여기서만 고친다**: `formUrl`/`consultUrl`(신청 폼), `price`(기본료·문항당·정밀 배수), `consult`(두 상품), `subjects`(과목 → 그룹 → 영역 `{id,name,n,min,tag}`), `presets`(추천 구성) |
-| 설계기 | `state{subj,curr,sel,deep}` · `groupsOf/areasOf/presetsOf` · `renderTabs/renderPresets/renderGroups/renderSummary` · `summary()`(계산) · `summaryText()`(복사 문구) |
-| 신청 | `#apply-btn`: 폼 주소가 있으면 요약 복사 후 새 창, 없으면 `<dialog>`에 요약 표시. 컨설팅 버튼 `[data-consult]`도 같은 흐름 |
-| 샘플 차트 | `SAMPLE` 데이터 → `heroChart/matrixChart/timeChart/confChart`가 SVG 문자열 생성. 전부 "샘플 데이터" 캡션 유지 |
+| `js/catalog.js` | **내용은 전부 여기서만 고친다.** `window.CATALOG = { formUrl, consultUrl, fx, levels{explore,standard,precise → n{kor,eng,math}}, price{base, perItem, tiers}, aiCost{opus,sonnet,report}, consult{sub,full}, subjects{kor,eng,math}, presets }` 와 계산 함수 `window.PRICING = { itemPrice(subj,n), se(n), total(subj,n), aiCost(n,model) }` |
+| `js/builder.js` | 설계기. `state{subj,curr,level,sel}` → `render()` → `#tabs #level #presets #groups #curr-wrap #sel #k-n #k-min #k-price #acc`. 신청 `#apply-btn`(폼 주소 있으면 복사+새 창, 없으면 `#apply-dialog`), `[data-consult]`, `[data-consult-price]`. `window.BUILDER` 노출 |
+| `js/charts.js` | `SAMPLE` 데이터 → `heroChart/matrixChart/timeChart/confChart` SVG. `#hero-chart #matrix-chart #time-chart #conf-chart`가 있으면 자동 그림 |
+| `js/site.js` | 머리말·바닥글 주입(`header.site`, `footer.site`), `.rv`/`.grow-host` 등장 모션(IntersectionObserver), 햄버거 `.burger`/`.mnav` |
+| `css/site.css` | 토큰(`--blue --navy --ink --bg2 …`), `.btn.pri/.sec/.ghost/.arrow`, `.rv .grow` 모션(+ reduced-motion 해제), 설계기, `table.pt`, `.plan`, `.faq`, `.auth` |
+| `index.html` | 홈. 인라인 스크립트가 `CATALOG.presets`로 `#price-table`을, 정밀도 점 격자 `.dots`를 채운다 |
+| `measure.html` / `pricing.html` | 인라인 스크립트가 `CATALOG`로 `#tree`, `#price-table #se-table #ai-table #c-sub #c-full`을 채운다 |
+| `login.html` | Supabase(수학 랩과 같은 프로젝트) `signInWithPassword` / `signInWithOtp`. 키는 공개 키(RLS). 로그인 뒤 화면은 아직 없음 |
 
-## 계산 규칙 (`summary()`)
+## 계산 규칙 (`builder.js summary()` + `PRICING`)
 
-- 문항·시간 = 선택 영역 합. `deep`이면 둘 다 `price.deepMul`(1.6)배 후 반올림.
-- 한 과목의 영역을 **모두** 고르면 `subjects[x].full`(수능형 45/80 등)로 바꿈. 수학은 `full` 없음(과목이 여러 개라서).
-- 응시료 = `base + perItem × n`. 영역이 없으면 0, 버튼 잠김.
+- 영역당 문항 = `levels[level].n[subj]`, 시간 = 문항 × 과목별 분/문항(`subjects[x].groups[].mpi`).
+- 한 과목의 영역을 **모두** 고르면 `subjects[x].full`(국어 45/80, 영어 45/70)로 바꿈. 수학은 `full` 없음.
+- 응시료 `PRICING.total(subj, n)` = `base + Σ perItem[subj] × 구간 배수`(1~24 ×1, 25~48 ×0.85, 49+ ×0.7), 100원 반올림. 영역이 없으면 0, 버튼 잠김.
+- 오차 `PRICING.se(n)` = `sqrt(0.25/n) × 100`(%p). 영역당 오차로 "단독 판정(≤11.5) / 수준 구분(≤15) / 경향 파악" 태그.
+- AI 비용 `PRICING.aiCost(n, 'opus'|'sonnet')` = `n × aiCost[model] + aiCost.report`. 가격 페이지 AI 비용표가 이걸로 비중(%)을 계산.
 - 수학은 `curricula['2022'|'2015']`로 과목 이름이 바뀐다. 같은 단원은 같은 `id`(`m-d2` = 미분)라 추천 구성이 양쪽에서 쓰인다.
 
 ## 디자인 규칙 (어기면 페이지 톤이 깨짐)
 
-- 강조색은 퍼플 하나. 골드는 리포트 면(`.rep`, `.cell.dark`) 안에서만.
+- 강조색은 블루(`--blue`) 하나. 황색(`--amber`)은 차트의 "기준 초과"에만. 리포트 면은 네이비(`.rep`, `.cell.dark`).
 - 보이는 글에 줄표(— –) 금지, 섹션 라벨(작은 대문자 eyebrow) 금지, 세 칸 똑같은 카드 금지. 테스트가 줄표를 검사한다.
-- 숫자는 전부 `CATALOG`/`SAMPLE`에서 오고, 확정 전 금액은 "예시" 배지와 함께만 보인다.
-- 가짜 화면 캡처 넣지 말 것. 리포트 미리보기는 데이터에서 그린 SVG여야 한다.
-- 메인 사이트와 다른 대상(학생·학부모)이므로 강사·원장용 문구를 섞지 않는다.
+- 모션은 CSS만(`.rv`, `.grow`, 카운트업, 버튼 화살표). 스크롤 리스너 추가 금지. 새 섹션에는 `class="rv"`(필요하면 `style="--i:n"`)만 붙이면 된다.
+- 숫자는 전부 `CATALOG`/`SAMPLE`에서 온다. HTML에 금액·문항 수를 직접 적지 말 것.
+- 가짜 화면 캡처 금지. 리포트 미리보기는 데이터에서 그린 SVG.
+- 대상은 학생·학부모. 강사·원장용 문구를 섞지 않는다.
+- `[hidden]{display:none!important}`가 있다. 숨김은 `hidden` 속성으로.
 
 ## 테스트 (커밋 전 필수)
 
 ```bash
-cd tests && node smoke86.js            # 이 페이지만
+cd tests && node smoke86.js            # 이 사이트만 (SHOT_DIR=<폴더> 주면 캡처 저장)
 cd tests && node run-all.js            # 전체 회귀
 ```
-`smoke86`은 `tools/_common.js`의 `serveRepo`로 저장소를 서빙해 `/consulting/`을 열고, 설계기 계산값(문학만 25문항 41분 26,500원 등)을 숫자로 검사한다.
-`CATALOG` 숫자를 바꾸면 테스트의 기대값도 같이 바꿀 것. 화면 캡처는 `SHOT_DIR=<폴더>` 환경변수로 저장 위치 지정.
-샌드박스에서 CDN이 막혀 글꼴만 대체 글꼴로 뜬다(오류 아님).
+`smoke86`은 `tools/_common.js`의 `serveRepo`로 저장소를 서빙해 홈 설계기 계산값(운문만 표준 24문항 36분 19,800원, 정밀 40문항 29,300원, 문학만 60/90/40,000, 전 영역 45/80/32,300, 미적분Ⅰ 미분만 10/35/12,000, 영어 빈칸·순서·삽입 24/38/17,400)과
+하위 다섯 쪽의 머리말·바닥글·내용, 로그인 검증 문구, 모바일 390px 넘침을 검사한다. `CATALOG` 숫자를 바꾸면 기대값도 같이 바꿀 것.
+샌드박스에서 CDN이 막혀 글꼴은 대체 글꼴, 로그인 링크 요청은 "구성요소를 불러오지 못했습니다"가 정상.
 
 ## 자주 하는 작업
 
-- **가격 바꾸기**: `CATALOG.price`, `CATALOG.consult` → smoke86 기대값 갱신 → PLAN.md 1번 표 갱신.
-- **폼 연결**: `CATALOG.formUrl`에 구글 폼 주소. 폼에 "희망 영역(붙여 넣기)" 긴 글 칸을 만들어 둘 것.
-- **영역 추가**: 해당 과목 `groups[].areas[]`에 `{id,name,n,min}` 추가. `id`는 과목 접두(`k-`,`e-`,`m-`) + 짧은 영문. 추천 구성이 그 영역을 쓰면 `presets`에도.
-- **실제 리포트로 교체**: `SAMPLE` 값을 바꾸고 캡션의 "샘플 데이터"를 "○○○ 학생 실제 결과(동의 받음)"로.
+- **가격 바꾸기**: `CATALOG.price`/`levels`/`consult`/`aiCost` → smoke86 기대값 → PLAN.md 1·3절.
+- **폼 연결**: `CATALOG.formUrl`, `consultUrl`. 폼에 "희망 영역(붙여 넣기)" 긴 글 칸.
+- **영역 추가**: 과목 `groups[].areas[]`에 `{id,name,tag}`. `id`는 접두(`k-`,`e-`,`m-`) + 짧은 영문. 추천 구성은 `presets[subj]`에 `{name, areas:[id…], curr?}`.
+- **사업자 정보**: `js/site.js` 바닥글 `.legal` 문자열.
+- **실제 리포트로 교체**: `SAMPLE` 값을 바꾸고 캡션 "샘플 데이터"를 "○○○ 학생 실제 결과(동의 받음)"로.
