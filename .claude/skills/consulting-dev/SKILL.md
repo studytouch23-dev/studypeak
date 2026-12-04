@@ -6,7 +6,7 @@ description: 스터디피크 진단 컨설팅 사이트(consulting/) 개발 가�
 # 진단 컨설팅 사이트 개발 가이드
 
 `consulting/` 폴더, 정적 파일 여섯 쪽(`index about measure pricing login policy`) + `css/site.css` + `js/{catalog,builder,charts,site}.js`. 빌드 없음.
-외부 의존성은 Pretendard·Wanted Sans CDN(jsdelivr)과 `login.html`의 supabase-js뿐. 과목은 국어·수학(영어는 카탈로그에 없고, 넣으면 탭이 자동 생성). 기획·점검표·가격 근거는 `consulting/PLAN.md`를 먼저 읽을 것.
+외부 의존성은 Pretendard·Paperlogy CDN(jsdelivr)과 `login.html`의 supabase-js뿐. 과목은 국어·수학(영어는 카탈로그에 없고, 넣으면 탭이 자동 생성). 기획·점검표·가격 근거는 `consulting/PLAN.md`를 먼저 읽을 것.
 
 ## 파일 지도
 
@@ -33,7 +33,7 @@ description: 스터디피크 진단 컨설팅 사이트(consulting/) 개발 가�
 ## 디자인 규칙 (어기면 페이지 톤이 깨짐)
 
 - 강조색은 블루(`--blue`) 하나. 황색(`--amber`)은 차트의 "기준 초과"에만. 리포트 면은 네이비(`.rep`, `.cell.dark`, `.plan.hi`).
-- 글꼴: 제목·큰 숫자 `var(--display)`(Wanted Sans), 본문 `var(--font)`(Pretendard). `h1 h2 h3 .big .se .kv b .pr .won`이 display. 숫자엔 `.num`.
+- 글꼴: 제목·큰 숫자 `var(--display)`(Paperlogy, jsdelivr `fonts-archive/Paperlogy`, 11,172자 전부 있음), 본문 `var(--font)`(Pretendard). Paperlogy는 둥근 기하 고딕이라 제목 자간은 -0.02em까지만(더 좁히면 글자가 붙는다). 이전 후보 Wanted Sans와의 비교는 PLAN.md 5절. `h1 h2 h3 .big .se .kv b .pr .won`이 display. 숫자엔 `.num`.
 - 보이는 글에 줄표(— –) 금지, 섹션 라벨(작은 대문자 eyebrow) 금지, 세 칸 똑같은 카드 금지, 제목 한 단어만 색 강조 금지, 버튼 뒤 화살표(`.arrow`) 금지, 순서 없는 내용에 01~04 번호 금지. 테스트가 줄표·화살표를 검사한다.
 - 모션은 CSS만(`.rv`, `.grow`, 카운트업, `:active` scale). 호버 효과는 `@media (hover:hover)` 안에만. 스크롤 리스너 추가 금지. 새 섹션에는 `class="rv"`(필요하면 `style="--i:n"`)만 붙이면 된다.
 - v0.4 모션 부품(출처는 PLAN.md 9절 awwwards 표): 숫자 카운트업은 `<span data-count="68" data-prefix="±" data-suffix="%">68</span>`(HTML 안 글자는 최종값, JS 없이도 읽힘). 차트 요소는 `.pop`(칸, 투명도) `.growy`(세로 막대, scaleY) `.grow`(가로 막대) + `style="--i:n"`으로 순서. 절차 선은 `.step` 자체가 `::before`로 그리므로 `.step`에 윗선 테두리를 넣지 말 것. 모든 모션은 한 번만, 0.9초 안, 이징 `var(--out)`. 커서 효과·마키·가로 스크롤·전체 화면 전환은 넣지 않는다.

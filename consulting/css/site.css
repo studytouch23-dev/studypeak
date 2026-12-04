@@ -1,11 +1,11 @@
 /* ── 스터디피크 진단 컨설팅 공용 스타일 (v0.3)
    색: 흰 종이 + 블루 하나 + 네이비 리포트 면. 구조는 선(hairline)으로, 그림자는 리포트 카드와 설계 패널 두 곳에만.
-   글꼴: 제목·큰 숫자 Wanted Sans Variable, 본문·UI Pretendard Variable. 숫자는 항상 tabular. ── */
+   글꼴: 제목·큰 숫자 Paperlogy, 본문·UI Pretendard Variable. 숫자는 항상 tabular. ── */
 :root{
   --bg:#FFFFFF; --bg2:#F4F7FB; --ink:#0F1A2E; --ink2:#4A5670; --mute:#7D8799; --line:#E4E9F0; --line2:#CDD5E0;
   --blue:#1F5BFF; --blue-d:#143FB8; --blue-50:#F3F7FF; --blue-100:#E6EEFF; --blue-200:#C9D9FF; --blue-300:#95B4FF;
   --navy:#0A1D4A; --navy2:#122B68; --amber:#E9A93A;
-  --display:'Wanted Sans Variable','Wanted Sans','Pretendard Variable',Pretendard,-apple-system,'Apple SD Gothic Neo',sans-serif;
+  --display:Paperlogy,'Pretendard Variable',Pretendard,-apple-system,'Apple SD Gothic Neo',sans-serif;
   --font:'Pretendard Variable',Pretendard,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
   --r-s:8px; --r:12px; --r-l:18px; --wrap:1120px;
   --out:cubic-bezier(.23,1,.32,1); --inout:cubic-bezier(.77,0,.175,1);
@@ -22,8 +22,8 @@ input,select,textarea{font:inherit}
 [hidden]{display:none!important}
 .num{font-variant-numeric:tabular-nums}
 h1,h2,h3{font-family:var(--display);line-height:1.2}
-h1{font-weight:800;letter-spacing:-.03em}
-h2{font-size:clamp(26px,2.9vw,36px);font-weight:700;letter-spacing:-.025em;line-height:1.22}
+h1{font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(26px,2.9vw,36px);font-weight:700;letter-spacing:-.02em;line-height:1.22}
 h3{font-size:18px;font-weight:700;letter-spacing:-.012em}
 .sub{color:var(--ink2);margin-top:14px;max-width:58ch;font-size:17px;line-height:1.72}
 section{padding:96px 0}
@@ -111,7 +111,7 @@ header.site.scrolled{border-bottom-color:var(--line)}
 .rep::after{content:"";position:absolute;right:-80px;top:-80px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(31,91,255,.4),transparent 68%);pointer-events:none}
 .rep .ttl{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:12.5px;color:rgba(255,255,255,.62)}
 .rep .ttl b{color:#fff;font-size:15px;font-weight:600}
-.rep .big{font-family:var(--display);font-size:46px;font-weight:700;letter-spacing:-.03em;line-height:1;margin:16px 0 6px}
+.rep .big{font-family:var(--display);font-size:46px;font-weight:700;letter-spacing:-.02em;line-height:1;margin:16px 0 6px}
 .rep .big small{font-family:var(--font);font-size:13.5px;font-weight:500;color:var(--blue-300);margin-left:8px;letter-spacing:0}
 .rep .cap{font-size:12.5px;color:rgba(255,255,255,.58)}
 .rep svg{display:block;width:100%;height:auto;margin-top:16px}
