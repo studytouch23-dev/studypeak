@@ -127,19 +127,20 @@
 <section id="report" style="background:var(--bg2)"><div class="wrap">
   <h2 class="rv">점수 한 줄이 아니라, 어디서 왜 막혔는지</h2>
   <p class="sub rv" style="--i:1">문항마다 한 번씩 기록하기 때문에 문항별 풀이 시간이 남습니다. 맞혔는데 오래 걸린 문항, 확신 없이 맞힌 문항까지 리포트에 그대로 들어갑니다.</p>
+  <div class="sample-bar rv" style="--i:2"><span class="glab">예시 과목</span><div class="chips" style="margin:0"><button type="button" class="chip" data-sample="math" aria-pressed="false">수학</button><button type="button" class="chip" data-sample="kor" aria-pressed="false">국어</button></div><span class="meta" data-sample-name></span></div>
   <div class="rgrid">
     <div class="cell rv grow-host">
       <h3>영역 × 유형 매트릭스</h3>
       <p>세부 영역(행)과 문항 유형(열)을 교차해 정답률을 봅니다. 어두운 칸이 약한 자리입니다.</p>
       <svg id="matrix-chart" viewBox="0 0 560 250" role="img" aria-label="영역과 유형 교차 정답률 매트릭스"></svg>
-      <p class="cap">샘플 데이터. 열 이름은 국어 마스터 유형 중 문학 유형 네 가지를 예로 든 것입니다.</p>
+      <p class="cap" id="cap-matrix">샘플 데이터.</p>
     </div>
     <div class="cell dark rv grow-host" style="--i:1">
       <h3>문항별 풀이 시간</h3>
       <p>기준 시간을 넘긴 문항은 맞혔더라도 표시합니다. 시간 안에 못 푸는 실력은 시험장에서 틀리는 실력입니다.</p>
       <svg id="time-chart" viewBox="0 0 320 230" role="img" aria-label="문항별 풀이 시간과 기준 시간"></svg>
       <div class="legend"><span><i style="background:#5B8CFF"></i>기준 안</span><span><i style="background:#F2B544"></i>기준 초과</span><span><i class="tick" style="background:#fff"></i>기준 시간</span></div>
-      <p class="cap">샘플 데이터</p>
+      <p class="cap" id="cap-time">샘플 데이터</p>
     </div>
     <div class="cell wide rv grow-host">
       <div>
