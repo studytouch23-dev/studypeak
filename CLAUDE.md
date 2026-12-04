@@ -12,6 +12,8 @@ GitHub Pages 정적 사이트. `main` 브랜치가 www.studypeak.co.kr 로 배�
 - `eumkorean/index.html`: **엄태욱T 자기 교정 표준 검사 신청 안내** (스터디피크 학습데이터 연구소 × 엄태욱 국어연구소). 단일 정적 페이지.
   신청은 구글 폼으로 연결되고 일정은 파일 안 `#state` JSON 에 있다. 수학 랩과 무관 — lab 테스트 대상 아님.
   `sntkorean/index.html` 은 예전 주소로 들어온 사람을 `/eumkorean/` 으로 보내는 이동 안내 페이지 — 지우지 말 것.
+- `consulting/index.html`: **스터디피크 진단 컨설팅** (www.studypeak.co.kr/consulting/) — 국어·영어·수학을 영역 단위로 골라 진단하고 리포트·컨설팅을 신청하는 학생·학부모용 랜딩.
+  단일 정적 파일. 내용(영역·문항·가격·폼 주소)은 파일 안 `CATALOG` 한 곳에서만 고친다. 기획·점검표는 `consulting/PLAN.md`, 개발 규칙은 `.claude/skills/consulting-dev/SKILL.md`, 테스트는 `tests/smoke86.js`.
 - `lab/README.md`: 기능 현황표(스펙 대비 ✅/🔶/❌)와 로드맵. 기능 추가 시 갱신할 것.
 - `korlab/`: **스터디피크 국어 랩** (www.studypeak.co.kr/korlab/) — 지문 + 문항 세트 DB. 여러 파일(`korlab/js/*.js`) + 공용 부품(`shared/*.js`).
   작업 전에 `korlab/PLAN.md`(기획·진행 상황·코드 지도·한계)를 먼저 읽을 것. `lab/`은 건드리지 않는다.
