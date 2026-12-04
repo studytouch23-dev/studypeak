@@ -92,6 +92,12 @@ const offline = ctx => ctx.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, r => 
   check('컨설팅 신청 → 상품명·비용', /세부 영역 컨설팅/.test(dlg2) && /79,000원/.test(dlg2), dlg2.replace(/\n/g, ' / '));
   await page.click('#dlg-close');
 
+  // 리포트 예시 과목 토글: 기본 수학(다항식…) → 국어(현대시…) → 다시 수학. 차트 셋이 같은 크기로 다시 그려진다
+  const samp0 = await page.evaluate(() => ({ on: document.querySelector('[data-sample].on').dataset.sample, rows: [...document.querySelectorAll('#matrix-chart text')].slice(4, 5).map(t => t.textContent), cap: document.querySelector('#cap-matrix').textContent, name: document.querySelector('[data-sample-name]').textContent }));
+  await page.click('[data-sample="kor"]'); await page.waitForTimeout(200);
+  const samp1 = await page.evaluate(() => ({ on: document.querySelector('[data-sample].on').dataset.sample, rows: [...document.querySelectorAll('#matrix-chart text')].slice(4, 5).map(t => t.textContent), cap: document.querySelector('#cap-matrix').textContent, m: document.querySelectorAll('#matrix-chart rect').length, t: document.querySelectorAll('#time-chart rect').length, c: document.querySelectorAll('#conf-chart rect').length, inn: document.querySelectorAll('#report .grow-host.in').length }));
+  check('리포트 예시: 수학 기본(다항식, 계산…) → 국어 토글(현대시, 문학 유형) · 차트 20/12/6 · 모션 호스트 다시 켜짐', samp0.on === 'math' && samp0.rows[0] === '다항식' && /수학 문항을 푸는 방식/.test(samp0.cap) && /수학 · 고1/.test(samp0.name) && samp1.on === 'kor' && samp1.rows[0] === '현대시' && /문학 유형/.test(samp1.cap) && samp1.m === 20 && samp1.t === 12 && samp1.c === 8 && samp1.inn >= 2, JSON.stringify([samp0, samp1]));
+  await page.click('[data-sample="math"]'); await page.waitForTimeout(200);
   const home = await page.evaluate(() => ({
     priceRows: document.querySelectorAll('#price-table tbody tr').length, hiRow: (document.querySelector('#price-table tr.hi td:last-child') || {}).textContent,
     dots: document.querySelectorAll('.prec .dots i.on').length, faq: document.querySelectorAll('#faq details').length,
