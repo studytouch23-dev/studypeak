@@ -1,4 +1,4 @@
-// smoke86: 진단 컨설팅 사이트(consulting/) — 홈: 머리말 한 줄·히어로 CTA·설계기(정밀도 탐색/표준/정밀 → 문항·시간·오차·응시료 계산,
+// smoke86: 진단 컨설팅 사이트(consulting/, 국어·수학) — 홈: 머리말 한 줄·히어로 CTA·설계기(정밀도 탐색/표준/정밀 → 문항·시간·오차·응시료 계산,
 //          전 영역은 수능형 45/80, 과목 탭·교육과정·그룹 체크) → 신청 대화상자(폼 미연결) → 가격표·FAQ·샘플 차트 → 줄표 없음 → 모바일 390px.
 //          하위 페이지(소개·측정 항목·가격·로그인·약관): 머리말·바닥글 주입, 내용 채워짐, 로그인 폼 검증 문구, 오류 없음. 화면 캡처 저장.
 const path = require('path');
@@ -63,14 +63,15 @@ const shot = async (page, name, opt) => { if (SHOT) await page.screenshot({ path
   check('2015 개정 추천 구성', pre2015.includes('수학Ⅱ 미분만') && pre2015.includes('수학Ⅰ 전체'), pre2015.join('|'));
   const grpNames = await page.$$eval('#groups .gh', gs => gs.map(g => g.childNodes[1].textContent.trim()));
   check('2015 개정 과목 목록', grpNames.includes('수학(상)') && grpNames.includes('미적분') && !grpNames.includes('공통수학1'), grpNames.join(','));
-  await page.click('#tabs [data-subj="eng"]');
-  check('영어 탭 → 교육과정 숨김 · 안내문', await page.isHidden('#curr-wrap') && /담당 선생님/.test(await page.textContent('#subj-note')));
-  await page.click('#presets .chip:has-text("빈칸 · 순서 · 삽입만")'); s = await read();
-  check('영어 빈칸·순서·삽입 → 24문항 38분 17,400원', s.n === 24 && s.min === 38 && s.price === 17400, JSON.stringify(s));
+  await page.click('#tabs [data-subj="math"]'); await page.selectOption('#curr', '2022');
+  const tabs = await page.$$eval('#tabs button', bs => bs.map(b => b.textContent));
+  check('과목 탭은 국어·수학 두 개(영어 없음)', tabs.join() === '국어,수학', tabs.join());
+  await page.click('#presets .chip:has-text("미적분Ⅰ 전체")'); s = await read();
+  check('미적분Ⅰ 전체(표준 10×3) → 30문항 105분 29,200원', s.n === 30 && s.min === 105 && s.price === 29200, JSON.stringify(s));
 
   await page.click('#apply-btn');
   const dlg = await page.evaluate(() => ({ open: document.querySelector('#apply-dialog').open, text: document.querySelector('#dlg-text').value }));
-  check('폼 미연결 → 신청 대화상자에 구성 요약', dlg.open && /\[스터디피크 진단 설계\]/.test(dlg.text) && /영어/.test(dlg.text) && /24문항/.test(dlg.text) && /정밀도: 표준/.test(dlg.text), dlg.text.replace(/\n/g, ' / '));
+  check('폼 미연결 → 신청 대화상자에 구성 요약', dlg.open && /\[스터디피크 진단 설계\]/.test(dlg.text) && /수학 \(2022 개정\)/.test(dlg.text) && /30문항/.test(dlg.text) && /정밀도: 표준/.test(dlg.text), dlg.text.replace(/\n/g, ' / '));
   await page.click('#dlg-close');
   await page.click('[data-consult="sub"]');
   const dlg2 = await page.evaluate(() => document.querySelector('#dlg-text').value);
@@ -84,14 +85,14 @@ const shot = async (page, name, opt) => { if (SHOT) await page.screenshot({ path
     caps: [...document.querySelectorAll('#report .cap')].every(c => /샘플 데이터/.test(c.textContent)),
     consult: [...document.querySelectorAll('[data-consult-price]')].map(e => e.textContent).join('|'),
     rv: document.querySelectorAll('.rv').length, rvIn: document.querySelectorAll('.rv.in').length,
-    dash: (document.body.innerText.match(/[—–]/g) || []).length,
+    dash: (document.body.innerText.match(/[—–]/g) || []).length, eng: /영어/.test(document.body.innerText), arrows: document.querySelectorAll('.btn.arrow').length,
     ctas: [...document.querySelectorAll('a.btn, button.btn')].map(b => b.textContent.trim())
   }));
   check('대표 가격표 8줄 · 운문 19,800원 강조', home.priceRows === 8 && /19,800원/.test(home.hiRow), JSON.stringify([home.priceRows, home.hiRow]));
   check('정밀도 점 격자(8+12+20=40) · FAQ 6', home.dots === 40 && home.faq === 6, JSON.stringify([home.dots, home.faq]));
   check('샘플 차트 3종 · 샘플 데이터 표기', home.m === 20 && home.t === 12 && home.c >= 6 && home.caps, JSON.stringify([home.m, home.t, home.c]));
   check('컨설팅 가격 79,000 / 190,000', /79,000원/.test(home.consult) && /190,000원/.test(home.consult), home.consult);
-  check('보이는 글에 줄표 없음', home.dash === 0, home.dash);
+  check('보이는 글에 줄표 없음 · 영어 언급 없음 · 버튼 화살표 없음', home.dash === 0 && !home.eng && home.arrows === 0, JSON.stringify([home.dash, home.eng, home.arrows]));
   check('CTA 의도별 문구 하나씩', !home.ctas.some(t => /문의|상담하기|시작하기/.test(t)), home.ctas.join('|'));
   for (let y = 0; y < await page.evaluate(() => document.body.scrollHeight); y += 600) { await page.evaluate(y => window.scrollTo(0, y), y); await page.waitForTimeout(60); }
   await page.waitForTimeout(300);
@@ -105,8 +106,8 @@ const shot = async (page, name, opt) => { if (SHOT) await page.screenshot({ path
     await p.goto(base + f, { waitUntil: 'load' });
     const r = await p.evaluate(sel => ({ title: document.title, hdr: document.querySelectorAll('header.site nav a').length, ftr: document.querySelectorAll('footer.site a').length, el: document.querySelectorAll(sel).length, txt: document.body.innerText.slice(0, 4000) }), sel);
     check(`${f}: 머리말·바닥글·내용`, /스터디피크/.test(r.title) && r.hdr === 6 && r.ftr >= 10 && r.el > 0 && re.test(r.txt), JSON.stringify([r.title, r.hdr, r.ftr, r.el]));
-    if (f === 'pricing.html') { const ai = await p.$$eval('#ai-table tbody tr', rs => rs.map(r => r.textContent.replace(/\s+/g, ' ').trim())); check('가격 페이지 AI 비용표(6줄, 비중 %)', ai.length === 6 && ai.every(t => /%$/.test(t)), ai[0]); await shot(p, 'consulting-pricing.png', { fullPage: true }); }
-    if (f === 'measure.html') { const tree = await p.$$eval('#tree > div h3', hs => hs.map(h => h.textContent)); check('측정 항목: 국어·영어·수학 지도', tree.join() === '국어,영어,수학', tree.join()); await shot(p, 'consulting-measure.png', { fullPage: true }); }
+    if (f === 'pricing.html') { const ai = await p.$$eval('#ai-table tbody tr', rs => rs.map(r => r.textContent.replace(/\s+/g, ' ').trim())); check('가격 페이지 AI 비용표(6줄, 비중 %, 영어 없음)', ai.length === 6 && ai.every(t => /%$/.test(t) && !/영어/.test(t)), ai[0]); await shot(p, 'consulting-pricing.png', { fullPage: true }); }
+    if (f === 'measure.html') { const tree = await p.$$eval('#tree > div h3', hs => hs.map(h => h.textContent)); check('측정 항목: 국어·수학 지도', tree.join() === '국어,수학', tree.join()); await shot(p, 'consulting-measure.png', { fullPage: true }); }
     await p.close();
   }
   const lp = await ctx.newPage(); lp.on('pageerror', e => errors.push('login:' + e.message));

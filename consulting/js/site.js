@@ -7,7 +7,7 @@
   if (header) header.innerHTML = `<div class="wrap nav">
     <a class="brand" href="index.html"><i class="mark"></i>스터디피크 <span>진단 컨설팅</span></a>
     <nav aria-label="사이트 메뉴">${links}</nav>
-    <div class="right"><a class="login" href="login.html">로그인</a><a class="btn sm pri arrow" href="index.html#builder">진단 설계하기</a>
+    <div class="right"><a class="login" href="login.html">로그인</a><a class="btn sm pri" href="index.html#builder">진단 설계하기</a>
       <button class="burger" aria-label="메뉴 열기" aria-expanded="false"><i></i><i></i><i></i></button></div>
   </div><div class="mnav">${links}<a href="login.html">로그인</a><a href="index.html#builder" style="color:var(--blue)">진단 설계하기</a></div>`;
   const footer = document.querySelector('footer.site');
