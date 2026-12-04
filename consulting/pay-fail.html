@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>결제 실패 | 스터디피크 진단 컨설팅</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy/Paperlogy.css">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="site"></header>
+<main class="app wrap narrow">
+  <div class="card center">
+    <h1>결제가 완료되지 않았습니다</h1>
+    <p class="sub" id="p">결제창에서 취소했거나 카드사에서 승인하지 않았습니다. 돈은 빠져나가지 않았습니다.</p>
+    <div class="msg err" id="msg" role="status" style="display:block"></div>
+    <div class="cta-row c" id="cta"></div>
+  </div>
+</main>
+<footer class="site"></footer>
+<script src="js/catalog.js"></script>
+<script src="js/site.js"></script>
+<script>
+(function(){
+  const p = new URLSearchParams(location.search), code = p.get('code') || '', message = p.get('message') || '', orderId = p.get('orderId') || '';
+  const m = document.querySelector('#msg'); m.textContent = (code ? `[${code}] ` : '') + (message || '자세한 사유가 전달되지 않았습니다');
+  if (code === 'PAY_PROCESS_CANCELED') document.querySelector('#p').textContent = '결제창을 닫아 결제가 취소되었습니다. 돈은 빠져나가지 않았습니다.';
+  document.querySelector('#cta').innerHTML = (orderId ? `<a class="btn pri" href="checkout.html?order=${encodeURIComponent(orderId)}">다시 결제하기</a>` : '<a class="btn pri" href="index.html#builder">진단 설계로</a>') + '<a class="btn sec" href="me.html">내 페이지</a>';
+})();
+</script>
+</body></html>

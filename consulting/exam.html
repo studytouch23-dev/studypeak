@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>응시 | 스터디피크 진단 컨설팅</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy/Paperlogy.css">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body class="exam-body">
+<main class="exam" id="exam" hidden>
+  <div class="ebar">
+    <div class="wrap">
+      <span class="etitle" id="e-title"></span>
+      <span class="eprog"><i id="e-bar"></i></span>
+      <span class="ecount" id="e-count"></span>
+      <span class="etimer" id="e-timer" title="이 문항에 쓴 시간">0:00</span>
+    </div>
+  </div>
+  <div class="wrap ebody">
+    <div class="egrid" id="grid"></div>
+    <article class="q" id="q"></article>
+    <aside class="side2">
+      <div class="conf">
+        <p class="clab">이 답, 얼마나 확신하나요?</p>
+        <div class="confs" id="confs">
+          <button type="button" data-conf="sure">확신</button>
+          <button type="button" data-conf="unsure">애매</button>
+          <button type="button" data-conf="guess">찍기</button>
+        </div>
+        <p class="chint">정답률과 함께 쓰여 "맞았지만 찍은 것"과 "틀렸지만 확신한 것"을 가립니다.</p>
+      </div>
+      <div class="enav">
+        <button class="btn sec" id="prev" type="button">이전</button>
+        <button class="btn pri" id="next" type="button">다음</button>
+      </div>
+      <button class="btn sec submit" id="submit" type="button">제출하고 리포트 보기</button>
+      <p class="chint" id="save-state">답은 자동 저장됩니다.</p>
+    </aside>
+  </div>
+</main>
+<main class="app wrap narrow" id="gate">
+  <div class="card center" id="gate-card">
+    <h1 id="g-h">응시 안내</h1>
+    <p class="sub" id="g-p">불러오는 중…</p>
+    <ul class="rules" id="rules" hidden>
+      <li>한 화면에 한 문항씩 나옵니다. 문항마다 걸린 시간이 기록되니 다른 일을 하지 말고 한 번에 푸세요.</li>
+      <li>답을 고른 뒤 <b>확신·애매·찍기</b> 중 하나를 꼭 누르세요. 리포트의 핵심 지표입니다.</li>
+      <li>계산은 종이에 해도 됩니다. 검색·질문은 하지 마세요. 진단은 점수가 아니라 현재 상태를 재는 것입니다.</li>
+      <li>답은 자동 저장되어 브라우저를 닫아도 이어서 풀 수 있습니다. 모든 문항을 풀고 제출하면 리포트가 바로 열립니다.</li>
+    </ul>
+    <div class="cta-row c" id="g-cta" hidden><button class="btn pri big" id="start" type="button">지금 시작</button><a class="btn sec" href="me.html">내 페이지</a></div>
+    <div class="msg" id="g-msg" role="status"></div>
+  </div>
+</main>
+<dialog id="sub-dlg"><div class="in"><h3>제출할까요?</h3><p id="sub-p"></p><div class="cta-row" style="margin-top:16px"><button class="btn pri" id="sub-ok" type="button">제출</button><button class="btn sec" id="sub-no" type="button">계속 풀기</button></div></div></dialog>
+<script src="js/catalog.js"></script>
+<script src="js/db.js"></script>
+<script>
+(async function(){
+  const $ = s => document.querySelector(s), esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const orderId = new URLSearchParams(location.search).get('order');
+  function gmsg(t, k){ const m = $('#g-msg'); m.textContent = t; m.className = 'msg ' + k; }
+  await DB.requireAuth();
+  if (!orderId) { $('#g-p').textContent = '주문이 지정되지 않았습니다.'; return; }
+  const o = await DB.order(orderId).catch(() => null);
+  if (!o) { $('#g-p').textContent = '주문을 찾지 못했습니다.'; return; }
+  if (o.status === 'submitted') { location.replace('report.html?order=' + orderId); return; }
+  if (o.status !== 'ready' && o.status !== 'in_progress') { $('#g-p').textContent = '아직 응시할 수 없는 상태입니다 (' + o.status + '). 내 페이지에서 진행 상황을 확인해 주세요.'; $('#g-cta').hidden = false; $('#start').hidden = true; return; }
+  $('#g-h').textContent = o.title; $('#g-p').textContent = `${o.n_items}문항 · 약 ${o.est_min}분. ` + (o.status === 'in_progress' ? '이어서 응시합니다. 저장된 답은 그대로 있습니다.' : '시작 버튼을 누르면 응시가 시작되고 환불되지 않습니다.');
+  $('#rules').hidden = false; $('#g-cta').hidden = false; if (o.status === 'in_progress') $('#start').textContent = '이어서 풀기';
+
+  // KaTeX(수학 수식)는 수학 과목일 때만, 못 불러오면 $...$ 그대로 보인다
+  let katexReady = false;
+  async function loadKatex(){
+    if (!(o.spec && o.spec.subj === 'math')) return;
+    try {
+      await new Promise((res, rej) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css'; document.head.appendChild(l); const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+      await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+      katexReady = !!window.renderMathInElement;
+    } catch (e) { katexReady = false; }
+  }
+  function math(el){ if (katexReady) try { window.renderMathInElement(el, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false }); } catch (e) {} }
+
+  let data = null, items = [], responses = {}, idx = 0, t0 = 0, acc = 0, tick = 0, saveT = 0;
+  const cur = () => items[idx], resp = it => responses[it.id] || (responses[it.id] = { choice: '', sec: 0, conf: '' });
+  function startClock(){ t0 = performance.now(); clearInterval(tick); tick = setInterval(() => { const s = Math.round((resp(cur()).sec || 0) + (performance.now() - t0) / 1000); $('#e-timer').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }, 500); }
+  function stopClock(){ if (!t0) return; const r = resp(cur()); r.sec = Math.round((r.sec || 0) + (performance.now() - t0) / 1000); t0 = 0; clearInterval(tick); }
+  function save(now){ clearTimeout(saveT); const run = async () => { $('#save-state').textContent = '저장 중…'; try { await DB.rpc('cs_save_progress', { p_order: orderId, p_responses: responses }); $('#save-state').textContent = '저장됨 ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }); } catch (e) { $('#save-state').textContent = '저장 실패(인터넷 확인). 답은 이 창에 남아 있습니다'; } }; if (now) return run(); saveT = setTimeout(run, 1200); }
+  function answered(it){ const r = responses[it.id]; return !!(r && r.choice !== '' && r.conf); }
+  function renderGrid(){ $('#grid').innerHTML = items.map((it, i) => `<button type="button" data-i="${i}" class="${i === idx ? 'cur' : ''} ${answered(it) ? 'ok' : (responses[it.id] && responses[it.id].choice !== '' ? 'half' : '')}" title="${esc(it.area_name)}">${i + 1}</button>`).join(''); const n = items.filter(answered).length; $('#e-count').textContent = `${n}/${items.length}`; $('#e-bar').style.width = (100 * n / items.length) + '%'; }
+  function render(){
+    const it = cur(), r = resp(it);
+    const passage = it.passage ? `<div class="passage">${it.passage_title ? `<div class="ptitle">${esc(it.passage_title)}</div>` : ''}${esc(it.passage).replace(/\n{2,}/g, '</p><p>').replace(/\n/g, '<br>').replace(/^/, '<p>') + '</p>'}</div>` : '';
+    const body = it.type === 'short' ? `<div class="short"><label for="short-in">정답</label><input id="short-in" autocomplete="off" inputmode="${o.spec.subj === 'math' ? 'text' : 'text'}" value="${esc(r.choice)}" placeholder="답을 적으세요"></div>`
+      : `<ol class="choices">${(it.choices || []).map((c, i) => `<li><button type="button" data-choice="${i + 1}" class="${String(r.choice) === String(i + 1) ? 'on' : ''}"><span class="n">${'①②③④⑤'[i]}</span><span class="t">${esc(c)}</span></button></li>`).join('')}</ol>`;
+    $('#q').innerHTML = `<div class="qhead"><span class="qno">${idx + 1}</span><span class="qarea">${esc(it.group_name)} › ${esc(it.area_name)}</span></div>${passage}<div class="stem">${esc(it.stem).replace(/\n/g, '<br>')}</div>${body}`;
+    math($('#q'));
+    document.querySelectorAll('#confs button').forEach(b => b.classList.toggle('on', b.dataset.conf === r.conf));
+    $('#prev').disabled = idx === 0; $('#next').textContent = idx === items.length - 1 ? '마지막 문항' : '다음'; $('#next').disabled = idx === items.length - 1;
+    renderGrid(); startClock(); window.scrollTo({ top: 0 });
+  }
+  function goTo(i){ if (i < 0 || i >= items.length || i === idx) return; stopClock(); save(); idx = i; render(); }
+  $('#q').addEventListener('click', e => { const b = e.target.closest('[data-choice]'); if (!b) return; resp(cur()).choice = b.dataset.choice; document.querySelectorAll('[data-choice]').forEach(x => x.classList.toggle('on', x === b)); renderGrid(); save(); });
+  $('#q').addEventListener('input', e => { if (e.target.id === 'short-in') { resp(cur()).choice = e.target.value.trim(); renderGrid(); save(); } });
+  $('#confs').addEventListener('click', e => { const b = e.target.closest('[data-conf]'); if (!b) return; resp(cur()).conf = b.dataset.conf; document.querySelectorAll('#confs button').forEach(x => x.classList.toggle('on', x === b)); renderGrid(); save(); if (resp(cur()).choice !== '' && idx < items.length - 1) setTimeout(() => goTo(idx + 1), 220); });
+  $('#prev').addEventListener('click', () => goTo(idx - 1)); $('#next').addEventListener('click', () => goTo(idx + 1));
+  $('#grid').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) goTo(+b.dataset.i); });
+  $('#submit').addEventListener('click', () => { stopClock(); const left = items.filter(it => !answered(it)).length; $('#sub-p').textContent = left ? `아직 ${left}문항이 비어 있거나 확신도가 없습니다. 비운 문항은 틀린 것으로 채점됩니다. 그래도 제출할까요?` : '모든 문항에 답했습니다. 제출하면 바로 채점되고 리포트가 열립니다.'; $('#sub-dlg').showModal(); });
+  $('#sub-no').addEventListener('click', () => { $('#sub-dlg').close(); startClock(); });
+  $('#sub-ok').addEventListener('click', async () => {
+    $('#sub-ok').disabled = true; $('#sub-ok').textContent = '채점 중…';
+    try { await DB.rpc('cs_submit_attempt', { p_order: orderId, p_responses: responses }); location.href = 'report.html?order=' + orderId; }
+    catch (err) { $('#sub-ok').disabled = false; $('#sub-ok').textContent = '제출'; $('#sub-p').textContent = '제출 실패: ' + err.message; }
+  });
+  window.addEventListener('beforeunload', () => { stopClock(); try { navigator.sendBeacon && 0; } catch (e) {} });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { stopClock(); save(true); } else if (data) startClock(); });
+
+  $('#start').addEventListener('click', async () => {
+    $('#start').disabled = true; gmsg('문항을 불러오는 중…', 'info');
+    try {
+      await loadKatex();
+      data = await DB.rpc('cs_start_exam', { p_order: orderId });
+      items = data.items || []; responses = (data.attempt && data.attempt.responses) || {};
+      if (!items.length) throw new Error('문항이 없습니다. 운영진에게 알려 주세요');
+      idx = Math.max(0, items.findIndex(it => !answered(it))); if (idx < 0) idx = 0;
+      $('#e-title').textContent = data.order.title; $('#gate').hidden = true; $('#exam').hidden = false; render();
+      window.EXAM = { items: () => items, responses: () => responses, goTo, idx: () => idx };
+    } catch (err) { $('#start').disabled = false; gmsg(err.message, 'err'); }
+  });
+})().catch(e => DB.fail(e));
+</script>
+</body></html>

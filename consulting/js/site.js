@@ -17,6 +17,8 @@
     <div><h4>스터디피크</h4><a href="about.html">소개</a><a href="/">메인 사이트</a><a href="/eumkorean/">국어 적합도 진단</a><a href="login.html">로그인</a></div>
     <div><h4>안내</h4><a href="policy.html#terms">이용약관</a><a href="policy.html#privacy">개인정보처리방침</a><a href="index.html#faq">자주 묻는 질문</a></div>
   </div><div class="legal"><span>상호 · 대표 · 사업자등록번호 · 주소 · 문의 메일 (확정 후 입력)</span><span>© 2026 StudyPeak</span></div></div>`;
+  // 로그인 흔적(supabase 세션 저장 키)이 있으면 "로그인" 대신 "내 페이지"
+  try { if (Object.keys(localStorage).some(k => /^sb-.*-auth-token$/.test(k))) document.querySelectorAll('header.site a[href="login.html"]').forEach(a => { a.href = 'me.html'; a.textContent = '내 페이지'; }); } catch (e) {}
   const burger = header && header.querySelector('.burger');
   if (burger) burger.addEventListener('click', () => { const o = header.classList.toggle('open'); burger.setAttribute('aria-expanded', o); });
   // 머리말 그림자: 맨 위 감시 요소가 화면에서 사라지면 켠다(스크롤 리스너 대신 IntersectionObserver)

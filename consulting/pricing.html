@@ -15,17 +15,17 @@
 </head>
 <body>
 <header class="site"></header>
-<div class="page-head"><div class="wrap"><p class="lead-in">가격</p><h1 class="rv">범위를 좁힐수록 싸집니다</h1><p class="sub rv" style="--i:1">응시료는 기본료에 문항당 단가를 더한 값입니다. 문항 수는 측정 오차에서 거꾸로 정했고, 단가에는 문항을 만들고 검증하는 AI 비용과 강사 검수가 들어 있습니다.</p></div></div>
+<div class="page-head"><div class="wrap"><p class="lead-in">가격</p><h1 class="rv">범위를 좁힐수록 싸집니다</h1><p class="sub rv" style="--i:1">응시료는 문항당 165원입니다. 문항 수는 측정 오차에서 거꾸로 정했고, 단가에는 문항을 만들고 검증하는 AI 비용이 들어 있습니다. 기본료도 가입비도 없습니다.</p></div></div>
 <main>
 <section class="tight"><div class="wrap">
   <h2 class="rv">응시료 공식</h2>
   <div class="prose rv" style="--i:1">
-    <p><b style="color:var(--ink)">응시료 = 기본료 3,000원 + 문항당 단가 × 문항 수</b></p>
+    <p><b style="color:var(--ink)">응시료 = 문항당 165원 × 문항 수 (100원 단위 반올림)</b></p>
     <ul>
-      <li>문항당 단가: 국어 700원, 수학 900원 (수학은 그림과 풀이가 길어 검수 부담이 큽니다)</li>
-      <li>25문항째부터 단가 85%, 49문항째부터 70% (문항이 많을수록 리포트 생성 비용이 분산됩니다)</li>
-      <li>한 과목의 모든 영역을 고르면 수능형 고정 구성(국어 45문항 80분)으로 계산합니다</li>
-      <li>4주 안에 같은 영역을 재진단하면 응시료 절반</li>
+      <li>30문항 5,000원, 60문항 9,900원. 국어와 수학, 학년과 난도에 따른 차이는 없습니다</li>
+      <li>고등 국어의 모든 영역을 고르면 수능형 고정 구성(45문항 80분)으로 계산합니다</li>
+      <li>난도는 가격이 아니라 소요 시간에만 반영됩니다(기본 0.85배, 심화 1.3배)</li>
+      <li>결제는 토스페이먼츠(카드·간편결제)로 하고, 응시 전이면 전액 환불됩니다</li>
     </ul>
   </div>
   <table class="pt rv" id="price-table"><thead><tr><th>구성</th><th>정밀도</th><th class="r">문항</th><th class="r">시간</th><th class="r">오차</th><th class="r">응시료</th></tr></thead><tbody></tbody></table>
@@ -47,7 +47,7 @@
 </div></section>
 <section class="tight"><div class="wrap">
   <h2 class="rv">문항 생성 AI 비용, 그대로 공개합니다</h2>
-  <p class="sub rv" style="--i:1">문항은 스터디피크 유형 체계에 맞춰 AI가 생성하고 한 번 더 검증한 뒤 강사가 검수합니다. 문항 하나를 만들고 검증하는 데 드는 AI 비용은 아래와 같습니다(Claude Opus 5.5 기준 입력 $4 · 출력 $20 / 100만 토큰, 1,400원/달러 가정). 응시료의 대부분은 AI가 아니라 강사 검수와 리포트 해석에 들어갑니다.</p>
+  <p class="sub rv" style="--i:1">문항은 고른 학년·영역·난도에 맞춰 AI가 생성하고 정답을 한 번 더 검산합니다. 문항 하나를 만들고 검산하는 데 드는 AI 비용은 아래와 같습니다(Claude Sonnet 5.5 기준 입력 $2 · 출력 $10 / 100만 토큰, 1,400원/달러 가정). 응시료가 싼 대신 AI 비중이 높고, 나머지가 결제 수수료와 운영비입니다.</p>
   <table class="pt rv" id="ai-table"><thead><tr><th>구성</th><th class="r">문항</th><th class="r">AI 비용 (생성 + 검증 + 리포트)</th><th class="r">응시료</th><th class="r">AI 비중</th></tr></thead><tbody></tbody></table>
   <p class="cap" style="margin-top:14px">문항당 약 120원(생성 1회 약 6천 입력·2천 출력 토큰 + 검증 1회), 리포트 생성 약 130원. 더 싼 모델(Claude Sonnet 5.5)을 쓰면 절반이지만, 문항 품질을 위해 생성은 Opus 급으로 둡니다.</p>
 </div></section>
@@ -65,17 +65,9 @@
 <script>
 (function(){
   const C = window.CATALOG, P = window.PRICING, won = n => n.toLocaleString('ko-KR');
-  const rows = [
-    ['현대시만', 'kor', 'explore', 1, 1.5], ['현대시만', 'kor', 'standard', 1, 1.5], ['현대시만', 'kor', 'precise', 1, 1.5],
-    ['운문만 (현대시 + 고전시가)', 'kor', 'standard', 2, 1.5], ['문학 전체 (세부 5개)', 'kor', 'standard', 5, 1.5], ['독서 전체 (세부 4개)', 'kor', 'standard', 4, 2.0],
-    ['국어 전 영역 (수능형)', 'kor', null, 0, 0],
-    ['미적분Ⅰ 미분만', 'math', 'standard', 1, 3.5], ['미적분Ⅰ 미분만', 'math', 'precise', 1, 3.5], ['미적분Ⅰ 전체 (세부 3개)', 'math', 'standard', 3, 3.5], ['공통수학1 전체 (세부 4개)', 'math', 'standard', 4, 3.2]
-  ].map(([name, s, lv, leaves, mpi]) => {
-    const n = lv ? C.levels[lv].n[s] * leaves : C.subjects[s].full.n, min = lv ? Math.round(n * mpi) : C.subjects[s].full.min;
-    return { name, s, lv, n, min };
-  });
-  document.querySelector('#price-table tbody').innerHTML = rows.map(r => `<tr class="${r.name.startsWith('운문') ? 'hi' : ''}"><td>${r.name}</td><td>${r.lv ? C.levels[r.lv].name : '수능형'}</td><td class="r num">${r.n}</td><td class="r num">${r.min}분</td><td class="r num">±${P.se(r.n).toFixed(0)}%p</td><td class="r num won">${won(P.total(r.s, r.n))}원</td></tr>`).join('');
-  document.querySelector('#ai-table tbody').innerHTML = rows.filter((r, i) => [1, 3, 4, 6, 7, 9].includes(i)).map(r => { const ai = P.aiCost(r.n), t = P.total(r.s, r.n); return `<tr><td>${r.name} (${r.lv ? C.levels[r.lv].name : '수능형'})</td><td class="r num">${r.n}</td><td class="r num">${won(ai)}원</td><td class="r num">${won(t)}원</td><td class="r num">${Math.round(ai / t * 100)}%</td></tr>`; }).join('');
+  const rows = window.PRICE_ROWS.map(r => { const q = P.quote(r.spec); return { name: r.name, hi: r.hi, grade: C.grades[r.spec.grade].name, lv: q.isFull ? '수능형' : C.levels[r.spec.level].name, n: q.n, min: q.min, price: q.price }; });
+  document.querySelector('#price-table tbody').innerHTML = rows.map(r => `<tr class="${r.hi ? 'hi' : ''}"><td>${r.name}</td><td>${r.grade} · ${r.lv}</td><td class="r num">${r.n}</td><td class="r num">${r.min}분</td><td class="r num">±${P.se(r.n).toFixed(0)}%p</td><td class="r num won">${won(r.price)}원</td></tr>`).join('');
+  document.querySelector('#ai-table tbody').innerHTML = rows.filter((r, i) => [1, 3, 4, 6, 8, 10].includes(i)).map(r => { const ai = P.aiCost(r.n); return `<tr><td>${r.name} (${r.lv})</td><td class="r num">${r.n}</td><td class="r num">${won(ai)}원</td><td class="r num">${won(r.price)}원</td><td class="r num">${Math.round(ai / r.price * 100)}%</td></tr>`; }).join('');
   document.getElementById('c-sub').innerHTML = `${won(C.consult.sub.price)}원<small>${C.consult.sub.min}분</small>`;
   document.getElementById('c-full').innerHTML = `${won(C.consult.full.price)}원<small>${C.consult.full.min}분</small>`;
 })();
