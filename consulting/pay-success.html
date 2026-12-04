@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>결제 확인 | 스터디피크 진단 컨설팅</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy/Paperlogy.css">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="site"></header>
+<main class="app wrap narrow">
+  <div class="card center" id="box">
+    <div class="spin" id="spin"></div>
+    <h1 id="h">결제를 확인하는 중입니다</h1>
+    <p class="sub" id="p">잠시만 기다려 주세요. 이 창을 닫지 마세요.</p>
+    <dl class="kv2 c" id="kv" hidden></dl>
+    <div class="cta-row c" id="cta" hidden></div>
+    <div class="msg" id="msg" role="status"></div>
+  </div>
+</main>
+<footer class="site"></footer>
+<script src="js/catalog.js"></script>
+<script src="js/db.js"></script>
+<script src="js/site.js"></script>
+<script>
+(async function(){
+  const $ = s => document.querySelector(s), won = n => Number(n).toLocaleString('ko-KR');
+  const p = new URLSearchParams(location.search), paymentKey = p.get('paymentKey'), orderId = p.get('orderId'), amount = Number(p.get('amount'));
+  function msg(t, k){ const m = $('#msg'); m.textContent = t; m.className = 'msg ' + k; }
+  function done(h, sub, cta){ $('#spin').hidden = true; $('#h').textContent = h; $('#p').textContent = sub; $('#cta').hidden = false; $('#cta').innerHTML = cta; }
+  await DB.requireAuth();
+  if (!paymentKey || !orderId || !amount) return done('결제 정보가 없습니다', '결제창에서 돌아온 주소가 아닙니다. 내 페이지에서 주문 상태를 확인해 주세요.', '<a class="btn pri" href="me.html">내 페이지</a>');
+  try {
+    const r = await DB.invoke('toss-confirm', { action: 'confirm', paymentKey, orderId, amount });
+    const o = r.order || {};
+    $('#kv').hidden = false; $('#kv').innerHTML = [['주문번호', o.order_no || orderId], ['내용', o.title || ''], ['결제 금액', won(o.amount || amount) + '원']].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+    try { localStorage.removeItem('cs-spec'); } catch (e) {}
+    done(r.already ? '이미 처리된 결제입니다' : '결제가 완료되었습니다', '문항을 만들고 있습니다. 보통 1~3분 걸리며, 끝나면 내 페이지에 "응시하기" 버튼이 켜집니다.', `<a class="btn pri" href="me.html?order=${encodeURIComponent(o.id || '')}">내 페이지에서 진행 보기</a>`);
+    setTimeout(() => { location.href = 'me.html' + (o.id ? '?order=' + encodeURIComponent(o.id) : ''); }, 4000);
+  } catch (err) {
+    done('결제를 확인하지 못했습니다', '카드사 승인은 되었더라도 서버 확인이 끝나야 결제가 완료됩니다. 아래 안내를 보고 다시 시도하거나 문의해 주세요.', `<a class="btn pri" href="checkout.html?order=${encodeURIComponent(orderId)}">다시 결제하기</a><a class="btn sec" href="me.html">내 페이지</a>`);
+    msg((err.code ? `[${err.code}] ` : '') + err.message, 'err');
+  }
+})().catch(e => DB.fail(e));
+</script>
+</body></html>

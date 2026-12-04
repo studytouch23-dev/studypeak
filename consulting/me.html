@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>내 페이지 | 스터디피크 진단 컨설팅</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy/Paperlogy.css">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="site"></header>
+<main class="app wrap">
+  <div class="apphead row">
+    <div><h1>내 페이지</h1><p class="sub" id="hello"></p></div>
+    <div class="cta-row"><a class="btn pri" href="index.html#builder">새 진단 설계</a><a class="btn sec" href="admin/" id="admin-link" hidden>운영진</a><button class="btn sec" id="out-btn" type="button">로그아웃</button></div>
+  </div>
+  <div class="me">
+    <section class="card prof">
+      <h2 class="ch">응시자 정보</h2>
+      <form id="prof-form" novalidate>
+        <div class="field"><label for="p-name">학생 이름</label><input id="p-name" maxlength="40"></div>
+        <div class="field"><label for="p-phone">연락처</label><input id="p-phone" type="tel" maxlength="20" placeholder="010-0000-0000"></div>
+        <div class="field"><label for="p-grade">학년</label><select id="p-grade"></select></div>
+        <p class="meta2" id="p-email"></p>
+        <button class="btn sec sm" type="submit">저장</button>
+        <div class="msg" id="p-msg" role="status"></div>
+      </form>
+    </section>
+    <section class="orders">
+      <h2 class="ch">내 진단 <span class="cnt" id="cnt"></span></h2>
+      <div id="list" class="olist"><p class="meta2">불러오는 중…</p></div>
+    </section>
+  </div>
+</main>
+<footer class="site"></footer>
+<script src="js/catalog.js"></script>
+<script src="js/db.js"></script>
+<script src="js/site.js"></script>
+<script>
+(async function(){
+  const $ = s => document.querySelector(s), C = window.CATALOG, won = n => Number(n).toLocaleString('ko-KR');
+  const STATUS = { pending: ['결제 대기', 'wait'], paid: ['문항 생성 준비', 'work'], generating: ['문항 생성 중', 'work'], ready: ['응시 가능', 'go'], in_progress: ['응시 중', 'go'], submitted: ['리포트 완료', 'done'], failed: ['생성 실패', 'bad'], cancelled: ['취소', 'off'], refunded: ['환불', 'off'] };
+  const user = await DB.requireAuth();
+  const focus = new URLSearchParams(location.search).get('order');
+  $('#p-grade').innerHTML = Object.entries(C.grades).map(([k, g]) => `<option value="${k}">${g.name}</option>`).join('');
+  const prof = await DB.profile();
+  $('#hello').textContent = `${prof.name ? prof.name + '님' : user.email}, 안녕하세요. 결제한 진단의 진행 상황과 리포트를 여기서 봅니다.`;
+  $('#p-name').value = prof.name || ''; $('#p-phone').value = prof.phone || ''; $('#p-grade').value = C.grades[prof.grade] ? prof.grade : C.defaultGrade; $('#p-email').textContent = user.email;
+  if (prof.role === 'admin' || await DB.isAdmin()) $('#admin-link').hidden = false;
+  $('#prof-form').addEventListener('submit', async e => { e.preventDefault(); const m = $('#p-msg'); try { await DB.updateProfile({ name: $('#p-name').value.trim(), phone: $('#p-phone').value.trim(), grade: $('#p-grade').value }); m.textContent = '저장했습니다'; m.className = 'msg ok'; } catch (err) { m.textContent = err.message; m.className = 'msg err'; } });
+  $('#out-btn').addEventListener('click', async () => { await DB.signOut(); location.href = 'index.html'; });
+
+  const fmt = d => d ? new Date(d).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+  const kicked = new Set();
+  function card(o){
+    const [label, k] = STATUS[o.status] || [o.status, 'off'], jobs = o.cs_jobs || [], done = jobs.filter(j => j.status === 'done').length, g = C.grades[o.spec && o.spec.grade];
+    const diff = C.difficulty[o.spec && o.spec.difficulty];
+    let action = '', note = '';
+    if (o.status === 'pending') { action = `<a class="btn pri sm" href="checkout.html?order=${o.order_no}">결제 계속</a>`; note = '결제가 끝나지 않았습니다.'; }
+    else if (o.status === 'paid' || o.status === 'generating') { note = `문항을 만드는 중입니다 (${done}/${jobs.length} 영역). 보통 1~3분, 이 화면이 자동으로 갱신됩니다.`; action = `<span class="prog"><i style="width:${jobs.length ? Math.round(100 * done / jobs.length) : 5}%"></i></span>`; }
+    else if (o.status === 'ready') { action = `<a class="btn pri sm" href="exam.html?order=${o.id}">응시하기</a>`; note = `${o.n_items}문항 · 약 ${o.est_min}분. 조용한 곳에서 한 번에 푸세요. 시작하면 환불되지 않습니다.`; }
+    else if (o.status === 'in_progress') { action = `<a class="btn pri sm" href="exam.html?order=${o.id}">이어서 응시</a>`; note = '응시 중입니다. 답은 자동 저장되어 이어서 풀 수 있습니다.'; }
+    else if (o.status === 'submitted') { action = `<a class="btn pri sm" href="report.html?order=${o.id}">리포트 보기</a>`; note = '제출 완료. 리포트에서 영역별 정답률·시간·확신도를 확인하세요.'; }
+    else if (o.status === 'failed') { action = `<button class="btn sec sm" data-retry="${o.id}">다시 만들기</button>`; note = '문항 생성이 실패했습니다. 다시 시도하거나 운영진이 확인해 드립니다. 응시료는 보호됩니다.'; }
+    else if (o.status === 'refunded') note = '환불 처리된 주문입니다.';
+    return `<article class="ocard ${o.id === focus ? 'focus' : ''}" data-id="${o.id}">
+      <div class="otop"><span class="badge ${k}">${label}</span><span class="ono">${o.order_no}</span><span class="odate">${fmt(o.created_at)}</span></div>
+      <h3>${o.title || '진단'}</h3>
+      <p class="ometa">${g ? g.name : ''} · ${o.n_items}문항 · 약 ${o.est_min}분${diff ? ' · ' + diff.name : ''} · ${won(o.amount)}원</p>
+      <p class="onote">${note}</p>
+      <div class="oact">${action}</div>
+    </article>`;
+  }
+  let timer = 0;
+  async function refresh(){
+    try {
+      const list = await DB.orders();
+      $('#cnt').textContent = list.length ? list.length + '건' : '';
+      $('#list').innerHTML = list.length ? list.map(card).join('') : '<div class="card empty-co"><h3>아직 신청한 진단이 없습니다</h3><p>학년·영역·난도를 골라 설계하면 30문항 5,000원부터 시작합니다.</p><a class="btn pri" href="index.html#builder">진단 설계하기</a></div>';
+      // 생성 중인 주문: 멈췄을 수 있으니 한 번 깨우고, 끝날 때까지 5초마다 새로 읽는다
+      const busy = list.filter(o => o.status === 'paid' || o.status === 'generating');
+      for (const o of busy) if (!kicked.has(o.id)) { kicked.add(o.id); DB.invoke('generate-exam', { order_id: o.id }).catch(() => {}); }
+      clearTimeout(timer); if (busy.length) timer = setTimeout(refresh, 5000);
+      window.ME_LOADED = true;
+    } catch (err) { $('#list').innerHTML = `<div class="msg err" style="display:block">${err.message}</div>`; }
+  }
+  $('#list').addEventListener('click', async e => {
+    const b = e.target.closest('[data-retry]'); if (!b) return; b.disabled = true; b.textContent = '요청 중…';
+    try { await DB.invoke('generate-exam', { order_id: b.dataset.retry }); kicked.add(b.dataset.retry); setTimeout(refresh, 1500); } catch (err) { b.textContent = err.message; }
+  });
+  await refresh();
+})().catch(e => DB.fail(e));
+</script>
+</body></html>

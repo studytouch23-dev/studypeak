@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>결제 | 스터디피크 진단 컨설팅</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy/Paperlogy.css">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="site"></header>
+<main class="app wrap">
+  <div class="apphead"><h1>결제</h1><p class="sub">구성을 확인하고 응시료를 결제합니다. 결제가 끝나면 문항이 만들어지고 내 페이지에서 바로 응시할 수 있습니다.</p></div>
+  <div class="co" id="co" hidden>
+    <section class="card">
+      <h2 class="ch">진단 구성</h2>
+      <dl class="kv2" id="spec-kv"></dl>
+      <div class="arealist" id="arealist"></div>
+      <a class="lnk" href="index.html#builder" id="edit-link">구성 바꾸기</a>
+    </section>
+    <section class="card">
+      <h2 class="ch">응시자 정보</h2>
+      <form id="who-form" novalidate>
+        <div class="row2">
+          <div class="field"><label for="p-name">학생 이름</label><input id="p-name" maxlength="40" required></div>
+          <div class="field"><label for="p-phone">연락처 <small style="font-weight:500;color:var(--mute)">(선택)</small></label><input id="p-phone" type="tel" maxlength="20" placeholder="010-0000-0000"></div>
+        </div>
+        <p class="meta2">이메일 <b id="p-email"></b> 으로 결제 영수증이 갑니다.</p>
+      </form>
+    </section>
+    <section class="card total">
+      <div class="trow"><span>문항 수</span><b id="t-n"></b></div>
+      <div class="trow"><span>예상 응시 시간</span><b id="t-min"></b></div>
+      <div class="trow"><span>난도</span><b id="t-diff"></b></div>
+      <div class="trow sum"><span>응시료</span><b class="won" id="t-price"></b></div>
+      <label class="consent"><input type="checkbox" id="agree"> <span>응시 전에는 전액 환불, 응시 시작 뒤에는 환불되지 않음을 확인했고, <a href="policy.html#terms" target="_blank" rel="noopener">이용약관</a>에 동의합니다</span></label>
+      <button class="btn pri big" id="pay-btn" type="button">결제 수단 고르기</button>
+      <div class="msg" id="msg" role="status"></div>
+      <p class="fine">결제는 토스페이먼츠 결제창에서 안전하게 처리되며 카드 정보는 스터디피크에 저장되지 않습니다.</p>
+    </section>
+    <section class="card paybox" id="paybox" hidden>
+      <h2 class="ch">결제 수단</h2>
+      <div id="payment-method"></div>
+      <div id="agreement"></div>
+      <button class="btn pri big" id="confirm-btn" type="button">결제하기</button>
+    </section>
+  </div>
+  <div class="card empty-co" id="empty" hidden>
+    <h2 class="ch">저장된 구성이 없습니다</h2>
+    <p>진단 설계기에서 학년·영역·난도를 고른 뒤 "이 구성으로 결제하고 신청"을 눌러 주세요.</p>
+    <a class="btn pri" href="index.html#builder">진단 설계하기</a>
+  </div>
+</main>
+<footer class="site"></footer>
+<script src="js/catalog.js"></script>
+<script src="js/db.js"></script>
+<script src="js/site.js"></script>
+<script>
+(async function(){
+  const $ = s => document.querySelector(s), C = window.CATALOG, P = window.PRICING, won = n => n.toLocaleString('ko-KR');
+  function msg(t, k){ const m = $('#msg'); m.textContent = t; m.className = 'msg ' + k; }
+  const params = new URLSearchParams(location.search);
+  const user = await DB.requireAuth();
+  // 사양: ?order=주문번호(결제 이어서) 또는 localStorage(설계기에서 바로)
+  let order = null, spec = null;
+  if (params.get('order')) { order = await DB.orderByNo(params.get('order')).catch(() => null); if (order && order.status === 'pending') spec = order.spec; else if (order) { location.replace('me.html'); return; } }
+  if (!spec) { try { spec = JSON.parse(localStorage.getItem('cs-spec') || 'null'); } catch (e) {} }
+  if (!spec || !C.grades[spec.grade] || !C.subjects[spec.subj] || !Array.isArray(spec.areas) || !spec.areas.length) { $('#empty').hidden = false; return; }
+  const q = P.quote(spec), g = C.grades[spec.grade], subj = C.subjects[spec.subj], diff = C.difficulty[spec.difficulty] || C.difficulty[C.defaultDifficulty];
+  const title = (() => { const a = q.areas; const label = a.length === 1 ? `${a[0].group} ${a[0].name}` : a.length <= 3 ? a.map(x => x.name).join('·') : `${a[0].group} 외 ${a.length}개 영역`; return `${g.name} ${subj.name} · ${label} ${q.n}문항`.slice(0, 100); })();
+  $('#co').hidden = false;
+  $('#spec-kv').innerHTML = [['학년', g.name], ['과목', subj.name + (spec.subj === 'math' && window.CAT.band(spec.grade) === 'high' ? ` (${spec.curr || g.curr} 개정)` : '')], ['정밀도', q.isFull ? '수능형 전 영역' : C.levels[spec.level].name + ` · 영역당 ${q.perLeaf}문항`], ['주문명', title]].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+  $('#arealist').innerHTML = q.areas.map(a => `<span><small>${a.group}</small>${a.name}</span>`).join('');
+  $('#t-n').textContent = `${q.n}문항`; $('#t-min').textContent = `약 ${q.min}분`; $('#t-diff').textContent = diff.name; $('#t-price').textContent = `${won(q.price)}원`;
+  if (order) $('#edit-link').hidden = true;
+  const prof = await DB.profile();
+  $('#p-name').value = prof.name || ''; $('#p-phone').value = prof.phone || ''; $('#p-email').textContent = user.email;
+
+  let widgets = null, paymentReady = false;
+  async function loadToss(){
+    if (!window.TossPayments) await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://js.tosspayments.com/v2/standard'; s.onload = res; s.onerror = () => rej(new Error('결제창 구성요소를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요')); document.head.appendChild(s); });
+    return window.TossPayments;
+  }
+  $('#pay-btn').addEventListener('click', async () => {
+    const name = $('#p-name').value.trim(), phone = $('#p-phone').value.trim();
+    if (!name) return msg('학생 이름을 적어 주세요', 'err');
+    if (!$('#agree').checked) return msg('환불 안내와 약관에 동의해야 결제할 수 있습니다', 'err');
+    $('#pay-btn').disabled = true;
+    try {
+      msg('주문을 만드는 중…', 'info');
+      if (name !== (prof.name || '') || phone !== (prof.phone || '')) await DB.updateProfile({ name, phone, grade: spec.grade }).catch(() => {});
+      if (!order) order = await DB.createOrder({ spec: { grade: spec.grade, subj: spec.subj, curr: spec.curr || null, level: spec.level, difficulty: spec.difficulty, areas: spec.areas }, title, n_items: q.n, est_min: q.min, amount: q.price });
+      history.replaceState(null, '', 'checkout.html?order=' + order.order_no);
+      const TossPayments = await loadToss();
+      const tp = TossPayments(C.tossClientKey);
+      widgets = tp.widgets({ customerKey: user.id });
+      await widgets.setAmount({ currency: 'KRW', value: q.price });
+      $('#paybox').hidden = false;
+      await Promise.all([ widgets.renderPaymentMethods({ selector: '#payment-method', variantKey: 'DEFAULT' }), widgets.renderAgreement({ selector: '#agreement', variantKey: 'AGREEMENT' }) ]);
+      paymentReady = true; msg('결제 수단을 고르고 아래 "결제하기"를 눌러 주세요', 'info');
+      $('#paybox').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch (err) { msg(err.message, 'err'); $('#pay-btn').disabled = false; }
+  });
+  $('#confirm-btn').addEventListener('click', async () => {
+    if (!paymentReady || !order) return;
+    try {
+      await widgets.requestPayment({ orderId: order.order_no, orderName: title, successUrl: location.origin + location.pathname.replace(/[^/]*$/, 'pay-success.html'), failUrl: location.origin + location.pathname.replace(/[^/]*$/, 'pay-fail.html'), customerEmail: user.email, customerName: $('#p-name').value.trim() });
+    } catch (err) { if (err && err.code !== 'USER_CANCEL') msg(err.message || '결제를 시작하지 못했습니다', 'err'); }
+  });
+  window.CHECKOUT = { spec, q, title, order: () => order };
+})().catch(e => DB.fail(e));
+</script>
+</body></html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>가격과 문항 수 근거 | 스터디피크 진단 컨설팅</title>
+<meta name="description" content="응시료 공식, 정밀도별 문항 수와 측정 오차, 문항 생성 AI 비용까지 공개합니다.">
+<meta property="og:title" content="가격과 문항 수 근거 | 스터디피크 진단 컨설팅">
+<meta property="og:description" content="응시료 공식, 정밀도별 문항 수와 측정 오차, 문항 생성 AI 비용까지 공개합니다.">
+<meta property="og:image" content="https://www.studypeak.co.kr/og.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy/Paperlogy.css">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<header class="site"></header>
+<div class="page-head"><div class="wrap"><p class="lead-in">가격</p><h1 class="rv">범위를 좁힐수록 싸집니다</h1><p class="sub rv" style="--i:1">응시료는 문항당 165원입니다. 문항 수는 측정 오차에서 거꾸로 정했고, 단가에는 문항을 만들고 검증하는 AI 비용이 들어 있습니다. 기본료도 가입비도 없습니다.</p></div></div>
+<main>
+<section class="tight"><div class="wrap">
+  <h2 class="rv">응시료 공식</h2>
+  <div class="prose rv" style="--i:1">
+    <p><b style="color:var(--ink)">응시료 = 문항당 165원 × 문항 수 (100원 단위 반올림)</b></p>
+    <ul>
+      <li>30문항 5,000원, 60문항 9,900원. 국어와 수학, 학년과 난도에 따른 차이는 없습니다</li>
+      <li>고등 국어의 모든 영역을 고르면 수능형 고정 구성(45문항 80분)으로 계산합니다</li>
+      <li>난도는 가격이 아니라 소요 시간에만 반영됩니다(기본 0.85배, 심화 1.3배)</li>
+      <li>결제는 토스페이먼츠(카드·간편결제)로 하고, 응시 전이면 전액 환불됩니다</li>
+    </ul>
+  </div>
+  <table class="pt rv" id="price-table"><thead><tr><th>구성</th><th>정밀도</th><th class="r">문항</th><th class="r">시간</th><th class="r">오차</th><th class="r">응시료</th></tr></thead><tbody></tbody></table>
+</div></section>
+<section style="background:var(--bg2)"><div class="wrap">
+  <h2 class="rv">문항 수는 측정 오차에서 정했습니다</h2>
+  <p class="sub rv" style="--i:1">정답률 p를 n문항으로 재면 표준오차는 √(p(1-p)/n)입니다. p=50%일 때가 가장 큽니다. 수준을 다섯 단계(20%p 간격)로 나누려면 오차가 간격의 절반 아래여야 하므로, 세부 영역 하나를 단독 판정하려면 20문항 안팎이 필요합니다.</p>
+  <table class="pt rv" id="se-table"><thead><tr><th>세부 영역당 문항</th><th class="r">표준오차</th><th>리포트에서 할 수 있는 말</th><th>쓰임</th></tr></thead><tbody>
+    <tr><td class="num">6 (수학 탐색)</td><td class="r num">±20%p</td><td>강하다 / 약하다 정도의 경향</td><td>어디부터 볼지 고를 때</td></tr>
+    <tr><td class="num">8 (국어 탐색)</td><td class="r num">±18%p</td><td>경향</td><td>두세 영역을 넓게 훑을 때</td></tr>
+    <tr><td class="num">10 (수학 표준)</td><td class="r num">±16%p</td><td>세 단계 구분</td><td>기본값</td></tr>
+    <tr class="hi"><td class="num">12 (국어 표준)</td><td class="r num">±14%p</td><td>다섯 단계 구분의 최소선</td><td>기본값</td></tr>
+    <tr><td class="num">16 (수학 정밀)</td><td class="r num">±13%p</td><td>단독 판정에 가까움</td><td>한 단원만 깊게</td></tr>
+    <tr><td class="num">20 (국어 정밀)</td><td class="r num">±11%p</td><td>세부 영역 단독 판정</td><td>현대시 하나만 깊게</td></tr>
+    <tr><td class="num">45 (전 영역 수능형)</td><td class="r num">±7%p</td><td>과목 전체 수준 판정, 세부 영역은 경향</td><td>종합 점검</td></tr>
+    <tr><td class="num">60 (문학 전체, 5 × 12)</td><td class="r num">±6%p</td><td>영역 판정 + 세부 영역 다섯 단계</td><td>문학 집중 점검</td></tr>
+  </tbody></table>
+  <p class="cap" style="margin-top:14px">영역을 여러 개 고르면 세부 영역별 오차는 그대로지만 전체 오차는 작아집니다. 설계기가 두 값을 함께 보여 줍니다.</p>
+</div></section>
+<section class="tight"><div class="wrap">
+  <h2 class="rv">문항 생성 AI 비용, 그대로 공개합니다</h2>
+  <p class="sub rv" style="--i:1">문항은 고른 학년·영역·난도에 맞춰 AI가 생성하고 정답을 한 번 더 검산합니다. 문항 하나를 만들고 검산하는 데 드는 AI 비용은 아래와 같습니다(Claude Sonnet 5.5 기준 입력 $2 · 출력 $10 / 100만 토큰, 1,400원/달러 가정). 응시료가 싼 대신 AI 비중이 높고, 나머지가 결제 수수료와 운영비입니다.</p>
+  <table class="pt rv" id="ai-table"><thead><tr><th>구성</th><th class="r">문항</th><th class="r">AI 비용 (생성 + 검증 + 리포트)</th><th class="r">응시료</th><th class="r">AI 비중</th></tr></thead><tbody></tbody></table>
+  <p class="cap" style="margin-top:14px">문항당 약 120원(생성 1회 약 6천 입력·2천 출력 토큰 + 검증 1회), 리포트 생성 약 130원. 더 싼 모델(Claude Sonnet 5.5)을 쓰면 절반이지만, 문항 품질을 위해 생성은 Opus 급으로 둡니다.</p>
+</div></section>
+<section style="background:var(--bg2)"><div class="wrap">
+  <h2 class="rv">컨설팅</h2>
+  <div class="cgrid">
+    <div class="plan hi rv"><span class="pill">포인트 상품</span><h3>세부 영역 컨설팅</h3><div class="pr num" id="c-sub"></div><ul><li>진단한 영역만, 온라인 40분</li><li>약한 칸 기준 4주 학습 순서</li><li>재진단 응시료 절반</li></ul><a class="btn pri" href="index.html#consult">컨설팅 신청</a></div>
+    <div class="plan rv" style="--i:1"><h3>통합 컨설팅</h3><div class="pr num" id="c-full"></div><ul><li>국어·수학 전 영역 결과를 함께</li><li>학기 단위 로드맵, 90분</li><li>성적표 함께 해석</li></ul><a class="btn sec" href="index.html#consult">컨설팅 신청</a></div>
+  </div>
+</div></section>
+</main>
+<footer class="site"></footer>
+<script src="js/catalog.js"></script>
+<script src="js/site.js"></script>
+<script>
+(function(){
+  const C = window.CATALOG, P = window.PRICING, won = n => n.toLocaleString('ko-KR');
+  const rows = window.PRICE_ROWS.map(r => { const q = P.quote(r.spec); return { name: r.name, hi: r.hi, grade: C.grades[r.spec.grade].name, lv: q.isFull ? '수능형' : C.levels[r.spec.level].name, n: q.n, min: q.min, price: q.price }; });
+  document.querySelector('#price-table tbody').innerHTML = rows.map(r => `<tr class="${r.hi ? 'hi' : ''}"><td>${r.name}</td><td>${r.grade} · ${r.lv}</td><td class="r num">${r.n}</td><td class="r num">${r.min}분</td><td class="r num">±${P.se(r.n).toFixed(0)}%p</td><td class="r num won">${won(r.price)}원</td></tr>`).join('');
+  document.querySelector('#ai-table tbody').innerHTML = rows.filter((r, i) => [1, 3, 4, 6, 8, 10].includes(i)).map(r => { const ai = P.aiCost(r.n); return `<tr><td>${r.name} (${r.lv})</td><td class="r num">${r.n}</td><td class="r num">${won(ai)}원</td><td class="r num">${won(r.price)}원</td><td class="r num">${Math.round(ai / r.price * 100)}%</td></tr>`; }).join('');
+  document.getElementById('c-sub').innerHTML = `${won(C.consult.sub.price)}원<small>${C.consult.sub.min}분</small>`;
+  document.getElementById('c-full').innerHTML = `${won(C.consult.full.price)}원<small>${C.consult.full.min}분</small>`;
+})();
+</script>
+</body></html>

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>리포트 | 스터디피크 진단 컨설팅</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy/Paperlogy.css">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="site noprint"></header>
+<main class="app wrap report" id="rp" hidden>
+  <div class="apphead row noprint">
+    <div><h1>진단 리포트</h1><p class="sub" id="r-sub"></p></div>
+    <div class="cta-row"><button class="btn sec" id="print" type="button">인쇄 · PDF 저장</button><a class="btn sec" href="me.html">내 페이지</a></div>
+  </div>
+  <section class="rep rhero">
+    <div class="ttl"><b id="r-title"></b><span id="r-who"></span></div>
+    <div class="big"><span id="r-pct"></span>%<small id="r-cnt"></small></div>
+    <p class="cap" id="r-cap"></p>
+    <svg id="area-chart" viewBox="0 0 800 200" role="img" aria-label="영역별 정답률"></svg>
+    <div class="legend"><span><i style="background:#5B8CFF"></i>내 정답률</span><span><i class="tick" style="background:#fff"></i>영역 평균(이번 응시)</span></div>
+  </section>
+  <div class="rgrid">
+    <section class="cell">
+      <h3>확신도와 정답</h3>
+      <p>맞았어도 찍은 것은 실력이 아니고, 틀렸는데 확신한 것은 오개념입니다. 두 칸이 공부의 출발점입니다.</p>
+      <div class="cmat" id="cmat"></div>
+      <p class="cap2" id="c-cap"></p>
+    </section>
+    <section class="cell dark">
+      <h3>문항별 풀이 시간</h3>
+      <p>점선은 이 진단의 문항당 기준 시간입니다. 기준의 1.5배를 넘긴 문항은 노란색으로 표시됩니다.</p>
+      <svg id="time-chart" viewBox="0 0 320 230" role="img" aria-label="문항별 풀이 시간"></svg>
+      <p class="cap" id="t-cap"></p>
+    </section>
+    <section class="cell wide">
+      <div><h3>영역별 상세</h3><p>정답 수, 걸린 시간, 확신 오답(오개념 의심) 수를 영역마다 봅니다.</p></div>
+      <table class="pt rt" id="area-table"></table>
+    </section>
+  </div>
+  <section class="next noprint">
+    <div><h2>다음 단계</h2><p id="next-p"></p></div>
+    <div class="cta-row"><a class="btn pri" href="index.html#consult">컨설팅 신청하기</a><a class="btn sec" href="index.html#builder">다른 영역 진단하기</a></div>
+  </section>
+  <section class="review">
+    <h2 class="ch">문항 풀이 확인 <span class="cnt" id="rv-cnt"></span></h2>
+    <div class="filt noprint" id="filt"><button type="button" data-f="all" class="on">전체</button><button type="button" data-f="wrong">틀린 문항</button><button type="button" data-f="sure-wrong">확신 오답</button><button type="button" data-f="guess-right">찍어서 맞음</button><button type="button" data-f="over">시간 초과</button></div>
+    <div id="items"></div>
+  </section>
+</main>
+<main class="app wrap narrow" id="gate"><div class="card center"><h1>리포트</h1><p class="sub" id="g-p">불러오는 중…</p><div class="cta-row c"><a class="btn sec" href="me.html">내 페이지</a></div></div></main>
+<footer class="site noprint"></footer>
+<script src="js/catalog.js"></script>
+<script src="js/db.js"></script>
+<script src="js/site.js"></script>
+<script>
+(async function(){
+  const $ = s => document.querySelector(s), esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const C = window.CATALOG, orderId = new URLSearchParams(location.search).get('order');
+  await DB.requireAuth();
+  let R; try { R = await DB.rpc('cs_get_report', { p_order: orderId }); } catch (err) { $('#g-p').textContent = /not submitted/.test(err.message) ? '아직 제출하지 않은 진단입니다.' : err.message; return; }
+  const res = R.result, items = R.items || [], byItem = Object.fromEntries((res.items || []).map(x => [x.id, x]));
+  const g = C.grades[R.order.spec && R.order.spec.grade], subjName = (C.subjects[R.order.spec && R.order.spec.subj] || {}).name || '';
+  const CONF = { sure: '확신', unsure: '애매', guess: '찍기', none: '미표시' };
+  $('#gate').hidden = true; $('#rp').hidden = false;
+  $('#r-sub').textContent = `${R.student.name || ''} · ${g ? g.name : ''} ${subjName} · ${new Date(res.submitted_at).toLocaleDateString('ko-KR')} 제출`;
+  $('#r-title').textContent = R.order.title; $('#r-who').textContent = `${R.student.name || R.student.email} · ${R.order.order_no}`;
+  $('#r-pct').textContent = res.pct; $('#r-cnt').textContent = `${res.correct} / ${res.n} 문항`;
+  const mins = Math.round(res.total_sec / 60);
+  $('#r-cap').textContent = `전체 정답률. 총 ${mins}분 걸렸고(예상 ${R.order.est_min}분), 영역 ${res.by_area.length}개를 ${(C.difficulty[R.order.spec.difficulty] || {}).name || ''} 난도로 봤습니다.`;
+
+  // 영역별 정답률 막대 (영역 평균은 이번 응시의 전체 정답률)
+  (function(){ const W = 800, left = 170, right = 48, bw = W - left - right, rowH = 32, top = 8, A = res.by_area; let out = '';
+    A.forEach((a, i) => { const y = top + i * rowH, me = Number(a.pct);
+      out += `<text x="${left - 10}" y="${y + 17}" text-anchor="end" font-size="12" fill="rgba(255,255,255,.78)">${esc(a.area_name)}</text><rect x="${left}" y="${y + 6}" width="${bw}" height="14" rx="4" fill="rgba(255,255,255,.08)"/>`;
+      out += `<rect class="grow" style="--i:${i}" x="${left}" y="${y + 6}" width="${bw * me / 100}" height="14" rx="4" fill="#5B8CFF"/><text x="${left + bw * me / 100 + 6}" y="${y + 17}" font-size="11.5" fill="#fff" font-weight="600">${me}%</text>`; });
+    out += `<rect x="${left + bw * res.pct / 100 - 1.5}" y="${top - 2}" width="3" height="${A.length * rowH + 4}" rx="1" fill="#fff" opacity=".85"/>`;
+    const axisY = top + A.length * rowH + 6; [0, 50, 100].forEach(v => out += `<text x="${left + bw * v / 100}" y="${axisY + 12}" text-anchor="${v === 0 ? 'start' : v === 100 ? 'end' : 'middle'}" font-size="10.5" fill="rgba(255,255,255,.5)">${v}%</text>`);
+    const svg = $('#area-chart'); svg.setAttribute('viewBox', `0 0 ${W} ${axisY + 20}`); svg.innerHTML = out; })();
+
+  // 확신도 × 정답 매트릭스
+  (function(){ const keys = ['sure', 'unsure', 'guess'], bc = res.by_conf || {}; let out = '<div class="h"></div><div class="h">정답</div><div class="h">오답</div>';
+    keys.forEach(k => { const c = bc[k] || { n: 0, correct: 0 }, wrong = c.n - c.correct; out += `<div class="k">${CONF[k]}</div><div class="v ${k === 'guess' && c.correct ? 'warn' : ''}">${c.correct}</div><div class="v ${k === 'sure' && wrong ? 'bad' : ''}">${wrong}</div>`; });
+    $('#cmat').innerHTML = out;
+    const sw = (bc.sure || {}).n - (bc.sure || {}).correct || 0, gr = (bc.guess || {}).correct || 0;
+    $('#c-cap').textContent = `확신했는데 틀린 문항 ${sw}개(오개념 의심), 찍어서 맞은 문항 ${gr}개(실력으로 세지 않음). 보정 정답률 ${Math.max(0, Math.round(100 * (res.correct - gr) / res.n))}%.`; })();
+
+  // 문항별 시간
+  (function(){ const W = 320, H = 230, left = 34, bottom = 26, top = 10, T = res.items, n = T.length, exp = Number(res.exp_sec) || 120, max = Math.max(exp * 2, ...T.map(t => Number(t.sec))) * 1.08, bw = (W - left - 8) / n;
+    const y = v => top + (H - top - bottom) * (1 - v / max); let out = ''; const step = max > 600 ? 120 : 60;
+    for (let v = step; v < max; v += step) out += `<text x="${left - 6}" y="${y(v) + 4}" text-anchor="end" font-size="10.5" fill="rgba(255,255,255,.55)">${v}s</text><line x1="${left}" x2="${W - 8}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(255,255,255,.08)"/>`;
+    T.forEach((t, i) => { const x = left + bw * i + Math.min(3, bw * .15), w = Math.max(2, bw - Math.min(6, bw * .3)), s = Number(t.sec); out += `<rect class="growy" style="--i:${i}" x="${x}" y="${y(s)}" width="${w}" height="${Math.max(0, y(0) - y(s))}" rx="2" fill="${t.over ? '#F2B544' : t.correct ? '#5B8CFF' : 'rgba(255,255,255,.35)'}"/>`; if (n <= 30 || i % 5 === 4) out += `<text x="${x + w / 2}" y="${H - 8}" text-anchor="middle" font-size="10" fill="rgba(255,255,255,.6)">${i + 1}</text>`; });
+    out += `<line x1="${left}" x2="${W - 8}" y1="${y(exp)}" y2="${y(exp)}" stroke="#fff" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+    $('#time-chart').innerHTML = out;
+    const over = T.filter(t => t.over).length; $('#t-cap').textContent = `기준 ${exp}초/문항 · 초과 ${over}문항 · 흐린 막대는 오답`; })();
+
+  // 영역별 표
+  $('#area-table').innerHTML = `<thead><tr><th>영역</th><th class="r">정답</th><th class="r">정답률</th><th class="r">시간</th><th class="r">확신 오답</th><th class="r">찍어서 맞음</th></tr></thead><tbody>` + res.by_area.map(a => {
+    const its = res.items.filter(x => x.area_id === a.area_id), sw = its.filter(x => x.conf === 'sure' && !x.correct).length, gr = its.filter(x => x.conf === 'guess' && x.correct).length;
+    return `<tr><td><b>${esc(a.area_name)}</b><br><small style="color:var(--mute)">${esc(a.group_name)}</small></td><td class="r num">${a.correct}/${a.n}</td><td class="r num"><b>${a.pct}%</b></td><td class="r num">${Math.round(a.sec / 60)}분 ${Math.round(a.sec % 60)}초</td><td class="r num ${sw ? 'bad' : ''}">${sw}</td><td class="r num ${gr ? 'warn' : ''}">${gr}</td></tr>`; }).join('') + '</tbody>';
+
+  // 다음 단계 문구
+  (function(){ const weak = [...res.by_area].sort((a, b) => a.pct - b.pct)[0], sw = res.items.filter(x => x.conf === 'sure' && !x.correct).length;
+    $('#next-p').textContent = weak ? `가장 약한 영역은 "${weak.area_name}"(${weak.pct}%)입니다. ${sw ? `확신 오답 ${sw}문항은 혼자 고치기 어려운 오개념일 가능성이 높아 ` : ''}풀이 과정을 함께 보는 컨설팅(${(C.consult.sub.min)}분)을 권합니다. 리포트 화면을 보며 진행합니다.` : ''; })();
+
+  // 문항 리뷰
+  let katexReady = false;
+  if (R.order.spec && R.order.spec.subj === 'math') try {
+    await new Promise((res, rej) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css'; document.head.appendChild(l); const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+    await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+    katexReady = !!window.renderMathInElement;
+  } catch (e) { katexReady = false; }
+  const circ = i => '①②③④⑤'[i - 1] || '';
+  function itemHtml(it){ const r = byItem[it.id] || {}, rs = it.response || {}, b = it.body, my = b.type === 'mc' ? circ(+rs.choice) + (b.choices[(+rs.choice) - 1] ? ' ' + b.choices[(+rs.choice) - 1] : '') : rs.choice, ans = b.type === 'mc' ? circ(+b.answer) + ' ' + b.choices[(+b.answer) - 1] : b.answer;
+    const cls = ['ri', r.correct ? 'ok' : 'wrong', r.conf === 'sure' && !r.correct ? 'sure-wrong' : '', r.conf === 'guess' && r.correct ? 'guess-right' : '', r.over ? 'over' : ''].join(' ');
+    return `<article class="${cls}" data-id="${it.id}">
+      <div class="rih"><span class="qno ${r.correct ? 'ok' : 'wrong'}">${it.seq}</span><span class="qarea">${esc(it.group_name)} › ${esc(it.area_name)}</span><span class="tags">${r.correct ? '<b class="t ok">정답</b>' : '<b class="t wrong">오답</b>'}<b class="t">${CONF[r.conf] || CONF.none}</b><b class="t ${r.over ? 'over' : ''}">${Math.round(r.sec || 0)}초</b></span></div>
+      ${b.passage ? `<details class="pz"><summary>지문 보기${b.passage_title ? ' · ' + esc(b.passage_title) : ''}</summary><div class="passage"><p>${esc(b.passage).replace(/\n{2,}/g, '</p><p>').replace(/\n/g, '<br>')}</p></div></details>` : ''}
+      <div class="stem">${esc(b.stem).replace(/\n/g, '<br>')}</div>
+      ${b.type === 'mc' ? `<ol class="rchoices">${b.choices.map((c, i) => `<li class="${String(i + 1) === String(b.answer) ? 'ans' : ''} ${String(i + 1) === String(rs.choice) && !r.correct ? 'mine' : ''}"><span class="n">${circ(i + 1)}</span><span>${esc(c)}</span></li>`).join('')}</ol>` : ''}
+      <div class="ansrow"><span>내 답 <b>${esc(my || '(비움)')}</b></span><span>정답 <b>${esc(ans)}</b></span></div>
+      <details class="expl"><summary>해설${b.concept ? ' · ' + esc(b.concept) : ''}</summary><div>${esc(b.explanation).replace(/\n/g, '<br>')}</div></details>
+    </article>`; }
+  $('#items').innerHTML = items.map(itemHtml).join('');
+  if (katexReady) try { window.renderMathInElement($('#items'), { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false }); } catch (e) {}
+  $('#rv-cnt').textContent = `${items.length}문항`;
+  $('#filt').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; document.querySelectorAll('#filt button').forEach(x => x.classList.toggle('on', x === b)); const f = b.dataset.f; document.querySelectorAll('#items .ri').forEach(el => { el.hidden = f !== 'all' && !el.classList.contains(f); }); });
+  $('#print').addEventListener('click', () => { document.querySelectorAll('details').forEach(d => d.open = true); print(); });
+  document.querySelectorAll('.rhero, .cell').forEach(el => el.classList.add('in'));
+  window.REPORT = R;
+})().catch(e => DB.fail(e));
+</script>
+</body></html>

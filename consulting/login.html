@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>로그인 · 가입 | 스터디피크 진단 컨설팅</title>
+<meta name="description" content="진단 신청·응시·리포트를 보는 계정 로그인과 가입.">
+<meta property="og:title" content="로그인 · 가입 | 스터디피크 진단 컨설팅">
+<meta property="og:description" content="진단 신청·응시·리포트를 보는 계정 로그인과 가입.">
+<meta property="og:image" content="https://www.studypeak.co.kr/og.png">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy/Paperlogy.css">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="site"></header>
+<main class="auth">
+  <div class="side">
+    <h2 class="rv">신청부터 리포트까지 한 계정으로</h2>
+    <p class="rv" style="--i:1">진단을 결제하면 문항이 만들어지고, 내 페이지에서 바로 응시합니다. 제출하면 리포트가 그 자리에서 열립니다. 수학 랩·국어 랩과 같은 스터디피크 계정을 씁니다.</p>
+    <p class="rv" style="--i:2;font-size:13px;color:rgba(255,255,255,.5);margin-top:28px">학생 본인 또는 보호자 이메일로 가입하세요. 리포트는 가입한 계정에서만 보입니다.</p>
+  </div>
+  <div class="form">
+    <div class="authbox">
+      <div class="tabs2" role="tablist" id="auth-tabs">
+        <button type="button" role="tab" aria-selected="true" data-tab="login">로그인</button>
+        <button type="button" role="tab" aria-selected="false" data-tab="signup">가입</button>
+      </div>
+      <form id="login-form" novalidate>
+        <h1>로그인</h1>
+        <p class="hint">비밀번호로 들어오거나, 이메일로 로그인 링크를 받습니다.</p>
+        <div class="field"><label for="email">이메일</label><input id="email" type="email" autocomplete="email" required placeholder="name@example.com"></div>
+        <div class="field"><label for="pw">비밀번호 <small style="font-weight:500;color:var(--mute)">(링크 로그인이면 비워 두세요)</small></label><input id="pw" type="password" autocomplete="current-password"></div>
+        <button class="btn pri" id="pw-btn" type="submit">비밀번호로 로그인</button>
+        <div class="or">또는</div>
+        <button class="btn sec" id="otp-btn" type="button">이메일로 로그인 링크 받기</button>
+        <div class="msg" id="msg" role="status"></div>
+        <p class="hint" style="margin:22px 0 0;font-size:13px">처음이면 위의 <b>가입</b> 탭에서 계정을 만들어 주세요. 문제가 있으면 <a href="index.html#faq" style="color:var(--blue);font-weight:700">자주 묻는 질문</a>을 보세요.</p>
+      </form>
+      <form id="signup-form" novalidate hidden>
+        <h1>가입</h1>
+        <p class="hint">결제와 리포트에 쓰는 정보입니다. 학년은 진단 설계에서 다시 고를 수 있습니다.</p>
+        <div class="field"><label for="su-name">학생 이름</label><input id="su-name" type="text" autocomplete="name" required placeholder="홍길동" maxlength="40"></div>
+        <div class="field"><label for="su-email">이메일</label><input id="su-email" type="email" autocomplete="email" required placeholder="name@example.com"></div>
+        <div class="field"><label for="su-pw">비밀번호 <small style="font-weight:500;color:var(--mute)">(8자 이상)</small></label><input id="su-pw" type="password" autocomplete="new-password" minlength="8" required></div>
+        <div class="row2">
+          <div class="field"><label for="su-phone">연락처 <small style="font-weight:500;color:var(--mute)">(선택)</small></label><input id="su-phone" type="tel" autocomplete="tel" placeholder="010-0000-0000" maxlength="20"></div>
+          <div class="field"><label for="su-grade">학년</label><select id="su-grade"></select></div>
+        </div>
+        <label class="consent"><input type="checkbox" id="su-agree"> <span><a href="policy.html#terms" target="_blank" rel="noopener">이용약관</a>과 <a href="policy.html#privacy" target="_blank" rel="noopener">개인정보처리방침</a>에 동의합니다</span></label>
+        <button class="btn pri" id="su-btn" type="submit">계정 만들기</button>
+        <div class="msg" id="su-msg" role="status"></div>
+      </form>
+      <div class="signed" id="signed">
+        <h1>로그인됨</h1>
+        <p class="hint" id="who"></p>
+        <div class="cta-row"><a class="btn pri" href="me.html" id="me-link">내 페이지로</a><a class="btn sec" href="index.html#builder">진단 설계하기</a><button class="btn sec" id="out-btn" type="button">로그아웃</button></div>
+      </div>
+    </div>
+  </div>
+</main>
+<footer class="site"></footer>
+<script src="js/catalog.js"></script>
+<script src="js/db.js"></script>
+<script src="js/site.js"></script>
+<script>
+/* 로그인·가입. 구성요소(supabase-js)는 눌렀을 때만 불러온다. ?next= 가 있으면 로그인 뒤 그 주소로 */
+(function(){
+  const $ = s => document.querySelector(s), C = window.CATALOG;
+  const next = new URLSearchParams(location.search).get('next') || 'me.html';
+  const safeNext = /^(admin\/)?[a-z-]+\.html(\?[^\s]*)?(#[^\s]*)?$/.test(next) ? next : 'me.html';
+  function msg(el, t, k){ const m = $(el); m.textContent = t; m.className = 'msg ' + k; }
+  const okEmail = e => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e);
+  $('#su-grade').innerHTML = Object.entries(C.grades).map(([k, g]) => `<option value="${k}" ${k === C.defaultGrade ? 'selected' : ''}>${g.name}</option>`).join('');
+  // 탭
+  $('#auth-tabs').addEventListener('click', e => {
+    const b = e.target.closest('[data-tab]'); if (!b) return;
+    document.querySelectorAll('#auth-tabs [role=tab]').forEach(t => t.setAttribute('aria-selected', t === b));
+    $('#login-form').hidden = b.dataset.tab !== 'login'; $('#signup-form').hidden = b.dataset.tab !== 'signup';
+  });
+  if (location.hash === '#signup') $('#auth-tabs [data-tab=signup]').click();
+  function showSigned(user){ $('#login-form').hidden = true; $('#signup-form').hidden = true; $('#auth-tabs').hidden = true; $('#signed').classList.add('on'); $('#who').textContent = user.email + ' 계정으로 로그인되어 있습니다.'; $('#me-link').href = safeNext; }
+  function go(){ location.href = safeNext; }
+  async function restore(){ try { const u = await DB.user(); if (u) { if (safeNext !== 'me.html') return go(); showSigned(u); } } catch (e) { /* 오프라인이면 조용히 */ } }
+  $('#login-form').addEventListener('submit', async e => {
+    e.preventDefault(); const email = $('#email').value.trim(), password = $('#pw').value;
+    if (!okEmail(email)) return msg('#msg', '이메일 주소를 확인해 주세요', 'err');
+    if (!password) return msg('#msg', '비밀번호가 비어 있으면 아래 "이메일로 로그인 링크 받기"를 눌러 주세요', 'info');
+    try { msg('#msg', '확인 중…', 'info'); await DB.signIn(email, password); go(); }
+    catch (err) { msg('#msg', err.message === 'Invalid login credentials' ? '이메일 또는 비밀번호가 맞지 않습니다' : /not confirmed/i.test(err.message) ? '가입 확인 메일의 링크를 먼저 눌러 주세요' : err.message, 'err'); }
+  });
+  $('#otp-btn').addEventListener('click', async () => {
+    const email = $('#email').value.trim();
+    if (!okEmail(email)) return msg('#msg', '이메일 주소를 먼저 적어 주세요', 'err');
+    try { msg('#msg', '보내는 중…', 'info'); await DB.signInOtp(email, location.origin + location.pathname + location.search); msg('#msg', '로그인 링크를 보냈습니다. 메일함(스팸함 포함)을 확인해 주세요', 'ok'); }
+    catch (err) { msg('#msg', err.message, 'err'); }
+  });
+  $('#signup-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const name = $('#su-name').value.trim(), email = $('#su-email').value.trim(), pw = $('#su-pw').value, phone = $('#su-phone').value.trim(), grade = $('#su-grade').value;
+    if (!name) return msg('#su-msg', '학생 이름을 적어 주세요', 'err');
+    if (!okEmail(email)) return msg('#su-msg', '이메일 주소를 확인해 주세요', 'err');
+    if (pw.length < 8) return msg('#su-msg', '비밀번호는 8자 이상이어야 합니다', 'err');
+    if (!$('#su-agree').checked) return msg('#su-msg', '약관에 동의해야 가입할 수 있습니다', 'err');
+    try {
+      msg('#su-msg', '계정을 만드는 중…', 'info'); $('#su-btn').disabled = true;
+      const data = await DB.signUp(email, pw, { name, phone, grade }, location.origin + location.pathname + location.search);
+      if (data.session) return go();
+      msg('#su-msg', '확인 메일을 보냈습니다. 메일의 링크를 누르면 가입이 끝나고 바로 이어서 진행됩니다. (스팸함도 확인해 주세요)', 'ok');
+    } catch (err) { msg('#su-msg', /already registered|already been registered/i.test(err.message) ? '이미 가입된 이메일입니다. 로그인 탭에서 들어와 주세요' : err.message, 'err'); }
+    finally { $('#su-btn').disabled = false; }
+  });
+  $('#out-btn').addEventListener('click', async () => { await DB.signOut(); $('#auth-tabs').hidden = false; $('#login-form').hidden = false; $('#signed').classList.remove('on'); msg('#msg', '로그아웃했습니다', 'info'); });
+  restore();
+})();
+</script>
+</body></html>

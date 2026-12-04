@@ -1,137 +1,159 @@
-// smoke86: ⏸ 작업 자동 저장 — 문제지를 문항으로 나눈 뒤 [전체 저장] 전에 창이 닫혀도 [▶ 이어서 하기]로 그대로 돌아온다
-//   PDF → 영역 인식 → 문항 추출(그림 문항) → 자동 저장 → 새로 고침 → 대시보드·문제 등록 화면의 알림 띠 → 이어서 하기(그림·공통 출처 복원)
-//   → 남은 문항만 AI 변환 → 다시 새로 고쳐도 변환 결과가 남음 → [전체 저장]하면 자동 저장분이 지워짐
-//   붙여넣기 분할도 저장됨 · [버리기] · 미리보기를 다 지우면 함께 지워짐 · 시작 직후에는 저장분을 건드리지 않음 · 작업 중 창 닫기 경고
-const fs = require('fs'), os = require('os'), path = require('path');
-const { openLab, ROOT } = require('../tools/_common.js');
+// smoke86: 진단 컨설팅 사이트(consulting/, 국어·수학) — 홈: 머리말 한 줄·히어로 CTA·설계기(정밀도 탐색/표준/정밀 → 문항·시간·오차·응시료 계산,
+//          전 영역은 수능형 45/80, 과목 탭·교육과정·그룹 체크) → 신청 대화상자(폼 미연결) → 가격표·FAQ·샘플 차트 → 줄표 없음 → 모바일 390px.
+//          하위 페이지(소개·측정 항목·가격·로그인·약관): 머리말·바닥글 주입, 내용 채워짐, 로그인 폼 검증 문구, 오류 없음. 화면 캡처 저장.
+const path = require('path');
+const { serveRepo, getChromium } = require('../tools/_common.js');
 
 let fails = 0;
-const check = (n, ok, x) => { console.log((ok?'PASS':'FAIL'), n, x!==undefined?('— '+x):''); if(!ok) fails++; };
-
-// 최소 PDF 생성기 (Helvetica 텍스트, xref 오프셋 계산)
-function makePdf(lines){
-  const content = lines.map(l=>`BT /F1 ${l.size} Tf ${l.x} ${l.y} Td (${l.text}) Tj ET`).join('\n');
-  const objs = [];
-  objs[1] = `<< /Type /Catalog /Pages 2 0 R >>`;
-  objs[2] = `<< /Type /Pages /Kids [3 0 R] /Count 1 >>`;
-  objs[3] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>`;
-  objs[4] = `<< /Length ${content.length} >>\nstream\n${content}\nendstream`;
-  objs[5] = `<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>`;
-  let out = '%PDF-1.4\n'; const offs = [0];
-  for(let i=1;i<=5;i++){ offs[i] = out.length; out += `${i} 0 obj\n${objs[i]}\nendobj\n`; }
-  const xref = out.length;
-  out += `xref\n0 6\n0000000000 65535 f \n` + offs.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('');
-  out += `trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
-  return Buffer.from(out, 'latin1');
-}
+const check = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL'), n, x !== undefined ? ('— ' + x) : ''); if (!ok) fails++; };
+const SHOT = process.env.SHOT_DIR || '';
+const shot = async (page, name, opt) => { if (SHOT) await page.screenshot({ path: path.join(SHOT, name), ...opt }).catch(() => {}); };
 
 (async () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sp-work-'));
-  const pdfPath = path.join(tmp, 'unit-check.pdf');
-  fs.writeFileSync(pdfPath, makePdf([
-    { x:50, y:700, size:14, text:'1.' }, { x:70, y:700, size:12, text:'What is 2 plus 2?' }, { x:50, y:680, size:12, text:'Choose the right answer below.' },
-    { x:50, y:380, size:14, text:'2.' }, { x:70, y:380, size:12, text:'What is 3 plus 3?' }, { x:50, y:360, size:12, text:'Write your answer.' }
-  ]));
-
-  const lab = await openLab({ stub: true });
-  const page = lab.page;
+  const { server, port } = await serveRepo();
+  const base = `http://127.0.0.1:${port}/consulting/`;
+  const browser = await getChromium().launch({ executablePath: process.env.PW_CHROMIUM || '/opt/pw-browsers/chromium', args: ['--no-sandbox'] });
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2, reducedMotion: 'reduce' });
+  const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
-  page.on('dialog', d => d.accept());
-  const NM = path.join(ROOT, 'tests', 'node_modules');
-  const prep = async () => {           // 새로 고친 뒤: 라이브러리 다시 넣고(샌드박스는 CDN 차단), 자동 저장 간격을 짧게
-    await page.waitForTimeout(700);
-    await page.addScriptTag({ path: path.join(NM, 'jszip', 'dist', 'jszip.min.js') }).catch(()=>{});
-    await page.addScriptTag({ path: path.join(NM, 'pdfjs-dist', 'build', 'pdf.min.js') }).catch(()=>{});
-    await page.evaluate(() => { if(window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = '/tests/node_modules/pdfjs-dist/build/pdf.worker.min.js'; WORK.gap = 60; });
-  };
-  const reload = async () => { await page.reload({ waitUntil: 'domcontentloaded' }); await prep(); };
-  const saved = () => page.evaluate(async () => { await new Promise(r => setTimeout(r, 450)); const w = await workTx('readonly', st => st.get('bulk')); return w ? { n: w.drafts.length, imgs: w.drafts.filter(d => /^data:image/.test(d.img || '')).length, text: w.drafts.filter(d => (d.text || '').trim()).length, src: (w.form || {}).srcname, tmp: w.drafts.some(d => Object.keys(d).some(k => k[0] === '_')) } : null; });
-  const banner = () => page.evaluate(() => { const els = [...document.querySelectorAll('.work-banner')]; return { n: els.length, shown: els.filter(e => e.style.display !== 'none').length, text: (els[0] || {}).textContent || '' }; });
-  await page.evaluate(() => { WORK.gap = 60; });
+  await page.goto(base, { waitUntil: 'load' });
 
-  // 0) 시작: 저장분 없음 → 띠 없음, 창 닫기 경고 없음
-  const b0 = await banner();
-  const bu0 = await page.evaluate(() => { const e = new Event('beforeunload', { cancelable: true }); window.dispatchEvent(e); return e.defaultPrevented; });
-  check('처음에는 알림 띠가 없고, 작업이 없으면 창 닫기 경고도 없음', b0.n === 2 && b0.shown === 0 && bu0 === false, JSON.stringify(b0));
-
-  // 1) PDF → 영역 인식 → 문항 추출 (API 키 없음 = 그림 문항 그대로)
-  await page.evaluate(() => { go('add'); setAddMode('bulk'); });
-  await page.setInputFiles('#bulk-files', pdfPath);
-  await page.waitForSelector('#pdfed-bg.show', { timeout: 60000 });
-  await page.waitForTimeout(600);
-  const buEdit = await page.evaluate(() => { const e = new Event('beforeunload', { cancelable: true }); window.dispatchEvent(e); return e.defaultPrevented; });
-  await page.click('button[onclick="pdfedToRegions()"]');
-  await page.waitForFunction(() => PDFED.regions.length > 0, null, { timeout: 60000 });
-  await page.click('#pdfed-finish');
-  await page.waitForFunction(() => state.bulkDrafts.length === 2, null, { timeout: 60000 });
-  await page.fill('#b-srcname', '단원 점검 3회'); await page.dispatchEvent('#b-srcname', 'change');
-  await page.evaluate(() => { state.bulkDrafts[0]._redrawing = true; rerenderBulk(); });
-  const s1 = await saved();
-  const bu1 = await page.evaluate(() => { const e = new Event('beforeunload', { cancelable: true }); window.dispatchEvent(e); return e.defaultPrevented; });
-  check('문항으로 나누면 자동 저장됨(그림·공통 출처 포함, 임시 표시는 뺌)', s1 && s1.n === 2 && s1.imgs === 2 && s1.src === '단원 점검 3회' && s1.tmp === false, JSON.stringify(s1));
-  check('작업 중(영역 편집·분할 결과)에는 창을 닫으려 할 때 경고', buEdit === true && bu1 === true);
-
-  // 2) 창이 닫혔다 다시 열림(새로 고침) → 띠가 뜨고, 시작 직후의 다시 그리기는 저장분을 지우지 않는다
-  await reload();
-  const r2 = await page.evaluate(() => ({ drafts: state.bulkDrafts.length, pending: WORK.pending && WORK.pending.n }));
-  await page.evaluate(() => rerenderBulk());
-  const s2 = await saved(), b2 = await banner();
-  check('다시 열면 대시보드·문제 등록 화면에 "끝내지 못한 작업" 띠', r2.drafts === 0 && r2.pending === 2 && b2.shown === 2 && /단원 점검 3회/.test(b2.text) && /2문항/.test(b2.text) && /AI 변환 0\/2/.test(b2.text), b2.text.slice(0, 90));
-  check('시작 직후(작업 없음)의 화면 갱신은 저장분을 지우지 않음', s2 && s2.n === 2);
-
-  // 3) [▶ 이어서 하기] → 분할 결과가 그대로
-  await page.click('.work-banner button[onclick="workResume()"]');
-  await page.waitForFunction(() => state.bulkDrafts.length === 2);
-  const r3 = await page.evaluate(() => ({ view: document.querySelector('.view.active').id, bulk: $('#add-bulk').style.display, card: $('#bulk-preview-card').style.display, imgs: document.querySelectorAll('#bulk-preview img').length,
-    src: $('#b-srcname').value, status: $('#bulk-status').textContent, nums: state.bulkDrafts.map(d => d.num).join(), log: (JSON.parse(localStorage.getItem('sp-lab-joblog') || '[]')[0] || {}).kind }));
-  const b3 = await banner();
-  check('이어서 하기: 문제 등록 화면에 분할 결과·그림·공통 출처가 돌아옴', r3.view === 'view-add' && r3.bulk === 'block' && r3.card === 'block' && r3.imgs >= 2 && r3.src === '단원 점검 3회' && r3.nums === '1,2' && b3.shown === 0 && r3.log === '작업 이어서', JSON.stringify(r3).slice(0, 220) + ' nums=' + r3.nums + ' log=' + r3.log + ' banner=' + b3.shown);
-
-  // 4) 남은 문항 AI 변환(가짜 응답) → 변환 결과도 저장되고, 다시 닫혔다 열려도 남는다
-  await page.evaluate(() => {
-    localStorage.setItem('sp-lab-apikey', 'sk-ant-test'); localStorage.setItem('sp-lab-autotype', '0'); let n = 0;
-    window.fetch = async (url, opts) => { n++; return new Response(JSON.stringify({ content: [{ type: 'text', text: JSON.stringify({ question: `변환 ${n} $x+${n}$ 의 값은?`, choices: [], answer: String(n), hasFigure: false, figureBox: null, subject: '수학Ⅰ', chapter: '수열', section: '등차수열', difficulty: 2 }) }] }), { status: 200 }); };
+  check('제목', /스터디피크 진단 컨설팅/.test(await page.title()));
+  const nav = await page.evaluate(() => {
+    const h = document.querySelector('header.site').getBoundingClientRect().height;
+    const ys = [...document.querySelectorAll('header.site nav a')].map(a => Math.round(a.getBoundingClientRect().top));
+    return { h, oneLine: new Set(ys).size === 1, n: ys.length, login: !!document.querySelector('header .login'), footer: document.querySelectorAll('footer.site a').length };
   });
-  await page.click('#btn-ai-drafts');
-  await page.waitForFunction(() => state.bulkDrafts.every(d => d.aiDone) && !state._aiBusy, null, { timeout: 60000 });
-  const s4 = await saved();
-  await reload();
-  const b4 = await banner();
-  await page.click('.work-banner button[onclick="workResume()"]');
-  await page.waitForFunction(() => state.bulkDrafts.length === 2);
-  const r4 = await page.evaluate(() => ({ done: state.bulkDrafts.filter(d => d.aiDone && /변환/.test(d.text)).length, tags: document.querySelectorAll('#bulk-preview .pmeta').length, status: $('#bulk-status').textContent }));
-  check('AI 변환 결과까지 저장되어, 다시 열어도 변환된 상태로 돌아옴', s4 && s4.text === 2 && /AI 변환 2\/2/.test(b4.text) && r4.done === 2 && r4.tags >= 2 && !/변환되지 않은/.test(r4.status), JSON.stringify(r4).slice(0, 160) + ' ' + b4.text.slice(0, 70));
+  check('머리말 ≤ 80px · 메뉴 6개 한 줄 · 로그인 · 바닥글 링크', nav.h <= 80 && nav.oneLine && nav.n === 6 && nav.login && nav.footer >= 10, JSON.stringify(nav));
+  const hero = await page.evaluate(() => {
+    const b = document.querySelector('.hero .btn.pri').getBoundingClientRect();
+    const h1 = document.querySelector('.hero h1'); const lh = parseFloat(getComputedStyle(h1).lineHeight);
+    return { ctaBottom: b.bottom, h1Lines: h1.querySelectorAll('.ln').length || Math.round(h1.getBoundingClientRect().height / lh), up: h1.classList.contains('up'), chartRects: document.querySelectorAll('#hero-chart rect').length };
+  });
+  check('히어로 CTA 첫 화면 안 · 제목 2줄(줄 가림 등장 완료) · 예시 차트', hero.ctaBottom < 900 && hero.h1Lines <= 2 && hero.up && hero.chartRects >= 10, JSON.stringify(hero));
 
-  // 5) [전체 저장] → DB 로 들어가고 자동 저장분은 지워진다
-  await page.evaluate(() => saveBulk());
-  await page.waitForFunction(() => state.problems.length === 2 && !state.bulkDrafts.length, null, { timeout: 30000 });
-  const s5 = await saved();
-  await reload();
-  const b5 = await banner(), n5 = await page.evaluate(() => state.problems.length);
-  check('[전체 저장] 뒤에는 자동 저장분이 지워지고 띠도 뜨지 않음', s5 === null && b5.shown === 0 && n5 === 2, JSON.stringify(b5));
+  const read = () => page.evaluate(() => ({ n: +document.querySelector('#k-n').textContent, min: parseInt(document.querySelector('#k-min').textContent),
+    price: parseInt(document.querySelector('#k-price').textContent.replace(/,/g, '')), chips: document.querySelectorAll('#sel span').length,
+    applyOff: document.querySelector('#apply-btn').disabled, empty: !!document.querySelector('#sel .empty'), acc: document.querySelector('#acc').textContent.replace(/\s+/g, ' ') }));
+  let s = await read();
+  check('처음엔 빈 상태', s.n === 0 && s.applyOff && s.empty, JSON.stringify(s));
+  await page.click('#presets .chip:has-text("운문만")'); s = await read();
+  check('운문만(표준 12×2) → 24문항 36분 4,000원 · 오차 ±14/±10', s.n === 24 && s.min === 36 && s.price === 4000 && s.chips === 2 && /±14%p/.test(s.acc) && /±10%p/.test(s.acc) && /수준 구분/.test(s.acc), JSON.stringify(s));
+  await page.click('#level [data-level="precise"]'); s = await read();
+  check('정밀(20×2) → 40문항 60분 6,600원 · ±11 단독 판정', s.n === 40 && s.min === 60 && /±11%p/.test(s.acc) && /단독 판정/.test(s.acc) && s.price === 6600, JSON.stringify(s));
+  await page.click('#level [data-level="explore"]'); s = await read();
+  check('탐색(8×2) → 16문항 · ±18 경향', s.n === 16 && /±18%p/.test(s.acc) && /경향 파악/.test(s.acc), JSON.stringify(s));
+  await page.click('#level [data-level="standard"]');
+  await page.click('#presets .chip:has-text("문학만")'); s = await read();
+  check('문학만 → 60문항 90분 9,900원', s.n === 60 && s.min === 90 && s.price === 9900 && s.chips === 5, JSON.stringify(s));
+  await page.click('#presets .chip:has-text("국어 전 영역")'); s = await read();
+  check('국어 전 영역 → 수능형 45문항 80분 7,400원', s.n === 45 && s.min === 80 && s.price === 7400 && s.chips === 14, JSON.stringify(s));
+  await page.click('#groups .grp:nth-child(1) .gh input'); s = await read();
+  check('그룹 체크 끄기 → 문학 5칸 빠짐(9칸, 108문항)', s.chips === 9 && s.n === 108, JSON.stringify(s));
+  await page.click('#groups .grp:nth-child(1) .gh input'); s = await read();
+  check('그룹 체크 켜기 → 다시 전 영역', s.chips === 14 && s.n === 45, JSON.stringify(s));
 
-  // 6) 붙여넣기 분할도 저장 → [버리기]
-  await page.evaluate(() => { go('add'); setAddMode('bulk'); $('#bulk-text').value = '1. 첫째 문제 $x+1$ 의 값은?\n\n2. 둘째 문제 $x+2$ 의 값은?\n\n3. 셋째 문제 $x+3$ 의 값은?'; splitBulk(); });
-  await page.waitForFunction(() => state.bulkDrafts.length === 3);
-  const s6 = await saved();
-  await reload();
-  const b6 = await banner();
-  await page.evaluate(() => go('add'));
-  await page.click('#view-add .work-banner button[onclick="workDiscard(true)"]');
-  const s6b = await saved(), b6b = await banner();
-  check('붙여넣기 분할도 자동 저장되고, [버리기]를 누르면 지워짐', s6 && s6.n === 3 && b6.shown === 2 && /3문항/.test(b6.text) && s6b === null && b6b.shown === 0, b6.text.slice(0, 70));
+  await page.click('#tabs [data-subj="math"]');
+  check('수학 탭 → 교육과정 선택 보임 · 선택 초기화', !(await page.isHidden('#curr-wrap')) && (await read()).n === 0);
+  await page.click('#presets .chip:has-text("미적분Ⅰ 미분만")'); s = await read();
+  check('미적분Ⅰ 미분만(표준 10) → 10문항 35분 1,700원 · ±16', s.n === 10 && s.min === 35 && s.price === 1700 && /±16%p/.test(s.acc), JSON.stringify(s));
+  await page.click('#grades [data-grade="h3"]');
+  check('고3 → 2015 개정 자동 선택', (await page.inputValue('#curr')) === '2015');
+  const pre2015 = await page.$$eval('#presets .chip', cs => cs.map(c => c.textContent));
+  check('2015 개정 추천 구성', pre2015.includes('수학Ⅱ 미분만') && pre2015.includes('수학Ⅰ 전체'), pre2015.join('|'));
+  const grpNames = await page.$$eval('#groups .gh', gs => gs.map(g => g.childNodes[1].textContent.trim()));
+  check('2015 개정 과목 목록', grpNames.includes('수학(상)') && grpNames.includes('미적분') && !grpNames.includes('공통수학1'), grpNames.join(','));
+  await page.click('#grades [data-grade="h2"]'); await page.click('#tabs [data-subj="math"]');
+  check('고2 → 2022 개정으로 복귀', (await page.inputValue('#curr')) === '2022');
+  const tabs = await page.$$eval('#tabs button', bs => bs.map(b => b.textContent));
+  check('과목 탭은 국어·수학 두 개(영어 없음)', tabs.join() === '국어,수학', tabs.join());
+  await page.click('#presets .chip:has-text("미적분Ⅰ 전체")'); s = await read();
+  check('미적분Ⅰ 전체(표준 10×3) → 30문항 105분 5,000원', s.n === 30 && s.min === 105 && s.price === 5000, JSON.stringify(s));
 
-  // 7) 미리보기에서 문항을 모두 지우면 자동 저장분도 지워진다
-  await page.evaluate(() => { $('#bulk-text').value = '1. 가 문제 $a$ 는?\n\n2. 나 문제 $b$ 는?'; splitBulk(); });
-  await page.waitForFunction(() => state.bulkDrafts.length === 2);
-  const s7 = await saved();
-  await page.evaluate(() => { state.bulkDrafts.splice(0, 2); rerenderBulk(); });
-  const s7b = await saved();
-  check('미리보기의 문항을 모두 지우면 자동 저장분도 지워짐', s7 && s7.n === 2 && s7b === null);
+  await page.click('#diff [data-difficulty="advanced"]'); s = await read();
+  check('심화 난도 → 시간 1.3배(137분), 가격 그대로', s.min === 137 && s.price === 5000, JSON.stringify(s));
+  await page.click('#diff [data-difficulty="standard"]');
+  await page.click('#grades [data-grade="m2"]');
+  const midGroups = await page.$$eval('#groups .gh', gs => gs.map(g => g.childNodes[1].textContent.trim()));
+  check('중2 → 중등 단원 그룹(수와 연산…확률과 통계) · 교육과정 선택 숨김', midGroups.join() === '수와 연산,문자와 식,함수,기하,확률과 통계' && (await page.isHidden('#curr-wrap')), midGroups.join());
+  await page.click('#presets .chip:has-text("일차함수만")'); s = await read();
+  check('중2 일차함수만(표준 10×2) → 20문항 52분 3,300원', s.n === 20 && s.min === 52 && s.price === 3300, JSON.stringify(s));
+  await page.click('#grades [data-grade="h2"]'); await page.click('#tabs [data-subj="math"]'); await page.click('#presets .chip:has-text("미적분Ⅰ 전체")');
+  await page.click('#apply-btn'); await page.waitForURL(/checkout\.html/, { timeout: 8000 }).catch(() => {});
+  const spec = await page.evaluate(() => JSON.parse(localStorage.getItem('cs-spec') || 'null'));
+  check('신청 → 사양 저장(고2 수학 2022 표준 30문항) · 결제 페이지로 이동', /checkout\.html/.test(page.url()) && spec && spec.grade === 'h2' && spec.subj === 'math' && spec.curr === '2022' && spec.areas.length === 3 && /30문항/.test(spec.summary) && /정밀도: 표준/.test(spec.summary), JSON.stringify(spec));
+  await page.goto(base, { waitUntil: 'load' }); await page.waitForTimeout(400);
+  await page.click('[data-consult="sub"]');
+  const dlg2 = await page.evaluate(() => document.querySelector('#dlg-text').value);
+  check('컨설팅 신청 → 상품명·비용', /세부 영역 컨설팅/.test(dlg2) && /79,000원/.test(dlg2), dlg2.replace(/\n/g, ' / '));
+  await page.click('#dlg-close');
 
-  check('페이지 오류 없음', errors.length === 0, errors.join(' / '));
-  await lab.close();
-  console.log(fails ? `\n${fails}개 실패` : '\n전체 통과');
+  const home = await page.evaluate(() => ({
+    priceRows: document.querySelectorAll('#price-table tbody tr').length, hiRow: (document.querySelector('#price-table tr.hi td:last-child') || {}).textContent,
+    dots: document.querySelectorAll('.prec .dots i.on').length, faq: document.querySelectorAll('#faq details').length,
+    m: document.querySelectorAll('#matrix-chart rect').length, t: document.querySelectorAll('#time-chart rect').length, c: document.querySelectorAll('#conf-chart rect').length,
+    caps: [...document.querySelectorAll('#report .cap')].every(c => /샘플 데이터/.test(c.textContent)),
+    consult: [...document.querySelectorAll('[data-consult-price]')].map(e => e.textContent).join('|'),
+    rv: document.querySelectorAll('.rv').length, rvIn: document.querySelectorAll('.rv.in').length,
+    dash: (document.body.innerText.match(/[—–]/g) || []).length, eng: /영어/.test(document.body.innerText), arrows: document.querySelectorAll('.btn.arrow').length,
+    ctas: [...document.querySelectorAll('a.btn, button.btn')].map(b => b.textContent.trim())
+  }));
+  check('대표 가격표 9줄 · 운문 4,000원 강조', home.priceRows === 9 && /4,000원/.test(home.hiRow), JSON.stringify([home.priceRows, home.hiRow]));
+  check('정밀도 점 격자(8+12+20=40) · FAQ 6', home.dots === 40 && home.faq === 6, JSON.stringify([home.dots, home.faq]));
+  check('샘플 차트 3종 · 샘플 데이터 표기', home.m === 20 && home.t === 12 && home.c >= 6 && home.caps, JSON.stringify([home.m, home.t, home.c]));
+  check('컨설팅 가격 79,000 / 190,000', /79,000원/.test(home.consult) && /190,000원/.test(home.consult), home.consult);
+  check('보이는 글에 줄표 없음 · 영어 언급 없음 · 버튼 화살표 없음', home.dash === 0 && !home.eng && home.arrows === 0, JSON.stringify([home.dash, home.eng, home.arrows]));
+  check('CTA 의도별 문구 하나씩', !home.ctas.some(t => /문의|상담하기|시작하기/.test(t)), home.ctas.join('|'));
+  for (let y = 0; y < await page.evaluate(() => document.body.scrollHeight); y += 600) { await page.evaluate(y => window.scrollTo(0, y), y); await page.waitForTimeout(60); }
+  await page.waitForTimeout(300);
+  const rvAfter = await page.evaluate(() => ({ rv: document.querySelectorAll('.rv').length, inn: document.querySelectorAll('.rv.in').length,
+    big: document.querySelector('.rep [data-count]').textContent, se: [...document.querySelectorAll('.prec [data-count]')].map(e => e.textContent).join(','),
+    pops: document.querySelectorAll('#matrix-chart .pop').length, growy: document.querySelectorAll('#time-chart .growy').length, steps: document.querySelectorAll('.step.in').length,
+    hl: !!document.querySelector('#level .hl') && getComputedStyle(document.querySelector('#level .hl')).width !== '0px' }));
+  check('등장 모션: 끝까지 스크롤하면 전부 표시', rvAfter.inn === rvAfter.rv && rvAfter.rv > 20, JSON.stringify([rvAfter.rv, rvAfter.inn]));
+  check('카운트업 최종값(68, ±18/±14/±11) · 매트릭스 20칸 · 시간 막대 12 · 절차 4단계 선 · 정밀도 토글 하이라이트', rvAfter.big === '68' && rvAfter.se === '±18,±14,±11' && rvAfter.pops === 20 && rvAfter.growy === 12 && rvAfter.steps === 4 && rvAfter.hl, JSON.stringify(rvAfter));
+  await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(200);
+  await shot(page, 'consulting-desktop.png', { fullPage: true });
+
+  for (const [f, sel, re] of [['about.html', '.prose h2', /세 가지 전제/], ['measure.html', '#tree > div', /현대시/], ['pricing.html', '#ai-table tbody tr', /원/], ['policy.html', '#privacy', /개인정보/]]) {
+    const p = await ctx.newPage(); p.on('pageerror', e => errors.push(f + ':' + e.message));
+    await p.goto(base + f, { waitUntil: 'load' });
+    const r = await p.evaluate(sel => ({ title: document.title, hdr: document.querySelectorAll('header.site nav a').length, ftr: document.querySelectorAll('footer.site a').length, el: document.querySelectorAll(sel).length, txt: document.body.innerText.slice(0, 4000) }), sel);
+    check(`${f}: 머리말·바닥글·내용`, /스터디피크/.test(r.title) && r.hdr === 6 && r.ftr >= 10 && r.el > 0 && re.test(r.txt), JSON.stringify([r.title, r.hdr, r.ftr, r.el]));
+    if (f === 'pricing.html') { const ai = await p.$$eval('#ai-table tbody tr', rs => rs.map(r => r.textContent.replace(/\s+/g, ' ').trim())); check('가격 페이지 AI 비용표(6줄, 비중 %, 영어 없음)', ai.length === 6 && ai.every(t => /%$/.test(t) && !/영어/.test(t)), ai[0]); await shot(p, 'consulting-pricing.png', { fullPage: true }); }
+    if (f === 'measure.html') { const tree = await p.$$eval('#tree > div h3', hs => hs.map(h => h.textContent)); check('측정 항목: 국어·수학 지도', tree.join() === '국어,수학', tree.join()); await shot(p, 'consulting-measure.png', { fullPage: true }); }
+    await p.close();
+  }
+  const lp = await ctx.newPage(); lp.on('pageerror', e => errors.push('login:' + e.message));
+  await lp.goto(base + 'login.html', { waitUntil: 'load' });
+  await lp.fill('#email', 'bad'); await lp.click('#pw-btn');
+  const m1 = await lp.textContent('#msg');
+  await lp.fill('#email', 'a@b.co'); await lp.click('#pw-btn');
+  const m2 = await lp.textContent('#msg');
+  await lp.click('#otp-btn'); await lp.waitForTimeout(800);
+  const m3 = await lp.evaluate(() => ({ t: document.querySelector('#msg').textContent, cls: document.querySelector('#msg').className }));
+  check('로그인: 이메일 검사 → 비밀번호 비면 안내 → 링크 요청은 CDN 차단 환경에서 오류 안내(죽지 않음)', /이메일 주소/.test(m1) && /링크 받기/.test(m2) && /err|info|ok/.test(m3.cls), JSON.stringify([m1, m2, m3]));
+  await shot(lp, 'consulting-login.png');
+  await lp.close();
+
+  const m = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, reducedMotion: 'reduce' });
+  const mp = await m.newPage(); mp.on('pageerror', e => errors.push('m:' + e.message));
+  await mp.goto(base, { waitUntil: 'load' });
+  const mob = await mp.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth, navHidden: getComputedStyle(document.querySelector('header.site nav')).display === 'none',
+    burger: getComputedStyle(document.querySelector('.burger')).display !== 'none', cols: getComputedStyle(document.querySelector('.bgrid')).gridTemplateColumns.split(' ').length }));
+  check('모바일: 가로 넘침 없음 · 메뉴 숨김 · 햄버거 · 설계기 한 칸', mob.sw <= mob.iw && mob.navHidden && mob.burger && mob.cols === 1, JSON.stringify(mob));
+  await mp.click('.burger');
+  const mnav = await mp.evaluate(() => ({ open: document.querySelector('header.site').classList.contains('open'), links: document.querySelectorAll('.mnav a').length, shown: getComputedStyle(document.querySelector('.mnav')).display }));
+  check('햄버거 → 모바일 메뉴 펼침', mnav.open && mnav.links === 8 && mnav.shown === 'block', JSON.stringify(mnav));
+  await mp.click('.burger');
+  await mp.click('#presets .chip:has-text("운문만")');
+  const ms = await mp.evaluate(() => +document.querySelector('#k-n').textContent);
+  check('모바일에서도 설계기 동작(운문 24문항)', ms === 24, ms);
+  await shot(mp, 'consulting-mobile.png', { fullPage: true });
+
+  check('페이지 오류 없음', errors.length === 0, errors.join(' | '));
+  await browser.close(); server.close();
+  console.log(fails ? `\n❌ ${fails}개 실패` : '\n✅ smoke86 전체 통과');
   process.exit(fails ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
