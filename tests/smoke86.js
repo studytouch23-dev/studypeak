@@ -8,12 +8,14 @@ let fails = 0;
 const check = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL'), n, x !== undefined ? ('— ' + x) : ''); if (!ok) fails++; };
 const SHOT = process.env.SHOT_DIR || '';
 const shot = async (page, name, opt) => { if (SHOT) await page.screenshot({ path: path.join(SHOT, name), ...opt }).catch(() => {}); };
+// 바깥 인터넷(CDN·토스·Supabase)은 끊는다: 사람 컴퓨터·CI·샌드박스 어디서 돌려도 같은 결과(토스 위젯은 "못 불러옴" 안내, 로그인은 스텁)
+const offline = ctx => ctx.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, r => r.abort());
 
 (async () => {
   const { server, port } = await serveRepo();
   const base = `http://127.0.0.1:${port}/consulting/`;
   const browser = await getChromium().launch({ executablePath: process.env.PW_CHROMIUM || '/opt/pw-browsers/chromium', args: ['--no-sandbox'] });
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2, reducedMotion: 'reduce' });
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2, reducedMotion: 'reduce' }); await offline(ctx);
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
@@ -83,6 +85,7 @@ const shot = async (page, name, opt) => { if (SHOT) await page.screenshot({ path
   await page.click('#apply-btn'); await page.waitForURL(/checkout\.html/, { timeout: 8000 }).catch(() => {});
   const spec = await page.evaluate(() => JSON.parse(localStorage.getItem('cs-spec') || 'null'));
   check('신청 → 사양 저장(고2 수학 2022 표준 30문항) · 결제 페이지로 이동', /checkout\.html/.test(page.url()) && spec && spec.grade === 'h2' && spec.subj === 'math' && spec.curr === '2022' && spec.areas.length === 3 && /30문항/.test(spec.summary) && /정밀도: 표준/.test(spec.summary), JSON.stringify(spec));
+  await page.waitForFunction(() => window.CHECKOUT || document.querySelector('.msg.err') || /login\.html/.test(location.href), null, { timeout: 8000 }).catch(() => {}); // 결제 페이지의 로그인 확인이 끝날 때까지(끝나기 전에 홈으로 가면 이동이 서로 끼어든다)
   await page.goto(base, { waitUntil: 'load' }); await page.waitForTimeout(400);
   await page.click('[data-consult="sub"]');
   const dlg2 = await page.evaluate(() => document.querySelector('#dlg-text').value);
@@ -137,7 +140,7 @@ const shot = async (page, name, opt) => { if (SHOT) await page.screenshot({ path
   await shot(lp, 'consulting-login.png');
   await lp.close();
 
-  const m = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, reducedMotion: 'reduce' });
+  const m = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, reducedMotion: 'reduce' }); await offline(m);
   const mp = await m.newPage(); mp.on('pageerror', e => errors.push('m:' + e.message));
   await mp.goto(base, { waitUntil: 'load' });
   const mob = await mp.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth, navHidden: getComputedStyle(document.querySelector('header.site nav')).display === 'none',
