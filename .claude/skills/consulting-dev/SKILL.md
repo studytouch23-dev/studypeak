@@ -13,10 +13,10 @@ description: 스터디피크 진단 컨설팅 사이트(consulting/) 개발 가�
 | 파일 | 내용 |
 |---|---|
 | `js/catalog.js` | **내용은 전부 여기서만 고친다.** `window.CATALOG = { formUrl, consultUrl, fx, levels{explore,standard,precise → n{kor,math}}, price{base, perItem, tiers}, aiCost{opus,sonnet,report}, consult{sub,full}, subjects{kor,math}, presets }` 와 계산 함수 `window.PRICING = { itemPrice(subj,n), se(n), total(subj,n), aiCost(n,model) }` |
-| `js/builder.js` | 설계기. `state{subj,curr,level,sel}` → `render()` → `#tabs #level #presets #groups #curr-wrap #sel #k-n #k-min #k-price #acc`. 신청 `#apply-btn`(폼 주소 있으면 복사+새 창, 없으면 `#apply-dialog`), `[data-consult]`, `[data-consult-price]`. `window.BUILDER` 노출 |
-| `js/charts.js` | `SAMPLE` 데이터 → `heroChart/matrixChart/timeChart/confChart` SVG. `#hero-chart #matrix-chart #time-chart #conf-chart`가 있으면 자동 그림 |
-| `js/site.js` | 머리말·바닥글 주입(`header.site`, `footer.site`), `.rv`/`.grow-host` 등장 모션(IntersectionObserver), 햄버거 `.burger`/`.mnav` |
-| `css/site.css` | 토큰(`--blue --navy --ink --bg2 …`), `.btn.pri/.sec/.ghost/.arrow`, `.rv .grow` 모션(+ reduced-motion 해제), 설계기, `table.pt`, `.plan`, `.faq`, `.auth` |
+| `js/builder.js` | 설계기. `state{subj,curr,level,sel}` → `render()` → `#tabs #level #presets #groups #curr-wrap #sel #k-n #k-min #k-price #acc`. 정밀도 토글 `.lvl`은 `.hl`(먹색 배경)을 `moveHl()`로 미끄러뜨린다(창 크기 바뀌면 다시 계산). 신청 `#apply-btn`(폼 주소 있으면 복사+새 창, 없으면 `#apply-dialog`), `[data-consult]`, `[data-consult-price]`. `window.BUILDER` 노출 |
+| `js/charts.js` | `SAMPLE` 데이터 → `heroChart/matrixChart/timeChart/confChart` SVG. `#hero-chart #matrix-chart #time-chart #conf-chart`가 있으면 자동 그림. 매트릭스 칸 `.pop`, 시간 막대 `.growy`, 확신도 막대 `.grow`에 `--i`로 순서를 준다 |
+| `js/site.js` | 머리말·바닥글 주입(`header.site`, `footer.site`), `.rv`/`.grow-host`/`[data-count]` 등장 모션(IntersectionObserver, 한 번만), 히어로 제목 줄 나누기(`.ln` + `up`), `[data-count]` 카운트업(0.9s, `data-prefix`/`data-suffix`), `.hero .rep` 마우스 기울임(hover:hover + pointer:fine에서만), 햄버거 `.burger`/`.mnav` |
+| `css/site.css` | 토큰(`--blue --navy --ink --bg2 …`), `.btn.pri/.sec/.ghost`, 모션 `.rv .grow .growy .pop .dots i.on .hero h1 .ln .step::before`(+ reduced-motion 해제), 설계기(`.lvl .hl`), `table.pt`, `.plan`, `.faq`, `.auth` |
 | `index.html` | 홈. 인라인 스크립트가 `CATALOG.presets`로 `#price-table`을, 정밀도 점 격자 `.dots`를 채운다 |
 | `measure.html` / `pricing.html` | 인라인 스크립트가 `CATALOG`로 `#tree`, `#price-table #se-table #ai-table #c-sub #c-full`을 채운다 |
 | `login.html` | Supabase(수학 랩과 같은 프로젝트) `signInWithPassword` / `signInWithOtp`. 키는 공개 키(RLS). 로그인 뒤 화면은 아직 없음 |
@@ -36,6 +36,8 @@ description: 스터디피크 진단 컨설팅 사이트(consulting/) 개발 가�
 - 글꼴: 제목·큰 숫자 `var(--display)`(Wanted Sans), 본문 `var(--font)`(Pretendard). `h1 h2 h3 .big .se .kv b .pr .won`이 display. 숫자엔 `.num`.
 - 보이는 글에 줄표(— –) 금지, 섹션 라벨(작은 대문자 eyebrow) 금지, 세 칸 똑같은 카드 금지, 제목 한 단어만 색 강조 금지, 버튼 뒤 화살표(`.arrow`) 금지, 순서 없는 내용에 01~04 번호 금지. 테스트가 줄표·화살표를 검사한다.
 - 모션은 CSS만(`.rv`, `.grow`, 카운트업, `:active` scale). 호버 효과는 `@media (hover:hover)` 안에만. 스크롤 리스너 추가 금지. 새 섹션에는 `class="rv"`(필요하면 `style="--i:n"`)만 붙이면 된다.
+- v0.4 모션 부품(출처는 PLAN.md 9절 awwwards 표): 숫자 카운트업은 `<span data-count="68" data-prefix="±" data-suffix="%">68</span>`(HTML 안 글자는 최종값, JS 없이도 읽힘). 차트 요소는 `.pop`(칸, 투명도) `.growy`(세로 막대, scaleY) `.grow`(가로 막대) + `style="--i:n"`으로 순서. 절차 선은 `.step` 자체가 `::before`로 그리므로 `.step`에 윗선 테두리를 넣지 말 것. 모든 모션은 한 번만, 0.9초 안, 이징 `var(--out)`. 커서 효과·마키·가로 스크롤·전체 화면 전환은 넣지 않는다.
+- 새 모션을 더할 때는 `@media (prefers-reduced-motion:reduce)` 블록에 그 클래스의 `opacity:1;transform:none;transition:none`도 같이 넣을 것(빠지면 움직임 줄이기 사용자와 테스트 캡처에서 빈 칸이 된다).
 - 숫자는 전부 `CATALOG`/`SAMPLE`에서 온다. HTML에 금액·문항 수를 직접 적지 말 것.
 - 가짜 화면 캡처 금지. 리포트 미리보기는 데이터에서 그린 SVG.
 - 대상은 학생·학부모. 강사·원장용 문구를 섞지 않는다.
@@ -48,7 +50,7 @@ cd tests && node smoke86.js            # 이 사이트만 (SHOT_DIR=<폴더> 주
 cd tests && node run-all.js            # 전체 회귀
 ```
 `smoke86`은 `tools/_common.js`의 `serveRepo`로 저장소를 서빙해 홈 설계기 계산값(운문만 표준 24문항 36분 19,800원, 정밀 40문항 29,300원, 문학만 60/90/40,000, 전 영역 45/80/32,300, 미적분Ⅰ 미분만 10/35/12,000, 미적분Ⅰ 전체 30/105/29,200)과 과목 탭이 국어·수학뿐인지, 영어 언급이 없는지,
-하위 다섯 쪽의 머리말·바닥글·내용, 로그인 검증 문구, 모바일 390px 넘침을 검사한다. `CATALOG` 숫자를 바꾸면 기대값도 같이 바꿀 것.
+하위 다섯 쪽의 머리말·바닥글·내용, 로그인 검증 문구, 모바일 390px 넘침, 모션 최종 상태(카운트업 결과값·매트릭스 20칸·막대 12개·절차 4단·토글 배경 폭)를 검사한다. `CATALOG` 숫자를 바꾸면 기대값도 같이 바꿀 것.
 샌드박스에서 CDN이 막혀 글꼴은 대체 글꼴, 로그인 링크 요청은 "구성요소를 불러오지 못했습니다"가 정상.
 
 ## 자주 하는 작업

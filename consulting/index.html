@@ -32,7 +32,7 @@
   </div>
   <div class="rep grow-host rv" style="--i:1" aria-label="리포트 예시">
     <div class="ttl"><b>문학 세부 영역 진단</b><span>예시 리포트 · 샘플 데이터</span></div>
-    <div class="big num">68<small>% 정답률</small></div>
+    <div class="big num"><span data-count="68">68</span><small>% 정답률</small></div>
     <div class="cap">같은 학년 응시자 기준선 대비 운문은 위, 산문은 아래</div>
     <svg id="hero-chart" viewBox="0 0 400 190" role="img" aria-label="문학 세부 영역별 정답률과 기준선"></svg>
     <div class="legend"><span><i style="background:#5B8CFF"></i>내 정답률</span><span><i class="tick" style="background:#fff"></i>또래 기준선</span></div>
@@ -80,9 +80,9 @@
   <h2 class="rv">몇 문항이면 그 영역이 측정될까요</h2>
   <p class="sub rv" style="--i:1">정답률은 문항 수가 적을수록 흔들립니다. 세부 영역 하나를 단독으로 판정하려면 20문항은 있어야 하고, 수준을 다섯 단계로 나누려면 12문항이 최소입니다. 설계기는 고른 문항 수에서 오차를 계산해 함께 보여 줍니다.</p>
   <div class="prec">
-    <div class="rv"><div class="lv">탐색<small>세부 영역당 8문항</small></div><div class="dots"></div><div class="se num">±18<small>%p 정답률 오차</small></div><p>경향만 봅니다. 두세 영역을 넓게 훑어 어디부터 볼지 정할 때.</p></div>
-    <div class="rv hi" style="--i:1"><div class="lv">표준<small>세부 영역당 12문항 · 기본값</small></div><div class="dots"></div><div class="se num">±14<small>%p 정답률 오차</small></div><p>세부 영역별 수준을 다섯 단계로 나눌 수 있는 최소 구성입니다.</p></div>
-    <div class="rv" style="--i:2"><div class="lv">정밀<small>세부 영역당 20문항</small></div><div class="dots"></div><div class="se num">±11<small>%p 정답률 오차</small></div><p>세부 영역 하나를 단독으로 판정합니다. 현대시 하나만 깊게 볼 때.</p></div>
+    <div class="rv"><div class="lv">탐색<small>세부 영역당 8문항</small></div><div class="dots"></div><div class="se num"><span data-count="18" data-prefix="±">±18</span><small>%p 정답률 오차</small></div><p>경향만 봅니다. 두세 영역을 넓게 훑어 어디부터 볼지 정할 때.</p></div>
+    <div class="rv hi" style="--i:1"><div class="lv">표준<small>세부 영역당 12문항 · 기본값</small></div><div class="dots"></div><div class="se num"><span data-count="14" data-prefix="±">±14</span><small>%p 정답률 오차</small></div><p>세부 영역별 수준을 다섯 단계로 나눌 수 있는 최소 구성입니다.</p></div>
+    <div class="rv" style="--i:2"><div class="lv">정밀<small>세부 영역당 20문항</small></div><div class="dots"></div><div class="se num"><span data-count="11" data-prefix="±">±11</span><small>%p 정답률 오차</small></div><p>세부 영역 하나를 단독으로 판정합니다. 현대시 하나만 깊게 볼 때.</p></div>
   </div>
   <p class="cap" style="margin-top:16px">오차는 정답률 50% 기준 표준오차(√(0.25/n))입니다. 영역을 여러 개 고르면 전체 오차는 더 작아집니다. 수학은 문항당 풀이가 길어 탐색 6 · 표준 10 · 정밀 16문항입니다.</p>
   <a class="more" href="pricing.html">문항 수와 가격 근거 보기</a>
@@ -125,20 +125,20 @@
   <h2 class="rv">점수 한 줄이 아니라, 어디서 왜 막혔는지</h2>
   <p class="sub rv" style="--i:1">문항마다 한 번씩 기록하기 때문에 문항별 풀이 시간이 남습니다. 맞혔는데 오래 걸린 문항, 확신 없이 맞힌 문항까지 리포트에 그대로 들어갑니다.</p>
   <div class="rgrid">
-    <div class="cell rv">
+    <div class="cell rv grow-host">
       <h3>영역 × 유형 매트릭스</h3>
       <p>세부 영역(행)과 문항 유형(열)을 교차해 정답률을 봅니다. 어두운 칸이 약한 자리입니다.</p>
       <svg id="matrix-chart" viewBox="0 0 560 250" role="img" aria-label="영역과 유형 교차 정답률 매트릭스"></svg>
       <p class="cap">샘플 데이터. 열 이름은 국어 마스터 유형 중 문학 유형 네 가지를 예로 든 것입니다.</p>
     </div>
-    <div class="cell dark rv" style="--i:1">
+    <div class="cell dark rv grow-host" style="--i:1">
       <h3>문항별 풀이 시간</h3>
       <p>기준 시간을 넘긴 문항은 맞혔더라도 표시합니다. 시간 안에 못 푸는 실력은 시험장에서 틀리는 실력입니다.</p>
       <svg id="time-chart" viewBox="0 0 320 230" role="img" aria-label="문항별 풀이 시간과 기준 시간"></svg>
       <div class="legend"><span><i style="background:#5B8CFF"></i>기준 안</span><span><i style="background:#F2B544"></i>기준 초과</span><span><i class="tick" style="background:#fff"></i>기준 시간</span></div>
       <p class="cap">샘플 데이터</p>
     </div>
-    <div class="cell wide rv">
+    <div class="cell wide rv grow-host">
       <div>
         <h3>확신도까지 함께 기록</h3>
         <p>문항마다 확신·애매·찍기를 함께 적습니다. 찍어서 맞힌 문항은 점수에는 들어가지만 실력에는 들어가지 않습니다. 리포트는 그 차이를 분리해서 보여 주고, 다음에 무엇을 먼저 할지 영역 단위로 제안합니다.</p>
@@ -236,7 +236,7 @@
 (function(){
   const C = window.CATALOG, P = window.PRICING, won = n => n.toLocaleString('ko-KR');
   document.querySelectorAll('.prec > div').forEach((d, i) => {
-    const n = Object.values(C.levels)[i].n.kor; d.querySelector('.dots').innerHTML = Array.from({ length: 20 }, (_, j) => `<i class="${j < n ? 'on' : ''}"></i>`).join('');
+    const n = Object.values(C.levels)[i].n.kor; d.querySelector('.dots').innerHTML = Array.from({ length: 20 }, (_, j) => `<i class="${j < n ? 'on' : ''}" style="--i:${j}"></i>`).join('');
   });
   const rows = [
     ['현대시만', 'kor', 'standard', 1, 1.5], ['운문만 (현대시 + 고전시가)', 'kor', 'standard', 2, 1.5], ['현대시만', 'kor', 'precise', 1, 1.5],

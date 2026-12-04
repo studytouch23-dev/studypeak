@@ -29,9 +29,9 @@ const shot = async (page, name, opt) => { if (SHOT) await page.screenshot({ path
   const hero = await page.evaluate(() => {
     const b = document.querySelector('.hero .btn.pri').getBoundingClientRect();
     const h1 = document.querySelector('.hero h1'); const lh = parseFloat(getComputedStyle(h1).lineHeight);
-    return { ctaBottom: b.bottom, h1Lines: Math.round(h1.getBoundingClientRect().height / lh), chartRects: document.querySelectorAll('#hero-chart rect').length };
+    return { ctaBottom: b.bottom, h1Lines: h1.querySelectorAll('.ln').length || Math.round(h1.getBoundingClientRect().height / lh), up: h1.classList.contains('up'), chartRects: document.querySelectorAll('#hero-chart rect').length };
   });
-  check('히어로 CTA 첫 화면 안 · 제목 2줄 · 예시 차트', hero.ctaBottom < 900 && hero.h1Lines <= 2 && hero.chartRects >= 10, JSON.stringify(hero));
+  check('히어로 CTA 첫 화면 안 · 제목 2줄(줄 가림 등장 완료) · 예시 차트', hero.ctaBottom < 900 && hero.h1Lines <= 2 && hero.up && hero.chartRects >= 10, JSON.stringify(hero));
 
   const read = () => page.evaluate(() => ({ n: +document.querySelector('#k-n').textContent, min: parseInt(document.querySelector('#k-min').textContent),
     price: parseInt(document.querySelector('#k-price').textContent.replace(/,/g, '')), chips: document.querySelectorAll('#sel span').length,
@@ -96,8 +96,12 @@ const shot = async (page, name, opt) => { if (SHOT) await page.screenshot({ path
   check('CTA 의도별 문구 하나씩', !home.ctas.some(t => /문의|상담하기|시작하기/.test(t)), home.ctas.join('|'));
   for (let y = 0; y < await page.evaluate(() => document.body.scrollHeight); y += 600) { await page.evaluate(y => window.scrollTo(0, y), y); await page.waitForTimeout(60); }
   await page.waitForTimeout(300);
-  const rvAfter = await page.evaluate(() => ({ rv: document.querySelectorAll('.rv').length, inn: document.querySelectorAll('.rv.in').length }));
-  check('등장 모션: 끝까지 스크롤하면 전부 표시', rvAfter.inn === rvAfter.rv && rvAfter.rv > 20, JSON.stringify(rvAfter));
+  const rvAfter = await page.evaluate(() => ({ rv: document.querySelectorAll('.rv').length, inn: document.querySelectorAll('.rv.in').length,
+    big: document.querySelector('.rep [data-count]').textContent, se: [...document.querySelectorAll('.prec [data-count]')].map(e => e.textContent).join(','),
+    pops: document.querySelectorAll('#matrix-chart .pop').length, growy: document.querySelectorAll('#time-chart .growy').length, steps: document.querySelectorAll('.step.in').length,
+    hl: !!document.querySelector('#level .hl') && getComputedStyle(document.querySelector('#level .hl')).width !== '0px' }));
+  check('등장 모션: 끝까지 스크롤하면 전부 표시', rvAfter.inn === rvAfter.rv && rvAfter.rv > 20, JSON.stringify([rvAfter.rv, rvAfter.inn]));
+  check('카운트업 최종값(68, ±18/±14/±11) · 매트릭스 20칸 · 시간 막대 12 · 절차 4단계 선 · 정밀도 토글 하이라이트', rvAfter.big === '68' && rvAfter.se === '±18,±14,±11' && rvAfter.pops === 20 && rvAfter.growy === 12 && rvAfter.steps === 4 && rvAfter.hl, JSON.stringify(rvAfter));
   await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(200);
   await shot(page, 'consulting-desktop.png', { fullPage: true });
 

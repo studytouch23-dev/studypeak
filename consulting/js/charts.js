@@ -22,7 +22,7 @@ window.SAMPLE = {
     });
     const axisY = top + S.areas.length * rowH + 6;
     [0, 50, 100].forEach(v => out += `<text x="${left + bw * v / 100}" y="${axisY + 12}" text-anchor="${v === 0 ? 'start' : v === 100 ? 'end' : 'middle'}" font-size="10.5" fill="rgba(255,255,255,.5)">${v}%</text>`);
-    el.innerHTML = out; el.style.transformBox = 'fill-box';
+    el.innerHTML = out;
   }
   function matrixChart(el) {
     const W = 560, left = 76, top = 44, cw = (W - left - 8) / S.types.length, ch = 38, ramp = ['#0B3FBF', '#2F64E8', '#7FA3FF', '#BFD2FF', '#EAF0FF']; let out = '';
@@ -31,8 +31,9 @@ window.SAMPLE = {
       out += `<text x="${left - 10}" y="${top + i * ch + ch / 2 + 4}" text-anchor="end" font-size="12.5" fill="#0E1B33" font-weight="600">${a.k}</text>`;
       S.matrix[i].forEach((v, j) => {
         const c = ramp[Math.min(4, Math.round((v / 100) * 4))], dark = v <= 40;   // ramp[0]이 가장 어두움: 낮을수록 어둡게(약한 자리)
-        out += `<rect x="${left + cw * j + 1}" y="${top + i * ch + 1}" width="${cw - 2}" height="${ch - 2}" rx="6" fill="${c}"/>`;
-        out += `<text x="${left + cw * j + cw / 2}" y="${top + i * ch + ch / 2 + 4}" text-anchor="middle" font-size="12" font-weight="600" fill="${dark ? '#fff' : '#0E1B33'}">${v}%</text>`;
+        const k = i * S.types.length + j;   // 칸이 왼쪽 위부터 차례로 켜진다
+        out += `<g class="pop" style="--i:${k}"><rect x="${left + cw * j + 1}" y="${top + i * ch + 1}" width="${cw - 2}" height="${ch - 2}" rx="6" fill="${c}"/>`;
+        out += `<text x="${left + cw * j + cw / 2}" y="${top + i * ch + ch / 2 + 4}" text-anchor="middle" font-size="12" font-weight="600" fill="${dark ? '#fff' : '#0E1B33'}">${v}%</text></g>`;
       });
     });
     el.innerHTML = out;
@@ -43,7 +44,7 @@ window.SAMPLE = {
     [60, 120, 180, 240].forEach(v => out += `<text x="${left - 6}" y="${y(v) + 4}" text-anchor="end" font-size="10.5" fill="rgba(255,255,255,.55)">${v}s</text><line x1="${left}" x2="${W - 8}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(255,255,255,.08)"/>`);
     S.times.forEach((t, i) => {
       const x = left + bw * i + 3, w = bw - 6, over = t > S.std;
-      out += `<rect x="${x}" y="${y(t)}" width="${w}" height="${y(0) - y(t)}" rx="3" fill="${over ? '#F2B544' : '#5B8CFF'}"/>`;
+      out += `<rect class="growy" style="--i:${i}" x="${x}" y="${y(t)}" width="${w}" height="${y(0) - y(t)}" rx="3" fill="${over ? '#F2B544' : '#5B8CFF'}"/>`;
       out += `<text x="${x + w / 2}" y="${H - 8}" text-anchor="middle" font-size="10.5" fill="rgba(255,255,255,.6)">${i + 1}</text>`;
     });
     out += `<line x1="${left}" x2="${W - 8}" y1="${y(S.std)}" y2="${y(S.std)}" stroke="#fff" stroke-width="1.5" stroke-dasharray="4 3"/>`;
@@ -54,8 +55,8 @@ window.SAMPLE = {
     S.conf.forEach((c, i) => {
       const y = top + i * rowH, rw = bw * c.right / total, ww = bw * c.wrong / total;
       out += `<text x="${left - 10}" y="${y + 18}" text-anchor="end" font-size="13" font-weight="600" fill="#0E1B33">${c.k}</text>`;
-      out += `<rect x="${left}" y="${y + 6}" width="${rw}" height="18" rx="4" fill="#1E5EFF"/>`;
-      out += `<rect x="${left + rw + 2}" y="${y + 6}" width="${ww}" height="18" rx="4" fill="#CBD5E4"/>`;
+      out += `<rect class="grow" style="--i:${i * 2}" x="${left}" y="${y + 6}" width="${rw}" height="18" rx="4" fill="#1E5EFF"/>`;
+      out += `<rect class="grow" style="--i:${i * 2 + 1}" x="${left + rw + 2}" y="${y + 6}" width="${ww}" height="18" rx="4" fill="#CBD5E4"/>`;
       out += `<text x="${left + rw + ww + 10}" y="${y + 19}" font-size="12" fill="#46546E">정답 ${c.right} · 오답 ${c.wrong}</text>`;
     });
     const ly = top + 3 * rowH + 4;

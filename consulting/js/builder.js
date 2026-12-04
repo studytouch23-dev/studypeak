@@ -23,7 +23,13 @@
     $('#subj-note').textContent = C.subjects[state.subj].note || '';
   }
   function renderLevel() {
-    $('#level').innerHTML = Object.entries(C.levels).map(([k, l]) => `<button data-level="${k}" aria-pressed="${k === state.level}" title="${l.desc}">${l.name} ${l.n[state.subj]}문항</button>`).join('');
+    $('#level').innerHTML = '<i class="hl" aria-hidden="true"></i>' + Object.entries(C.levels).map(([k, l]) => `<button data-level="${k}" aria-pressed="${k === state.level}" title="${l.desc}">${l.name} ${l.n[state.subj]}문항</button>`).join('');
+    moveHl();
+  }
+  function moveHl() {                                      // 켜진 버튼 자리로 하이라이트를 옮긴다(글자색은 버튼, 배경은 하이라이트가 담당)
+    const on = $('#level [aria-pressed=true]'), hl = $('#level .hl'); if (!on || !hl) return;
+    hl.style.width = on.offsetWidth + 'px'; hl.style.transform = `translateX(${on.offsetLeft - 3}px)`;
+    requestAnimationFrame(() => $('#level').classList.add('ready'));
   }
   function renderPresets() { $('#presets').innerHTML = presetsOf().map((p, i) => `<button class="chip" data-preset="${i}">${p.name}</button>`).join(''); }
   function renderGroups() {
@@ -76,7 +82,8 @@
   }
   $('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-subj]'); if (!b) return; state.subj = b.dataset.subj; state.sel.clear(); renderAll(); });
   $('#curr').addEventListener('change', e => { state.curr = e.target.value; state.sel.clear(); renderPresets(); renderGroups(); renderSummary(); });
-  $('#level').addEventListener('click', e => { const b = e.target.closest('[data-level]'); if (!b) return; state.level = b.dataset.level; renderLevel(); renderGroups(); renderSummary(); });
+  $('#level').addEventListener('click', e => { const b = e.target.closest('[data-level]'); if (!b) return; state.level = b.dataset.level; document.querySelectorAll('#level [data-level]').forEach(x => x.setAttribute('aria-pressed', x === b)); moveHl(); renderGroups(); renderSummary(); });
+  window.addEventListener('resize', moveHl);
   $('#presets').addEventListener('click', e => { const b = e.target.closest('[data-preset]'); if (!b) return; const p = presetsOf()[+b.dataset.preset]; state.sel = new Set(p.all ? areasOf().map(a => a.id) : p.ids); renderGroups(); renderSummary(); });
   $('#groups').addEventListener('change', e => {
     const t = e.target;

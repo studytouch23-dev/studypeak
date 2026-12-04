@@ -74,7 +74,29 @@ header.site.scrolled{border-bottom-color:var(--line)}
 .rv.in{opacity:1;transform:none}
 .grow{transform:scaleX(0);transform-origin:left center;transition:transform .8s var(--out);transition-delay:calc(var(--i,0)*60ms)}
 .in .grow,.grow.in{transform:scaleX(1)}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rv,.grow{opacity:1;transform:none;transition:none}.btn{transition:none}}
+/* 세로 막대(풀이 시간)는 아래에서 자라고, 매트릭스 칸은 왼쪽 위부터 차례로 켜진다 */
+.growy{transform:scaleY(0);transform-origin:center bottom;transform-box:fill-box;transition:transform .7s var(--out);transition-delay:calc(var(--i,0)*40ms)}
+.in .growy{transform:scaleY(1)}
+.grow{transform-box:fill-box}
+.pop{opacity:0;transition:opacity .45s ease;transition-delay:calc(var(--i,0)*35ms)}
+.in .pop{opacity:1}
+.dots i.on{transform:scale(.4);opacity:.3;transition:transform .35s var(--out),opacity .35s ease;transition-delay:calc(var(--i,0)*25ms)}
+.in .dots i.on{transform:none;opacity:1}
+/* 히어로 제목: 줄 단위 가림막 */
+.hero h1 .ln{display:block;overflow:hidden;padding-bottom:.06em;margin-bottom:-.06em}
+.hero h1 .ln span{display:block;transform:translateY(110%);transition:transform .8s var(--out);transition-delay:calc(var(--i,0)*90ms)}
+.hero h1.up .ln span{transform:none}
+.hero .rep{transform-style:preserve-3d;will-change:transform}
+/* 진행 절차: 스크롤에 따라 윗선이 왼쪽에서 오른쪽으로 그어진다(지원 브라우저). 아니면 등장 때 한 번 */
+.step{border-top:0}
+.step::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:var(--line2);transform:scaleX(0);transform-origin:left;transition:transform .9s var(--out);transition-delay:calc(var(--i,0)*120ms)}
+.step.in::before{transform:scaleX(1)}
+@supports (animation-timeline:view()){
+  .step::before{transition:none;animation:drawx linear both;animation-timeline:view();animation-range:entry 10% entry 70%}
+  .step.in::before{transform:scaleX(1)}
+  @keyframes drawx{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rv,.grow,.growy,.pop,.dots i.on,.hero h1 .ln span{opacity:1;transform:none;transition:none}.step::before{animation:none;transform:none;transition:none}.btn{transition:none}}
 
 /* 히어로: 왼쪽 글, 오른쪽에 유일한 '볼드' 요소인 네이비 리포트 카드 */
 .hero{padding:80px 0 72px;position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
@@ -150,9 +172,12 @@ svg text{font-family:var(--font);font-variant-numeric:tabular-nums}
 .tools{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:20px 0 8px}
 .tools label{font-size:13.5px;color:var(--ink2);font-weight:500;display:flex;align-items:center;gap:8px}
 select{font-size:14px;padding:7px 10px;border:1px solid var(--line2);border-radius:var(--r-s);background:#fff;color:var(--ink)}
-.lvl{display:inline-flex;border:1px solid var(--line2);border-radius:var(--r-s);padding:3px;gap:2px;background:#fff}
-.lvl button{padding:5px 12px;border-radius:5px;font-size:13.5px;font-weight:500;color:var(--ink2);transition:background-color .15s ease,color .15s ease}
-.lvl button[aria-pressed=true]{background:var(--ink);color:#fff;font-weight:600}
+.lvl{display:inline-flex;position:relative;border:1px solid var(--line2);border-radius:var(--r-s);padding:3px;gap:2px;background:#fff}
+.lvl .hl{position:absolute;left:3px;top:3px;bottom:3px;border-radius:5px;background:var(--ink);will-change:transform}
+.lvl.ready .hl{transition:transform .25s var(--out),width .25s var(--out)}
+.lvl button{position:relative;padding:5px 12px;border-radius:5px;font-size:13.5px;font-weight:500;color:var(--ink2);transition:color .15s ease}
+.lvl button[aria-pressed=true]{color:#fff;font-weight:600}
+@media (prefers-reduced-motion:reduce){.lvl.ready .hl{transition:none}}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 20px}
 .chip{border:1px solid var(--line2);border-radius:var(--r-s);padding:7px 12px;font-size:13.5px;font-weight:500;background:#fff;transition:border-color .15s ease,background-color .15s ease,color .15s ease,transform 140ms var(--out)}
 .chip:active{transform:scale(.97)}

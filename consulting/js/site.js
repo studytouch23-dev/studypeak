@@ -24,9 +24,36 @@
     const s = document.createElement('div'); s.style.cssText = 'position:absolute;top:0;height:1px;width:1px'; document.body.prepend(s);
     new IntersectionObserver(([e]) => header.classList.toggle('scrolled', !e.isIntersecting)).observe(s);
   }
-  // 등장 모션
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .15 });
-  document.querySelectorAll('.rv, .grow-host').forEach(el => io.observe(el));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // 히어로 제목: 줄마다 가림막 아래서 올라온다(첫 화면 한 번만)
+  const h1 = document.querySelector('.hero h1');
+  if (h1 && !h1.querySelector('.ln')) {
+    h1.innerHTML = h1.innerHTML.split(/<br\s*\/?>/i).map((t, i) => `<span class="ln"><span style="--i:${i}">${t.trim()}</span></span>`).join('');
+    requestAnimationFrame(() => requestAnimationFrame(() => h1.classList.add('up')));
+  }
+  // 숫자 카운트업: data-count="68" data-prefix="±" data-suffix="" 인 요소가 보이면 0부터 굴러간다
+  function countUp(el) {
+    const to = +el.dataset.count, pre = el.dataset.prefix || '', suf = el.dataset.suffix || '', dur = 900, t0 = performance.now();
+    if (reduce) { el.textContent = pre + to + suf; return; }
+    (function step(t) { const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3); el.textContent = pre + Math.round(to * e) + suf; if (p < 1) requestAnimationFrame(step); })(t0);
+  }
+  // 등장 모션(섹션·막대·숫자). 한 번 켜지면 관찰을 끝낸다
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('in'); io.unobserve(e.target);
+    e.target.querySelectorAll('[data-count]').forEach(countUp);
+    if (e.target.dataset.count !== undefined) countUp(e.target);
+  }), { threshold: .15 });
+  document.querySelectorAll('.rv, .grow-host, [data-count]').forEach(el => io.observe(el));
+  // 리포트 카드: 마우스 위치를 따라 아주 조금 기울어진다(마우스가 있는 기기에서만, 스프링처럼 따라감)
+  const rep = document.querySelector('.hero .rep');
+  if (rep && !reduce && matchMedia('(hover:hover) and (pointer:fine)').matches) {
+    let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
+    const tick = () => { cx += (tx - cx) * .12; cy += (ty - cy) * .12; rep.style.transform = `perspective(1100px) rotateX(${cy}deg) rotateY(${cx}deg)`; raf = (Math.abs(tx - cx) + Math.abs(ty - cy) > .01) ? requestAnimationFrame(tick) : 0; };
+    const go = () => { if (!raf) raf = requestAnimationFrame(tick); };
+    rep.addEventListener('pointermove', e => { const r = rep.getBoundingClientRect(); tx = ((e.clientX - r.left) / r.width - .5) * 6; ty = -((e.clientY - r.top) / r.height - .5) * 6; go(); });
+    rep.addEventListener('pointerleave', () => { tx = ty = 0; go(); });
+  }
   // 같은 페이지 앵커로 들어왔을 때(index.html#builder) 머리말 높이만큼 보정
   document.documentElement.style.scrollPaddingTop = '80px';
 })();
