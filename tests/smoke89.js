@@ -24,7 +24,7 @@ const check = (n, ok, x) => { console.log((ok?'PASS':'FAIL'), n, x!==undefined?(
     K.fi.tag = ''; go('set', 'gp1');
     const chip = [...document.querySelectorAll('#view-set .chip.tag')].find(c => c.textContent === '#감각적 심상'); chip.click();
     out.chipClick = K.view + ':' + K.fi.tag + ':' + K.fiList.length;
-    K.fi.tag = ''; K.fi.q = '은유'; renderItems(); out.search = K.fiList.length; K.fi.q = '';
+    K.fi.tag = ''; K.fi.q = '은유'; renderItems(); out.search = K.fiList.length + ':' + K.fiList[0].id + ':' + $('#if-n').textContent; K.fi.q = '';
     go('set', 'gp1'); K.editing = true; renderSet();
     const box = document.querySelector('[data-edit="gi3"]'); $('.e-tags', box).value = '반어, 역설 ,반어,'; 
     const box1 = document.querySelector('[data-edit="gi1"]'); $('.e-tags', box1).value = '';
@@ -38,7 +38,7 @@ const check = (n, ok, x) => { console.log((ok?'PASS':'FAIL'), n, x!==undefined?(
   check('문제 검색: 개념어 고르기(문항 수 함께) · 문항마다 #태그 칩', r.opts === '개념어 전체|감각적 심상 (1)|은유 (1)|직유 (1)|ximg src=x onerror=window.__pw (1)' && r.chips === 4, r.opts + ' / ' + r.chips);
   check('개념어로 좁히기', r.byTag === '1/16', r.byTag);
   check('세트 화면의 #태그 칩을 누르면 그 개념어 문항 검색으로', r.chipClick === 'items:감각적 심상:1', r.chipClick);
-  check('낱말 검색에 태그도 걸림', r.search === 1, r.search);
+  check('낱말 검색에 태그도 걸림 — 태그가 붙은 문항이 맨 앞, 지문 색인어로 걸린 문항은 뒤에', r.search.startsWith('3:gi1:3문항 (문항 글 1 · 딸린 지문 2)'), r.search);
   check('고치기: 쉼표로 태그 편집(겹침·빈칸 정리), 비우면 태그 칸 지움', r.edit.t3 === '반어,역설' && r.edit.t1 === false, JSON.stringify(r.edit));
   check('저장소(IndexedDB)에 태그가 저장됨 → 백업에도 실림', r.exp === '반어,역설', r.exp);
   check('스크립트 실행 없음 · 페이지 오류 없음', r.pwned === 0 && errors.length === 0, r.pwned + ' ' + errors.join(' / '));

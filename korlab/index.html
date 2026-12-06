@@ -61,6 +61,8 @@ main{padding:1.6rem;max-width:1240px}
 .chip.g{background:var(--brand-100);border-color:transparent;color:var(--brand-3);font-weight:700}
 .chip.w{background:var(--warn-bg);border-color:transparent;color:var(--warn);font-weight:700}
 .chip.tag{text-decoration:none;color:var(--brand-3);border-color:var(--brand-100)}
+.chip.ix{text-decoration:none;color:var(--ink-2);background:var(--brand-50);border-color:transparent}.chip.ix:hover{color:var(--brand-3);border-color:var(--brand-100)}
+.ixl{display:flex;flex-wrap:wrap;gap:.35rem}.ixl .chip small{color:var(--muted);margin-left:.25rem;font-weight:400}
 .chip.clk{cursor:pointer}.chip.on{background:var(--brand-2);color:#fff;border-color:transparent;font-weight:700}
 .stat{display:flex;flex-direction:column;gap:.1rem}.stat b{font-size:1.7rem;line-height:1.1}
 .empty{text-align:center;color:var(--muted);padding:2.2rem 1rem}
@@ -211,7 +213,7 @@ sup.evn{font-family:"Pretendard Variable",sans-serif;font-size:.62rem;font-weigh
     <div class="sb-foot"><a href="../lab/">수학 랩으로 →</a><br>데이터는 이 브라우저에만 저장됩니다.</div>
   </aside>
   <div id="mainwrap">
-    <header id="topbar"><button id="menu-btn" aria-label="메뉴">☰</button><span id="topbar-title">대시보드</span><span style="flex:1"></span><input id="gsearch" type="search" placeholder="🔍 시험·작품·작가·문항 통합 검색 (Enter)" aria-label="통합 검색"></header>
+    <header id="topbar"><button id="menu-btn" aria-label="메뉴">☰</button><span id="topbar-title">대시보드</span><span style="flex:1"></span><input id="gsearch" type="search" placeholder="🔍 시험·작품·작가·본문·색인어 통합 검색 (Enter)" aria-label="통합 검색"></header>
     <main>
       <section class="view" id="view-dash"></section>
       <section class="view" id="view-exams"></section>

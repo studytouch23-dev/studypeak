@@ -154,21 +154,37 @@ function renderDash(){
   storageFill();
 }
 
-/* ── 통합 검색: 시험지 · 지문·작품 · 문항을 한 번에 ── */
+/* ── 통합 검색: 시험지 · 색인어 · 지문·작품(본문 전체) · 문항을 한 번에 — 검색 규칙은 app.js 의 sQuery·pHit·iHit ── */
 function renderSearch(){
-  const el = $('#view-search'), q = K.gq.trim().toLowerCase();
-  if(!q){ el.innerHTML = '<h2>통합 검색</h2><div class="card empty">위의 검색 칸에 낱말을 넣고 Enter 를 누르세요.</div>'; return; }
-  const exs = K.exams.filter(e=>e.name.toLowerCase().includes(q));
-  const head = K.passages.filter(p=>[p.title, p.author, p.sub, p.theme, p.genre].join(' ').toLowerCase().includes(q)), hs = new Set(head);
-  const body = K.passages.filter(p=>!hs.has(p) && KPDF.plain(p.body).replace(UQ_RE, '').toLowerCase().includes(q));
-  const its = K.items.filter(i=>[i.stem, i.view, (i.choices || []).join(' '), i.title || '', i.typeId || '', KT.name(i.typeId)].join(' ').toLowerCase().includes(q));
-  const pRow = p=>`<div class="todo" onclick="go('set','${escJs(p.id)}')"><span>${catChip(p)} <b>${esc(p.title || snippet(p.body, 30))}</b> <span class="hint">${esc((p.src && p.src.name) || '')}${p.range && p.range[0] ? ` [${p.range[0]}~${p.range[1]}]` : ''}</span></span><b>→</b></div>`;
+  const el = $('#view-search'), Q = sQuery(K.gq), ix = indexTerms();
+  const noTag = K.passages.filter(p=>!(p.tags || []).length && KPDF.plain(p.body).trim()).length;
+  const fillBtn = noTag ? `<button class="btn sm" id="btn-ixfill" onclick="indexFill()">🤖 색인어 채우기 (색인어 없는 지문 ${noTag}개)</button>` : '';
+  const ixChips = list=>`<div class="ixl">${list.map(([t, n])=>`<a href="#" class="chip ix" onclick="gsearchGo('${escJs(t)}');return false">🔖 ${esc(t)}<small>${[n.p ? '지문 ' + n.p : '', n.i ? '문항 ' + n.i : ''].filter(Boolean).join(' · ')}</small></a>`).join('')}</div>`;
+  if(!Q){
+    el.innerHTML = `<h2>통합 검색</h2><p class="vd">위의 검색 칸에 낱말을 넣고 Enter 를 누르세요. 제목·작가뿐 아니라 <b>지문 본문 전체</b>(제재·인물·개념어·시어)와 발문·선지·해설까지 찾습니다.
+        띄어쓰기는 달라도 되고(정 반 합 = 정반합), 낱말을 여러 개 넣으면(헤겔 칸트) 모두 들어 있는 것만 보여 줍니다.</p>
+      <div class="card" id="s-index"><div class="spread"><h3>색인 ${ix.length}</h3>${fillBtn}</div>
+        <p class="hint" style="margin-bottom:.5rem">지문마다 붙은 색인어(제재·인물·개념어·시어)와 문항의 개념어를 가나다순으로 모았습니다. 누르면 그 낱말로 검색합니다.
+          본문에 그 낱말이 그대로 없어도(예: 정반합 ↔ 정립·반정립·종합) 색인어로 찾을 수 있습니다.</p>
+        ${ix.length ? ixChips(ix) : '<p class="hint">아직 색인어가 없습니다. [🤖 색인어 채우기]를 누르거나, 지문 화면의 [고치기]에서 직접 적으세요.</p>'}</div>`;
+    return;
+  }
+  const exs = K.exams.filter(e=>sHit([sNorm(e.name)], Q));
+  const ixHit = ix.filter(([t])=>sHit([sNorm(t)], Q));
+  const head = K.passages.filter(p=>sHit([pHeadText(p)], Q)), hs = new Set(head);
+  const body = K.passages.filter(p=>!hs.has(p) && pHit(p, Q));
+  const own = [], viaP = [];
+  for(const it of K.items){ const h = iHit(it, Q); if(h === 1) own.push(it); else if(h === 2) viaP.push(it); }
+  const its = own.concat(viaP);
+  const pRow = p=>`<div class="todo" onclick="go('set','${escJs(p.id)}')"><span>${catChip(p)} <b>${esc(p.title || snippet(p.body, 30))}</b> <span class="hint">${esc((p.src && p.src.name) || '')}${p.range && p.range[0] ? ` [${p.range[0]}~${p.range[1]}]` : ''}</span>${(p.tags || []).filter(t=>sHit([sNorm(t)], Q)).map(t=>` <span class="chip ix">🔖 ${esc(t)}</span>`).join('')}</span><b>→</b></div>`;
   el.innerHTML = `
-    <h2>통합 검색</h2><p class="vd">“${esc(K.gq)}” — 시험지 ${exs.length} · 지문·작품 ${head.length + body.length} · 문항 ${its.length}</p>
+    <h2>통합 검색</h2><p class="vd">“${esc(K.gq)}” — 시험지 ${exs.length} · 색인어 ${ixHit.length} · 지문·작품 ${head.length + body.length} · 문항 ${its.length}
+      <a href="#" class="hint" onclick="gsearchGo('');return false">색인 전체 보기</a></p>
+    ${ixHit.length ? `<div class="card" id="s-index"><h3>색인어 ${ixHit.length}</h3>${ixChips(ixHit.slice(0, 60))}</div>` : ''}
     <div class="card" id="s-exams"><h3>시험지 ${exs.length}</h3>${exs.slice(0, 12).map(e=>`<div class="todo" onclick="examOpen('${escJs(e.name)}')"><span><b>${esc(e.name)}</b> <span class="hint">${esc([e.grade, e.year, e.month ? e.month + '월' : '', e.kind].filter(Boolean).join(' · '))}</span></span><b>문항 ${e.items} →</b></div>`).join('') || '<p class="hint">없음</p>'}
       ${exs.length > 12 ? `<a href="#" class="hint" onclick="K.xf=Object.assign(K.xf,{q:K.gq,grade:'',kind:'',year:'',month:''});go('exams');return false">보관함에서 모두 보기 →</a>` : ''}</div>
-    <div class="card" id="s-passages"><h3>지문·작품 ${head.length + body.length} <span class="hint">제목·작가 ${head.length} · 본문 ${body.length}</span></h3>${head.concat(body).slice(0, 15).map(pRow).join('') || '<p class="hint">없음</p>'}
+    <div class="card" id="s-passages"><h3>지문·작품 ${head.length + body.length} <span class="hint">제목·작가·주제·색인어 ${head.length} · 본문 ${body.length}</span></h3>${head.concat(body).slice(0, 15).map(pRow).join('') || '<p class="hint">없음</p>'}
       ${head.length + body.length > 15 ? `<a href="#" class="hint" onclick="K.f=Object.assign(K.f,{q:K.gq,cat:'',src:'',grade:'',year:'',month:'',sub:''});go('passages');return false">지문·작품에서 모두 보기 →</a>` : ''}</div>
-    <div class="card" id="s-items"><h3>문항 ${its.length}</h3>${its.slice(0, 10).map(it=>itemHtml(it, { link: true, explain: false })).join('') || '<p class="hint">없음</p>'}
-      ${its.length > 10 ? `<a href="#" class="hint" onclick="K.fi={q:K.gq,cat:'',kind:'',type:'',diff:''};go('items');return false">문제 검색에서 모두 보기 →</a>` : ''}</div>`;
+    <div class="card" id="s-items"><h3>문항 ${its.length} <span class="hint">발문·선지·해설 ${own.length} · 딸린 지문 ${viaP.length}</span></h3>${its.slice(0, 10).map(it=>itemHtml(it, { link: true, explain: false })).join('') || '<p class="hint">없음</p>'}
+      ${its.length > 10 ? `<a href="#" class="hint" onclick="K.fi={q:K.gq,cat:'',kind:'',type:'',diff:'',tag:''};go('items');return false">문제 검색에서 모두 보기 →</a>` : ''}</div>`;
 }

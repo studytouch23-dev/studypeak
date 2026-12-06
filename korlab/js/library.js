@@ -3,11 +3,11 @@
 const VKINDS = { twin: '쌍둥이', shift: '유형 전환', ox: 'OX 분해', essay: '서술형', view: '<보기> 새로 쓰기', newp: '새 지문' };
 const catChip = h=>h.cat ? `<span class="chip g">${esc(h.cat)}${h.sub ? ' · ' + esc(h.sub) : ''}</span>` : '<span class="chip w">미분류</span>';
 function renderPassages(){
-  const f = K.f, q = f.q.trim().toLowerCase(), exOf = new Map(K.exams.map(e=>[e.name, e]));
+  const f = K.f, Q = sQuery(f.q), exOf = new Map(K.exams.map(e=>[e.name, e]));
   const meta = p=>exOf.get((p.src && p.src.name) || '') || {};
   const base = K.passages.filter(p=>{ const e = meta(p);
     return (!f.src || (p.src && p.src.name === f.src)) && (!f.grade || e.grade === f.grade) && (!f.year || e.year === f.year) && (!f.month || String(e.month) === f.month)
-      && (!q || [p.title, p.author, p.sub, p.genre, p.theme, KPDF.plain(p.body).replace(UQ_RE, '')].join(' ').toLowerCase().includes(q)); });
+      && pHit(p, Q); });
   const list = base.filter(p=>(!f.cat || (f.cat === '-' ? !p.cat : p.cat === f.cat)) && (!f.sub || p.sub === f.sub));
   const cnt = a=>base.filter(p=>p.cat === a).length, none = base.filter(p=>!p.cat).length, shown = list.slice(0, f.n || 60);
   const years = [...new Set(K.exams.map(e=>e.year).filter(Boolean))].sort((a, b)=>b - a), months = [...new Set(K.exams.map(e=>e.month).filter(Boolean))].sort((a, b)=>a - b), grades = KT.GRADES.filter(g=>K.exams.some(e=>e.grade === g));
@@ -20,7 +20,7 @@ function renderPassages(){
       <select id="pf-year" style="width:auto" onchange="${set('year', 'this.value')}" aria-label="학년도">${optList(years, f.year, '학년도 전체')}</select>
       <select id="pf-month" style="width:auto" onchange="${set('month', 'this.value')}" aria-label="시행 월"><option value="">월 전체</option>${months.map(m=>`<option value="${m}" ${f.month === String(m) ? 'selected' : ''}>${m}월</option>`).join('')}</select>
       <select id="pf-src" style="width:auto;max-width:300px" onchange="${set('src', 'this.value')}" aria-label="시험"><option value="">시험 전체 (${K.exams.length})</option>${K.exams.map(e=>`<option ${f.src === e.name ? 'selected' : ''}>${esc(e.name)}</option>`).join('')}</select>
-      <input id="pf-q" style="width:220px" placeholder="제목·작가·본문 검색" value="${esc(f.q)}" onchange="${set('q', 'this.value')}" aria-label="검색">
+      <input id="pf-q" style="width:220px" placeholder="제목·작가·본문·색인어 검색" value="${esc(f.q)}" onchange="${set('q', 'this.value')}" aria-label="검색">
       ${f.grade || f.year || f.month || f.src || f.q || f.cat || f.sub ? `<a href="#" class="hint" onclick="K.f={cat:'',q:'',src:'',grade:'',year:'',month:'',sub:'',n:60};renderPassages();return false">조건 지우기</a>` : ''}</div>
       <div class="row">
       <span class="chip clk ${!f.cat ? 'on' : ''}" onclick="K.f.cat='';K.f.sub='';K.f.n=60;renderPassages()">전체 ${base.length}</span>
@@ -33,6 +33,7 @@ function renderPassages(){
         <div class="row">${catChip(p)}${avg ? `<span class="dchip d${avg}" title="딸린 문항 난도의 평균">난도 ${avg}</span>` : ''}</div>
         <b>${esc(p.title || snippet(p.body, 30) || '(그림 지문)')}</b>
         <span class="ex">${esc(snippet(p.body, 90))}</span>
+        ${(p.tags || []).length ? `<div class="row" style="gap:.3rem">${p.tags.slice(0, 5).map(t=>`<span class="chip ix">🔖 ${esc(t)}</span>`).join('')}</div>` : ''}
         <div class="row"><span class="chip">${esc((p.src && p.src.name) || '출처 없음')}${p.range && p.range[0] ? ` [${p.range[0]}~${p.range[1]}]` : ''}</span><span class="chip">문항 ${its.length}</span>${vn ? `<span class="chip g">변형 ${vn}</span>` : ''}${rv ? `<span class="chip w">검토 ${rv}</span>` : ''}${j ? `<span class="chip w">띄어쓰기 ${j}</span>` : ''}</div></div>`;
     }).join('')}</div>${list.length > shown.length ? `<button class="btn ghost more" id="pl-more" onclick="K.f.n=(K.f.n||60)+60;renderPassages()">더 보기 (${list.length - shown.length}개 남음)</button>` : ''}` : `<div class="card empty">${K.passages.length ? '조건에 맞는 지문이 없습니다.' : '아직 지문이 없습니다. <b>시험지 올리기</b>에서 PDF를 올려 보세요.'}</div>`}`;
 }
@@ -105,7 +106,8 @@ function renderSet(){
       ${j ? `<button class="btn ghost sm" id="btn-polish" onclick="polishSet('${pid}')">🤖 띄어쓰기 다듬기 (${j}곳)</button>` : '<span class="chip g">띄어쓰기 확인 끝</span>'}</div>
       ${hasEv && K.showEv ? '<p class="hint" style="margin-top:.45rem">문항마다 색이 다릅니다. 정답 선지와 그 근거 문장이 같은 색이고, <span class="xw">빨간 줄</span>은 선지를 틀리게 만든 낱말입니다. 문항의 [근거] 단추를 누르면 그 문항의 근거만 남습니다.</p>' : ''}
       ${j ? '<p class="hint" style="margin-top:.45rem">주황 점(<span class="jm">·</span>)은 PDF에서 줄이 바뀌던 자리입니다. 띄어쓰기를 추정한 곳이라 [🤖 띄어쓰기 다듬기]나 [고치기]로 바로잡을 수 있습니다.</p>' : ''}</div>
-    ${p.theme || p.summary ? `<div class="card" style="padding:.7rem 1rem">${p.theme ? `<b>주제</b> ${esc(p.theme)}` : ''}${p.summary ? `<div class="hint" style="margin-top:.2rem">${esc(KPDF.plain(p.summary))}</div>` : ''}</div>` : ''}
+    <div class="card" id="set-index" style="padding:.7rem 1rem">${p.theme ? `<b>주제</b> ${esc(p.theme)}` : ''}${p.summary ? `<div class="hint" style="margin-top:.2rem">${esc(KPDF.plain(p.summary))}</div>` : ''}
+      <div class="row" style="${p.theme || p.summary ? 'margin-top:.45rem' : ''}"><b style="font-size:.85rem">색인어</b>${(p.tags || []).map(ixChip).join('') || '<span class="hint">아직 없음 — [고치기]에서 적거나 [🤖 유형 분류]·통합 검색의 [🤖 색인어 채우기]로 채웁니다. 본문 낱말은 색인어가 없어도 검색됩니다.</span>'}</div></div>
     <div class="split">
       <div class="card passage">${p.head ? `<div class="hint" style="font-family:inherit;text-indent:0">${p.range && p.range[0] ? `[${p.range[0]}~${p.range[1]}] ` : ''}${esc(KPDF.plain(p.head))}</div>` : ''}${kHtml(p.body, { joins: true, passage: true, spans: sp.body })}
         ${K.showOrig ? `<div class="orig" data-orig="${esc(p.id)}"></div>` : ''}</div>
@@ -129,6 +131,7 @@ function renderSetEdit(p, its){
       <div><label for="ed-cat">대분류</label><select id="ed-cat" onchange="$('#ed-sub').innerHTML=optList(KT.subs(this.value),'','(미정)')">${optList(KT.CATS, p.cat, '미분류')}</select></div>
       <div><label for="ed-sub">소분류 (LMS 값)</label><select id="ed-sub">${optList(KT.subs(p.cat), p.sub, '(미정)')}</select></div>
       <div><label for="ed-src">출처</label><input id="ed-src" value="${esc((p.src && p.src.name) || '')}"></div></div>
+      <label for="ed-tags" style="margin-top:.7rem">색인어 — 제재·인물·개념어·시어 (쉼표로 나눔, 통합 검색에 걸립니다)</label><input id="ed-tags" value="${esc((p.tags || []).join(', '))}" placeholder="예: 헤겔, 변증법, 정반합, 칸트">
       <label for="ed-body" style="margin-top:.7rem">지문</label>${ta('ed-body', p.body, 16)}</div>
     ${its.map(it=>`<div class="card" data-edit="${esc(it.id)}"><div class="grid4">
         <div><label>번호</label><input class="e-num" type="number" value="${it.num}"></div>
@@ -157,6 +160,9 @@ async function saveSetEdit(){
   const cat = $('#ed-cat').value, sub = $('#ed-sub').value, title = $('#ed-title').value.trim(), catChanged = cat !== (p.cat || '');
   if(catChanged || sub !== (p.sub || '') || title !== (p.title || '')) p.clsBy = 'user';
   Object.assign(p, { title, author: $('#ed-author').value.trim(), cat, sub, body: $('#ed-body').value, updatedAt: Date.now() });
+  const ptg = cleanTags($('#ed-tags').value.split(/[,，]/)), oldTg = (p.tags || []).join('|');
+  if(ptg.length) p.tags = ptg; else delete p.tags;
+  if(ptg.join('|') !== oldTg) p.tagsBy = 'user';                // 직접 고친 색인어는 AI가 덮어쓰지 않는다
   p.src = Object.assign({}, p.src, { name: $('#ed-src').value.trim() });
   await DB.put('passages', p);
   for(const box of $$('[data-edit]')){
@@ -193,11 +199,11 @@ async function deleteItem(id){
 }
 
 function renderItems(){
-  const f = K.fi, q = f.q.trim().toLowerCase();
+  const f = K.fi, Q = sQuery(f.q);
   const pOf = K.pMap;
   const catOf = it=>{ const p = it.passageId ? pOf.get(it.passageId) : null; return p ? p.cat || '' : it.cat || ''; };
+  const lv = new Map();                                       // 검색 낱말이 문항 글에 있으면 1(앞에), 딸린 지문에만 있으면 2(뒤에)
   const list = K.items.filter(it=>{
-    const p = it.passageId ? pOf.get(it.passageId) : null;
     if(f.cat && catOf(it) !== f.cat) return false;
     if(f.type && it.typeId !== f.type && !(it.subTypes || []).includes(f.type)) return false;
     if(f.diff && String(it.diff || '') !== f.diff) return false;
@@ -206,8 +212,9 @@ function renderItems(){
     if(f.kind === 'noans' && it.answer) return false;
     if(f.kind === 'review' && !it.review) return false;
     if(f.kind === 'variant' && !it.variantOf) return false;
-    return !q || [(it.tags || []).join(' '), it.stem, it.view, (it.choices || []).join(' '), it.type, it.typeId, KT.name(it.typeId), it.nature, it.group, p ? p.title + ' ' + p.genre + ' ' + (p.author || '') : it.title || ''].join(' ').toLowerCase().includes(q);
+    const h = iHit(it, Q); if(h) lv.set(it, h); return !!h;
   });
+  if(Q) list.sort((a, b)=>lv.get(a) - lv.get(b));
   K.fiList = list;
   const tagN = new Map(); for(const it of K.items) for(const t of it.tags || []) tagN.set(t, (tagN.get(t) || 0) + 1);
   const tagList = [...tagN].sort((a, b)=>a[0].localeCompare(b[0], 'ko'));
@@ -220,8 +227,8 @@ function renderItems(){
       <select id="if-diff" style="width:auto" onchange="K.fi.diff=this.value;renderItems()" aria-label="난도"><option value="">난도 전체</option>${[1, 2, 3, 4, 5].map(d=>`<option value="${d}" ${f.diff === String(d) ? 'selected' : ''}>난도 ${d} ${KT.DIFF_NAMES[d]}</option>`).join('')}</select>
       ${tagList.length ? `<select id="if-tag" style="width:auto" onchange="K.fi.tag=this.value;renderItems()" aria-label="개념어"><option value="">개념어 전체</option>${tagList.map(([t, n])=>`<option value="${esc(t)}" ${f.tag === t ? 'selected' : ''}>${esc(t)} (${n})</option>`).join('')}</select>` : ''}
       <select id="if-kind" style="width:auto" onchange="K.fi.kind=this.value;renderItems()" aria-label="종류">${kinds.map(([v, l])=>`<option value="${v}" ${f.kind === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
-      <input id="if-q" style="width:240px" placeholder="발문·선택지·유형·작품 검색" value="${esc(f.q)}" onchange="K.fi.q=this.value;renderItems()" aria-label="검색">
-      <span class="hint">${list.length}문항${list.length > shown.length ? ` (앞 ${shown.length}개만 표시)` : ''}</span>
+      <input id="if-q" style="width:240px" placeholder="발문·선택지·유형·지문 본문·색인어 검색" value="${esc(f.q)}" onchange="K.fi.q=this.value;renderItems()" aria-label="검색">
+      <span class="hint" id="if-n">${list.length}문항${Q ? ` (문항 글 ${list.filter(i=>lv.get(i) === 1).length} · 딸린 지문 ${list.filter(i=>lv.get(i) === 2).length})` : ''}${list.length > shown.length ? ` (앞 ${shown.length}개만 표시)` : ''}</span>
       ${list.length ? `<button class="btn ghost sm" id="if-print" onclick="shOpenWith({items:K.fiList||[]})">🖨 찾은 문항 출력 (${list.length})</button>` : ''}</div></div>
     <div class="card">${shown.map(it=>itemHtml(it, { link: true, explain: false, cat: catOf(it) })).join('') || '<div class="empty">문항이 없습니다.</div>'}</div>`;
 }
