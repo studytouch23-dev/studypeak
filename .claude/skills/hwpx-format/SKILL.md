@@ -101,7 +101,7 @@ BinData/imageN.jpg        이미지 (registerHwpxBin)
 
 - 직접 쓰지 않는다. 위 HWPX를 그대로 만든 뒤 `lab/vendor/rhwp`(npm `@rhwp/core` 0.9.1, MIT, Rust+WASM)의
   `new HwpDocument(hwpxBytes).exportHwp()` 로 변환(`hwpxToHwp`). 수식은 EQEDIT 개체(스크립트 그대로), 그림은 BinData,
-  표·colPr·A3 쪽 설정 유지 — smoke89 가 rhwp 로 다시 열어 `exportHwpx()` 왕복으로 확인한다.
+  표·colPr·A3 쪽 설정 유지 — smoke90 이 rhwp 로 다시 열어 `exportHwpx()` 왕복으로 확인한다.
 - 알려진 차이: 요약 정보 스트림 이름이 한글 원본(`\x05HwpSummaryInformation`)과 달리 `HwpSummaryInformation`,
   `RhwpHwpxOrigin` 등 rhwp 전용 스트림이 붙음(pyhwp 의 hwp5txt 는 이 때문에 실패하지만 한글은 모르는 스트림을 무시하는 것이 정상).
   실제 구버전 한글에서 깨지면 이 부분부터 의심할 것.

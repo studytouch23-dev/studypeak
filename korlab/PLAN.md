@@ -164,8 +164,8 @@ Sheet 학습지  { id, title, entries[{passageId, itemIds[]}] | 단독 문항 } 
 **본문 표시 문법**: `{u}밑줄{/u}` · `{b}상자{/b}` · `{[:A}구간{/[}`([A] 괄호 — PDF의 세로선 두 토막 + "[A]" 글자, 또는 위아래 짧은 가로선 한 쌍을 `findBrackets` 가 찾는다. 화면·인쇄에서는 왼쪽 괄호로 그림) · `[그림]` · 줄바꿈 = 문단/행.
 이 토큰은 `KEV`(인용문 대조)·`aiText`(AI에게는 ⟦A 구간 시작⟧…⟦구간 끝⟧)·`snippet` 이 모두 건너뛴다. `joinLines` 는 (가)·(나) 덩어리마다 모양(대화의 내어쓰기 / 시의 행 / 줄글)을 따로 판단한다.
 
-**데이터 꼴(추가된 칸)** — 지문: `cat`·`sub`(LMS 값)·`author`·`clsBy`·`madeFrom`(새 지문의 바탕). 문항: `typeId`·`subTypes[]`(복합)·`nature`(화작·매체 성격, LMS 치환용)·`typeBy`(`rule`·`ai`·`user`)·`review{alt,why}`·`note`·`ev{quotes[],x[[선지,낱말]],neg}`,
-단독 문항은 `cat`·`sub`·`title`, AI가 채운 정답은 `ansBy:'ai'`(사람이 고르면 지워짐)·정답표와 다른 AI 풀이는 `ansAi`, 변형은 `variantOf`·`vkind`(twin·shift·ox·essay·view·newp)·`kind`(ox·essay)·`model`·`rubric[]`·`verify{status,notes[]}`. `type` 은 해설지가 붙인 이름(참고용)으로만 남긴다.
+**데이터 꼴(추가된 칸)** — 지문: `cat`·`sub`(LMS 값)·`author`·`clsBy`·`madeFrom`(새 지문의 바탕)·`tags[]`(개념어). 문항: `typeId`·`subTypes[]`(복합)·`nature`(화작·매체 성격, LMS 치환용)·`typeBy`(`rule`·`ai`·`user`)·`review{alt,why}`·`note`·`ev{quotes[],x[[선지,낱말]],neg}`,
+단독 문항은 `cat`·`sub`·`title`, AI가 채운 정답은 `ansBy:'ai'`(사람이 고르면 지워짐)·정답표와 다른 AI 풀이는 `ansAi`, 개념어 태그 `tags[]`(직유·은유 … 글자만, 30자·40개까지 — 문제 검색의 [개념어] 고르기·#태그 칩·고치기의 쉼표 칸, 2026-12-06), 변형은 `variantOf`·`vkind`(twin·shift·ox·essay·view·newp)·`kind`(ox·essay)·`model`·`rubric[]`·`verify{status,notes[]}`. `type` 은 해설지가 붙인 이름(참고용)으로만 남긴다.
 
 **분류 원칙(국어 프로젝트 컨텍스트 그대로)**
 - 유형은 마스터 22종뿐. 화법과 작문·매체는 유형 없음(`typeId=''`) — 분류표에는 `—`, LMS 파일에서만 `독서 / 독서이론 + R코드`로 치환(fallback, 파일명 `_fallback`).

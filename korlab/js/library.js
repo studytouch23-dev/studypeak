@@ -55,7 +55,7 @@ function itemHtml(it, opts){
       ${ev && ev.has ? `<button class="evdot ev${ev.color}" onclick="focusEv(${+it.num})" title="이 문항의 근거만 보기">근거</button>` : ''}
       ${it.vkind ? `<span class="chip g">${esc(VKINDS[it.vkind] || '변형')}</span>${it.verify ? `<span class="chip ${it.verify.status === 'pass' ? 'g' : 'w'}" title="${esc((it.verify.notes || []).join(' / '))}">${it.verify.status === 'pass' ? '검증 통과' : '검증 주의'}</span>` : ''}` : ''}
       ${typeChips(it, cat)}${diffChip(it)}${it.points ? `<span class="chip">${it.points}점</span>` : ''}
-      ${it.kind === 'essay' ? '' : it.answer ? `<span class="chip ${it.ansBy === 'ai' ? 'w' : 'g'}"${it.ansBy === 'ai' ? ' title="AI가 풀어 채운 정답 — 확인 필요"' : ''}>정답 ${esc(it.answer)}${it.ansBy === 'ai' ? ' (AI)' : ''}</span>` : '<span class="chip w">정답 없음</span>'}${it.oldHangul ? '<span class="chip w" title="옛한글이 들어 있어 글자가 깨져 보일 수 있습니다 — 원본 보기로 확인">옛한글</span>' : ''}
+      ${it.kind === 'essay' ? '' : it.answer ? `<span class="chip ${it.ansBy === 'ai' ? 'w' : 'g'}"${it.ansBy === 'ai' ? ' title="AI가 풀어 채운 정답 — 확인 필요"' : ''}>정답 ${esc(it.answer)}${it.ansBy === 'ai' ? ' (AI)' : ''}</span>` : '<span class="chip w">정답 없음</span>'}${(it.tags || []).map(t=>`<a href="#" class="chip tag" title="이 개념어가 나온 문항 모두 보기" onclick="K.fi.tag='${escJs(t)}';go('items');return false">#${esc(t)}</a>`).join('')}${it.oldHangul ? '<span class="chip w" title="옛한글이 들어 있어 글자가 깨져 보일 수 있습니다 — 원본 보기로 확인">옛한글</span>' : ''}
       ${opts.link && it.passageId ? `<a href="#" onclick="go('set','${escJs(it.passageId)}');return false" class="hint">지문 보기 →</a>` : ''}
       ${opts.del ? `<a href="#" onclick="deleteItem('${escJs(it.id)}');return false" class="hint" style="color:var(--danger)">지우기</a>` : ''}</div>`;
   return `<div class="qitem" data-id="${esc(it.id)}">${head}
@@ -138,7 +138,8 @@ function renderSetEdit(p, its){
         <div><label>보조 유형 (복합일 때)</label><select class="e-sub2">${typeOpts(p.cat, (it.subTypes || [])[0] || '').replace('(미정)', '없음')}</select></div>`
           : `<div><label>성격 (LMS 치환용)</label><select class="e-nat">${optList(KT.naturesOf(p.cat).map(n=>n.n), it.nature, '(미정)')}</select></div>`}
         <div><label>난도 (1 쉬움 ~ 5 최고난도)</label><select class="e-diff"><option value="">(미정)</option>${[1, 2, 3, 4, 5].map(d=>`<option value="${d}" ${it.diff === d ? 'selected' : ''}>${d} ${KT.DIFF_NAMES[d]}</option>`).join('')}</select></div>
-        <div><label>비고</label><input class="e-note" value="${esc(it.note || '')}"></div></div>
+        <div><label>비고</label><input class="e-note" value="${esc(it.note || '')}"></div>
+        <div><label>개념어 (쉼표로 나눔)</label><input class="e-tags" value="${esc((it.tags || []).join(', '))}" placeholder="예: 직유, 의인법"></div></div>
       <label style="margin-top:.6rem">발문</label><textarea class="e-stem" rows="2">${esc(KPDF.plain(it.stem))}</textarea>
       <label style="margin-top:.6rem">&lt;보기&gt;·자료</label><textarea class="e-view" rows="4">${esc(KPDF.plain(it.view))}</textarea>
       <label style="margin-top:.6rem">선택지 (한 줄에 하나)</label><textarea class="e-ch" rows="5">${esc((it.choices || []).map(KPDF.plain).join('\n'))}</textarea>
@@ -164,6 +165,7 @@ async function saveSetEdit(){
     if($('.e-ans', box).value.trim() !== (it.answer || '')){ delete it.ansBy; delete it.ansAi; }
     Object.assign(it, { num: +$('.e-num', box).value || it.num, answer: $('.e-ans', box).value.trim(), points: +$('.e-pts', box).value || null, note: $('.e-note', box).value.trim(),
       stem: $('.e-stem', box).value.trim(), view: $('.e-view', box).value.trim(), choices: $('.e-ch', box).value.split('\n').map(s=>s.trim()).filter(Boolean), explain: $('.e-exp', box).value.trim(), updatedAt: Date.now() });
+    const tg = [...new Set($('.e-tags', box).value.split(/[,，]/).map(t=>t.replace(/[<>"'`]/g, '').trim().slice(0, 30)).filter(Boolean))]; if(tg.length) it.tags = tg; else delete it.tags;
     if(catChanged){ it.typeId = ''; it.subTypes = []; it.nature = ''; it.review = null; it.typeBy = ''; const g = KT.guess({ stem: it.stem, view: it.view, viewLabel: it.viewLabel, solType: it.type }, cat); it.typeId = g.id || ''; it.nature = g.nature || ''; it.typeBy = 'rule'; }
     else if($('.e-type', box)) setUserType(it, $('.e-type', box).value, $('.e-sub2', box).value, '');
     else if($('.e-nat', box)) setUserType(it, '', '', $('.e-nat', box).value);
@@ -199,20 +201,24 @@ function renderItems(){
     if(f.cat && catOf(it) !== f.cat) return false;
     if(f.type && it.typeId !== f.type && !(it.subTypes || []).includes(f.type)) return false;
     if(f.diff && String(it.diff || '') !== f.diff) return false;
+    if(f.tag && !(it.tags || []).includes(f.tag)) return false;
     if(f.kind === 'single' && it.passageId) return false;
     if(f.kind === 'noans' && it.answer) return false;
     if(f.kind === 'review' && !it.review) return false;
     if(f.kind === 'variant' && !it.variantOf) return false;
-    return !q || [it.stem, it.view, (it.choices || []).join(' '), it.type, it.typeId, KT.name(it.typeId), it.nature, it.group, p ? p.title + ' ' + p.genre + ' ' + (p.author || '') : it.title || ''].join(' ').toLowerCase().includes(q);
+    return !q || [(it.tags || []).join(' '), it.stem, it.view, (it.choices || []).join(' '), it.type, it.typeId, KT.name(it.typeId), it.nature, it.group, p ? p.title + ' ' + p.genre + ' ' + (p.author || '') : it.title || ''].join(' ').toLowerCase().includes(q);
   });
   K.fiList = list;
+  const tagN = new Map(); for(const it of K.items) for(const t of it.tags || []) tagN.set(t, (tagN.get(t) || 0) + 1);
+  const tagList = [...tagN].sort((a, b)=>a[0].localeCompare(b[0], 'ko'));
   const shown = list.slice(0, 60), kinds = [['', '전체'], ['single', '지문 없는 단독 문항'], ['noans', '정답 없는 문항'], ['review', '검토 요망'], ['variant', '변형 문항']];
   $('#view-items').innerHTML = `
-    <h2>문제 검색</h2><p class="vd">문항을 직접 찾습니다. 유형(22유형)으로 좁힐 수 있고, 지문이 있는 문항은 [지문 보기]로 세트를 엽니다.</p>
+    <h2>문제 검색</h2><p class="vd">문항을 직접 찾습니다. 유형(22유형)·개념어로 좁힐 수 있고, 지문이 있는 문항은 [지문 보기]로 세트를 엽니다.</p>
     <div class="card"><div class="row">
       <select id="if-cat" style="width:auto" onchange="K.fi.cat=this.value;K.fi.type='';renderItems()" aria-label="대분류">${optList(KT.CATS, f.cat, '대분류 전체')}</select>
       <select id="if-type" style="width:auto" onchange="K.fi.type=this.value;renderItems()" aria-label="유형"><option value="">유형 전체</option>${(f.cat ? KT.typesOf(f.cat) : KT.TYPES).map(t=>`<option value="${t.id}" ${f.type === t.id ? 'selected' : ''}>${esc(KT.label(t.id))}</option>`).join('')}</select>
       <select id="if-diff" style="width:auto" onchange="K.fi.diff=this.value;renderItems()" aria-label="난도"><option value="">난도 전체</option>${[1, 2, 3, 4, 5].map(d=>`<option value="${d}" ${f.diff === String(d) ? 'selected' : ''}>난도 ${d} ${KT.DIFF_NAMES[d]}</option>`).join('')}</select>
+      ${tagList.length ? `<select id="if-tag" style="width:auto" onchange="K.fi.tag=this.value;renderItems()" aria-label="개념어"><option value="">개념어 전체</option>${tagList.map(([t, n])=>`<option value="${esc(t)}" ${f.tag === t ? 'selected' : ''}>${esc(t)} (${n})</option>`).join('')}</select>` : ''}
       <select id="if-kind" style="width:auto" onchange="K.fi.kind=this.value;renderItems()" aria-label="종류">${kinds.map(([v, l])=>`<option value="${v}" ${f.kind === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
       <input id="if-q" style="width:240px" placeholder="발문·선택지·유형·작품 검색" value="${esc(f.q)}" onchange="K.fi.q=this.value;renderItems()" aria-label="검색">
       <span class="hint">${list.length}문항${list.length > shown.length ? ` (앞 ${shown.length}개만 표시)` : ''}</span>
