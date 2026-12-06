@@ -8,6 +8,8 @@ description: 스터디피크 수학 랩(lab/index.html) 개발 가이드. lab/ �
 `lab/index.html` 하나에 CSS+HTML+JS가 모두 들어 있는 단일 파일 앱(~2,400줄).
 외부 의존성은 CDN(cdnjs)의 KaTeX 0.16.11, JSZip 3.10.1, pdf.js 3.11.174뿐.
 
+> 화면 디자인(색·글꼴·배치)을 바꾸는 작업이면 `.claude/skills/mathlab-design/SKILL.md`(컨설팅 사이트 스타일 개편 지침)도 먼저 읽을 것.
+
 ## 코드 지도 (파일 내 섹션 주석으로 검색)
 
 JS는 `/* ═══ 섹션명 ═══ */` 주석으로 구획되어 있다. Grep으로 찾을 것:

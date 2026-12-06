@@ -29,6 +29,7 @@ GitHub Pages 정적 사이트. `main` 브랜치가 www.studypeak.co.kr 로 배�
 - 배포는 작업 브랜치 → PR → 사용자가 main에 merge → Pages 자동 빌드(1~2분).
   main에 직접 push 금지.
 - `lab/` 수정 전에 `.claude/skills/mathlab-dev/SKILL.md` 를 읽을 것 (구조·테스트 방법).
+  화면 디자인 개편은 `.claude/skills/mathlab-design/SKILL.md`(컨설팅 사이트 스타일, 녹색 유지) 지침을 따를 것.
 - HWPX 생성/파싱·한글 수식 작업은 `.claude/skills/hwpx-format/SKILL.md` 참조 —
   포맷을 다시 리버스엔지니어링하지 말 것.
 - 모든 기능 변경은 Playwright 헤드리스 스모크 테스트로 검증 후 커밋
