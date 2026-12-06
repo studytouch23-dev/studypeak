@@ -95,4 +95,13 @@ BinData/imageN.jpg        이미지 (registerHwpxBin)
 - 해설지 형식(`[답]` 블록 ≥2)은 `parseAnswerBlock`이 문제/정답/해설/①~⑤ 분리.
   문제 경계는 질문 큐 문장(구하시오/은? 등) + 해설 신호(짧은 결론·순수수식·[풀이] 등) 휴리스틱 —
   조건 박스 많은 문항은 경계가 어긋날 수 있음(미검수로 들어가므로 허용).
-- 구형 `.hwp`(CFB 바이너리)는 파싱 불가 — "한글에서 .hwpx로 저장" 안내가 정책.
+- 구형 `.hwp`(CFB 바이너리) **가져오기**는 불가 — "한글에서 .hwpx로 저장" 안내가 정책.
+
+## HWP(5.0 바이너리) 내보내기 — 구버전 한글용
+
+- 직접 쓰지 않는다. 위 HWPX를 그대로 만든 뒤 `lab/vendor/rhwp`(npm `@rhwp/core` 0.9.1, MIT, Rust+WASM)의
+  `new HwpDocument(hwpxBytes).exportHwp()` 로 변환(`hwpxToHwp`). 수식은 EQEDIT 개체(스크립트 그대로), 그림은 BinData,
+  표·colPr·A3 쪽 설정 유지 — smoke90 이 rhwp 로 다시 열어 `exportHwpx()` 왕복으로 확인한다.
+- 알려진 차이: 요약 정보 스트림 이름이 한글 원본(`\x05HwpSummaryInformation`)과 달리 `HwpSummaryInformation`,
+  `RhwpHwpxOrigin` 등 rhwp 전용 스트림이 붙음(pyhwp 의 hwp5txt 는 이 때문에 실패하지만 한글은 모르는 스트림을 무시하는 것이 정상).
+  실제 구버전 한글에서 깨지면 이 부분부터 의심할 것.

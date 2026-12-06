@@ -91,7 +91,9 @@ const check = (n, ok, x) => { console.log((ok?'PASS':'FAIL'), n, x!==undefined?(
   check('모의고사 well-formed', !err2, err2.slice(0,80));
 
   // ── 4) 인쇄 미리보기: 박스 div 안에 img ──
-  await page.evaluate(() => printSheet());
+  await page.evaluate(() => printSheet());           // 학생·강사용은 인쇄 배치 화면이 먼저 열린다 → [이대로 인쇄]
+  await page.waitForSelector('#pl-ov .pp-page', { timeout: 8000 });
+  await page.evaluate(() => plPrint());
   await page.waitForTimeout(600);
   const pr = await page.evaluate(() => {
     const box = document.querySelector('#print-area .condbox');

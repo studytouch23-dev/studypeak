@@ -308,6 +308,8 @@ p.vd{color:var(--muted);font-size:.95rem;margin-bottom:1.5rem}
 .dash-cont .bt{display:flex;align-items:center;gap:.5rem;padding:.45rem 0;border-top:1px dashed var(--line);flex-wrap:wrap}
 .dash-cont .bt:first-of-type{border-top:0}
 .dash-todo{display:flex;flex-wrap:wrap;gap:.4rem;margin:.2rem 0 .6rem}
+.dash-cont .bt .bt-chk{width:auto;margin:0}
+.dash-merge{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:.5rem .6rem;margin:.4rem 0}
 .dash-todo button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:.3rem .75rem;font-size:.82rem;font-weight:700;cursor:pointer}
 .dash-todo button b{color:var(--danger)}
 @media(max-width:980px){.db-layout > .tagtree{order:2}}
@@ -361,11 +363,50 @@ body:has(#cartbar.show) .main, body:has(#cartbar.show) main{padding-bottom:130px
 /* sheet builder */
 .sheet-item{display:flex;gap:.6rem;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:10px;padding:.6rem .7rem;margin-bottom:.5rem}
 .sheet-item .num{font-weight:900;color:var(--gold-2);flex:0 0 1.6rem}
+.sheet-item{cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.sheet-item .grip{flex:0 0 auto;color:var(--muted,#9ca3af);font-size:1.05rem;line-height:1.2;cursor:grab;user-select:none;padding:0 .1rem}
+.sheet-item.dragging{opacity:.35}
+.sheet-ghost{position:fixed;z-index:9999;pointer-events:none;box-shadow:0 10px 28px rgba(0,0,0,.18);opacity:.95;cursor:grabbing}
+.sheet-drop{height:0;border-top:3px solid var(--green,#16a34a);border-radius:3px;margin:-.1rem 0 .4rem}
 .sheet-item .txt{flex:1;font-size:.88rem;min-width:0}
 .sheet-item .sq{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.55}
 .sheet-item .mv{display:flex;flex-direction:column;gap:.2rem}
 
 #toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:var(--green-2);color:#fff;padding:.6rem 1.1rem;border-radius:99px;font-size:.88rem;font-weight:700;z-index:100;display:none;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+
+/* 인쇄 배치(쪽 나눔을 앱이 직접): 미리보기와 인쇄가 같은 .pp-* 스타일을 쓴다 — 화면에서 본 그대로 인쇄된다 */
+.pp-page{width:186mm;height:271mm;box-sizing:border-box;background:#fff;color:#000;font-size:10.5pt;line-height:1.55;position:relative;overflow:hidden;font-family:inherit;text-align:left}
+.pp-page .pr-head{text-align:center;border-bottom:2.5px solid #000;padding-bottom:8px;margin-bottom:6px}
+.pp-page .pr-head h1{font-size:17pt;margin:0 0 2px;color:#000}
+.pp-page .pr-head .sub{font-size:9.5pt;color:#333}
+.pp-page .pr-info{display:flex;justify-content:space-between;font-size:9.5pt;border-bottom:1px solid #000;padding:4px 2px;margin-bottom:12px}
+.pp-cols{display:flex;align-items:stretch}
+.pp-col{flex:1 1 0;min-width:0}
+.pp-cols.c2 .pp-col:first-child{padding-right:4mm}
+.pp-cols.c2 .pp-col+.pp-col{padding-left:4mm;border-left:1px solid #bbb}
+.pp-q{position:relative;display:flow-root}
+.pl-mh{display:flow-root}
+.pp-q .qn{font-weight:900}
+.pp-q .condbox{border:.5pt solid #000;padding:5pt 8pt;margin:5pt 0 5pt 10pt;white-space:pre-wrap}
+.pp-q img{max-width:100%;max-height:var(--imgh,58mm);display:block;margin:6px auto}
+.pp-q .choices{margin-top:5px}
+.pp-q .src{font-size:8pt;color:#777}
+.pp-foot{position:absolute;left:0;right:0;bottom:0;text-align:center;font-size:8.5pt;color:#555}
+#pl-ov{position:fixed;inset:0;z-index:90;background:rgba(20,28,22,.6);display:flex}
+#pl-ov .pl-side{width:300px;flex:none;background:#fff;overflow:auto;padding:1rem;display:flex;flex-direction:column;gap:.7rem}
+#pl-ov .pl-view{flex:1;overflow:auto;padding:18px}
+#pl-ov .pl-pages{zoom:.72;display:flex;flex-direction:column;align-items:center;gap:22px}
+#pl-ov .pp-page{box-shadow:0 4px 18px rgba(0,0,0,.35);outline:12mm solid #fff;margin:12mm 0}
+#pl-ov .pp-q{cursor:pointer;border-radius:4px}
+#pl-ov .pp-q:hover{outline:1.5px dashed #86efac}
+#pl-ov .pp-q.sel{outline:2px solid var(--green,#16a34a);background:#f0fdf4}
+#pl-ov .pp-gap{position:relative;cursor:ns-resize}
+#pl-ov .pp-gap::after{content:'';position:absolute;left:30%;right:30%;top:50%;border-top:2px dotted transparent}
+#pl-ov .pp-gap:hover{background:rgba(22,163,74,.08)}
+#pl-ov .pp-gap:hover::after,#pl-ov .pp-gap.drag::after{border-top-color:#16a34a}
+#pl-ov .pp-gap.drag{background:rgba(22,163,74,.15)}
+#pl-ov .pl-side label.f{display:flex;flex-direction:column;gap:.2rem;font-weight:700;font-size:.85rem}
+#pl-ov .pl-side .rowx{display:flex;gap:.35rem;flex-wrap:wrap;align-items:center}
 
 /* print */
 #print-area{display:none}
@@ -387,6 +428,10 @@ body:has(#cartbar.show) .main, body:has(#cartbar.show) main{padding-bottom:130px
   .pr-ans{page-break-before:always}
   .pr-ans h2{font-size:13pt;border-bottom:2px solid #000;padding-bottom:4px;margin-bottom:10px}
   .pr-ans .arow{margin-bottom:10px;break-inside:avoid}
+  #print-area .pp-page{page-break-after:always;break-after:page;box-shadow:none;outline:0;margin:0;height:270mm}
+  #print-area .pp-page:last-child{page-break-after:auto;break-after:auto}
+  #print-area .pp-gap{background:none}
+  @page{size:A4;margin:13mm 12mm}
 }
 /* ═══ 새 디자인 덧칠 (컴포넌트) ═══ */
 .pcard{border-radius:14px;border-color:var(--line);padding:.85rem .95rem;transition:box-shadow .15s,border-color .15s}
@@ -972,7 +1017,8 @@ body:has(#cartbar.show) .main, body:has(#cartbar.show) main{padding-bottom:130px
       </div>
     </div>
     <div class="hint" id="sheet-warn" style="margin-top:.5rem;color:#7a5c1e"></div>
-    <div id="sheet-list" style="margin-top:.7rem"></div>
+    <div class="hint" style="margin-top:.4rem">문제 카드를 <b>끌어다 놓으면</b> 원하는 자리로 한 번에 옮겨집니다(▲▼는 한 칸씩).</div>
+    <div id="sheet-list" style="margin-top:.5rem"></div>
     <div class="empty" id="sheet-empty">아직 담긴 문제가 없습니다. <b>문제 검색·작업</b>에서 문제를 담아 오세요.
       <div style="margin-top:.6rem"><button class="btn sm" onclick="go('db')">문제 찾으러 가기</button></div>
     </div>
@@ -980,7 +1026,9 @@ body:has(#cartbar.show) .main, body:has(#cartbar.show) main{padding-bottom:130px
 
   <div class="row">
     <button class="btn gold" id="btn-hwpx" onclick="downloadHWPX()">📥 한글 파일(HWPX) 다운로드</button>
+    <button class="btn gold" id="btn-hwp" onclick="downloadHWP()" title="학원 컴퓨터처럼 예전 한글(2010·2014 등)에서 HWPX가 깨질 때">📥 HWP (구버전 한글용)</button>
     <button class="btn gold" id="btn-mock" onclick="downloadMockExam()">📘 모의고사 양식 (수능 A3)</button>
+    <button class="btn gold" id="btn-mock-hwp" onclick="downloadMockHWP()" title="모의고사 양식을 HWP로 — 예전 한글용">📘 모의고사 HWP</button>
     <button class="btn gold" id="btn-html" onclick="downloadHtmlExport('sheet')">🌐 HTML 학습지</button>
     <button class="btn gold" id="btn-book" onclick="downloadHtmlExport('book')">📚 HTML 교재(책)</button>
     <button class="btn gold" id="btn-lms" onclick="lmsOpen()" title="스터디피크 LMS에 올리는 시험 양식(ExamTemplate) 엑셀">📊 스터디피크 LMS 엑셀</button>
@@ -988,6 +1036,7 @@ body:has(#cartbar.show) .main, body:has(#cartbar.show) main{padding-bottom:130px
     <button class="btn ghost" onclick="saveWorksheet()">학습지 구성 저장</button>
   </div>
   <p class="hint" style="margin-top:.4rem"><b>HTML 학습지/교재</b>는 파일 하나에 그림·수식·해설이 모두 들어 있어, 아무 프로그램 없이 더블클릭으로 열어 보고(해설은 버튼으로 열고 닫기) 그대로 인쇄/PDF 저장이 됩니다. <b>교재(책)</b>는 표지·목차·단원별 구성에 해설이 책 뒤에 모여 있는 형태입니다.<br>
+  <b>HWP (구버전 한글용)</b>은 같은 내용을 예전 .hwp 형식으로 바꿔 받습니다 — HWPX가 깨지는 예전 한글(학원 컴퓨터 등)에서 쓰세요. 처음 누를 때 변환기(약 10MB)를 한 번 내려받아 몇 초 걸릴 수 있습니다.<br>
   HWPX는 한글(한컴오피스)에서 바로 열어 이어서 편집할 수 있습니다. <code>$...$</code> 수식은 <b>한글 수식 개체</b>로 변환되어 더블클릭하면 수식 편집기로 열립니다. 변환하지 못한 수식 명령이 있으면 다운로드 시 알려드립니다.<br>
   <b>모의고사 양식</b>은 수능 문제지 조판 규칙(A3 2단, 쪽당 4문항 고정 슬롯, 번호 13.2pt·본문 11.2pt·수식 11pt)으로 출력합니다. 부제목 칸에 선택과목명(예: 확률과 통계)을 쓰면 "수학 영역" 옆에 붙습니다. 문항이 슬롯 높이를 넘치면 자동으로 줄이지 않고 먼저 알려드립니다.</p>
 
@@ -1205,6 +1254,7 @@ body:has(#cartbar.show) .main, body:has(#cartbar.show) main{padding-bottom:130px
         </div>
         <div>
           <div class="hint" style="margin-bottom:.4rem"><b id="pdfed-regcount" style="color:var(--green)"></b></div>
+          <label class="hint" style="display:flex;gap:.3rem;align-items:center;margin-bottom:.4rem" title="새 영역을 그리면 위치 순서대로 번호를 붙이고 뒤 번호를 하나씩 밀어 줍니다. 지우면 뒤 번호를 당깁니다."><input type="checkbox" id="pdfed-autonum" checked onchange="try{localStorage.setItem('sp-lab-autonum',this.checked?'1':'0')}catch(e){}"> 번호 자동 맞춤(추가·삭제 시)</label>
           <div id="pdfed-reglist" style="max-height:520px;overflow:auto"></div>
         </div>
       </div>
@@ -2545,11 +2595,13 @@ function rerenderBulk(){
         ${d.img?`<div class="pimgs figcmp">
             ${d.imgOrig?`<figure><img src="${d.imgOrig}" style="max-height:170px;opacity:.75" alt="문항 ${esc(d.num||'')} 원본 그림"><figcaption>원본</figcaption></figure>`:''}
             <figure><img src="${d.img}" style="max-height:${d.imgOrig?230:170}px" alt="문항 ${esc(d.num||'')} 이미지">${d.imgOrig?'<figcaption>🎨 다시 그린 그림 (이 그림이 저장됩니다)'+(d.figSpec?' · 📐 설계도 있음':'')+'</figcaption>':(d.figSpec?'<figcaption>📐 설계도로 그린 그림</figcaption>':'')}</figure></div>
-          ${(d.aiDone||d.figSpec)?`<div class="row" style="margin-top:.35rem">${d._redrawing?'<span class="hint">🎨 AI가 그림을 다시 그리는 중… (수십 초)</span>'
+          ${(d.aiDone||d.figSpec||d.text)?`<div class="row" style="margin-top:.35rem">${d._redrawing?'<span class="hint">🎨 AI가 그림을 다시 그리는 중… (수십 초)</span>'
             :(d.aiDone?`<button class="btn sm" onclick="redrawDraftFig(${i})">🎨 ${d.imgOrig?'한 번 더 다시 그리기':(d.redrawNote?'다시 시도':'그림 다시 그리기')}</button>`
              +(d.imgOrig?`<button class="btn ghost sm" onclick="revertDraftFig(${i})">↶ 원본 그림 쓰기</button>`:''):'')
-             +(d.figSpec?`<button class="btn ghost sm" onclick="editDraftFigSpec(${i})">📐 설계도 고치기</button>`:'')}</div>`
+             +(d.figSpec?`<button class="btn ghost sm" onclick="editDraftFigSpec(${i})">📐 설계도 고치기</button>`:'')
+             +(d.text?`<button class="btn danger sm" onclick="deleteDraftFig(${i})" title="필요 없는 그림(글을 그림으로 잘못 인식한 경우 등)을 이 문항에서 뺍니다">🗑 그림 삭제</button>`:'')}</div>`
             +(d.redrawNote && !d._redrawing?`<div class="hint" style="margin-top:.25rem;color:${d.redrawNote.startsWith('⚠')?'var(--danger)':'#8a6d1f'}">${esc(d.redrawNote)}</div>`:''):''}`:''}
+        ${!d.img && d.figUndo?`<div class="hint" style="margin-top:.3rem">🗑 그림을 뺐습니다 (글만 저장) <button class="btn ghost sm" onclick="undoDeleteDraftFig(${i})">↶ 그림 되살리기</button></div>`:''}
         ${d.sol||d.ans||d.solImg?`<div class="pmeta">${d.ans?`<span class="tag">정답 ${d.ans.length<=60 ? mathToHtml(d.ans) : '✓'} ✓</span>`:''}${d.sol?((d.solNums||[]).length && !(d.solNums||[]).includes(solNumKey(d.num))
               ? `<span class="tag" style="background:#fdecea;color:var(--danger)" title="번호는 다르지만 내용이 이 문제와 맞아 붙였습니다 — 확인하세요">해설 ${esc(d.solNums.join('·'))}번 → ${esc(d.num||'?')}번 (내용으로 짝지음)</span>`
               : `<span class="tag">해설 매칭 ✓${(d.solNums||[]).length?' '+esc(d.solNums.join('·'))+'번':''}</span>`):''}${d.solImg&&!d.sol?`<span class="tag" style="background:#e4f2e8;color:var(--ok)">해설 이미지 — AI 변환 대기</span>`:''}</div>`:''}</div>
@@ -3086,6 +3138,7 @@ async function extractTextFromFile(file){
 const PDFED = { pdf:null, fileName:'', pages:[], regions:[], cur:0, nextNum:1,
   selectedRegion:null, scale:1, pixCache:new Map(), drawing:null };
 async function openPdfEditor(res, opts){
+  { const an = document.getElementById('pdfed-autonum'); if(an) an.checked = lsJson('sp-lab-autonum', 1) !== 0; }
   opts = opts||{};
   PDFED.pdf = res.pdf; PDFED.fileName = res.fileName;
   PDFED.target = opts.target || ''; PDFED.dbIds = opts.dbIds || [];
@@ -3358,6 +3411,7 @@ async function pdfedDetectPage(pg, rerender){
   try{ canvas = await pdfedInkCanvas(pg); }catch(e){}
   let cols = null;
   if(canvas){ try{ cols = detectColumns(canvas, pg); }catch(e){} }
+  if(cols && cols.length) pg.cols = cols.map(c=>({ x0:c.x0, x1:c.x1 }));   // 새로 그린 영역의 읽는 순서(단) 판단용
   const det = detectRegionsByAnchors(pg, pg.idx, { cols, cont: isSol && !!canvas, carry });
   let regs = det;
   if(isSol) PDFED.lastNumByPage[pg.idx] = det.lastNum;
@@ -3375,6 +3429,48 @@ async function pdfedDetectPage(pg, rerender){
   PDFED.regions = PDFED.regions.filter(r=>r.page!==pg.idx).concat(regs);
   PDFED.nextNum = Math.max(PDFED.nextNum, ...PDFED.regions.map(r=>(+r.num||0)+1), 1);
   if(rerender){ pdfedRenumber(); await pdfedShowPage(); }
+}
+/* ── 번호 자동 맞춤: 읽는 순서(쪽 → 단 → 위에서 아래)로 새 영역 번호를 정하고 뒤 번호를 밀고 당긴다 ──
+   같은 종류(문제/해설)끼리만, 숫자 번호만. '이어짐' 조각은 같은 번호라 함께 움직인다. */
+function pdfedAutoNumOn(){ const el = document.getElementById('pdfed-autonum'); return el ? el.checked : true; }
+function pdfedColOf(r){
+  const pg = PDFED.pages.find(p=>p.idx===r.page) || {};
+  const cx = r.x + r.w/2, W = pg.w || 600;
+  if(pg.cols && pg.cols.length > 1){
+    let best = 0, bd = Infinity;
+    pg.cols.forEach((c,k)=>{ const d = cx < c.x0 ? c.x0-cx : cx > c.x1 ? cx-c.x1 : 0; if(d < bd){ bd = d; best = k; } });
+    return best;
+  }
+  if(r.w > W*0.62) return 0;                                  // 쪽 폭 전체 영역
+  return cx < W/2 ? 0 : 1;                                    // 단 정보가 없으면 쪽 가운데 기준 2단으로
+}
+function pdfedReadKey(r){ return [pdfedPagePos(r.page), pdfedColOf(r), r.y]; }
+function pdfedPagePos(idx){ const k = PDFED.pages.findIndex(p=>p.idx===idx); return k < 0 ? idx : k; }
+function pdfedBefore(a, b){ const A = pdfedReadKey(a), B = pdfedReadKey(b); for(let k=0;k<3;k++){ if(A[k] !== B[k]) return A[k] < B[k]; } return false; }
+function pdfedSameKind(a, b){ return (a.kind==='sol') === (b.kind==='sol') && pdfedSrcOf(a.page) === pdfedSrcOf(b.page); }   // 파일이 여럿이면 파일마다 번호가 따로
+function pdfedShiftAfter(ref, fromNum, d){                     // ref 뒤(읽는 순서)에 있는 같은 종류 영역 중 번호 ≥ fromNum(삭제는 > fromNum) 을 d 만큼
+  if(!isFinite(fromNum) || fromNum <= 0) return;
+  if(d < 0 && PDFED.regions.some(r=>pdfedSameKind(r, ref) && +r.num === fromNum)) return;   // 그 번호가 아직 남아 있으면(이어짐 등) 당기지 않음
+  for(const r of PDFED.regions){
+    if(r === ref || !pdfedSameKind(r, ref) || !/^\d+$/.test(String(r.num).trim())) continue;
+    const n = +r.num;
+    if((d > 0 ? n >= fromNum : n > fromNum) && pdfedBefore(ref, r)) r.num = String(n + d);
+  }
+}
+function pdfedInsertRegion(reg){
+  let num = PDFED.nextNum;
+  if(pdfedAutoNumOn()){
+    const same = PDFED.regions.filter(r=>pdfedSameKind(r, reg) && /^\d+$/.test(String(r.num).trim()));
+    const prev = same.filter(r=>pdfedBefore(r, reg)).sort((a,b)=>pdfedBefore(a,b)?-1:1).pop();
+    const next = same.filter(r=>pdfedBefore(reg, r)).sort((a,b)=>pdfedBefore(a,b)?-1:1)[0];
+    num = prev ? +prev.num + 1 : next ? Math.max(1, +next.num) : 1;
+    reg.num = String(num);
+    pdfedShiftAfter(reg, num, +1);
+  } else reg.num = String(num);
+  PDFED.regions.push(reg);
+  PDFED.selectedRegion = PDFED.regions.length - 1;
+  pdfedRenumber();
+  return reg;
 }
 function pdfedRenumber(){ /* 번호 중복 허용(원본 번호 유지), nextNum만 갱신 */
   PDFED.nextNum = Math.max(1, ...PDFED.regions.map(r=>(+r.num||0)+1));
@@ -3424,7 +3520,9 @@ function pdfedRegList(){
   }).join('');
 }
 function pdfedDelRegion(i){
+  const gone = PDFED.regions[i];
   PDFED.regions.splice(i,1);
+  if(gone && pdfedAutoNumOn()) pdfedShiftAfter(gone, +gone.num, -1);
   if(PDFED.selectedRegion===i) PDFED.selectedRegion=null;
   pdfedDrawOverlays(); pdfedRegList();
 }
@@ -3524,8 +3622,7 @@ function pdfedClearPage(){
         const s = dispScale();
         const rx = Math.min(p.x,mode.sx)/s, ry = Math.min(p.y,mode.sy)/s;
         const rw = Math.abs(p.x-mode.sx)/s, rh = Math.abs(p.y-mode.sy)/s;
-        if(rw>18 && rh>12)
-          PDFED.regions.push({page:pg.idx, x:rx, y:ry, w:rw, h:rh, num:String(PDFED.nextNum++)});
+        if(rw>18 && rh>12) pdfedInsertRegion({page:pg.idx, x:rx, y:ry, w:rw, h:rh, kind: pg.mode==='sol' ? 'sol' : 'prob'});
       }
     }
     mode = null;
@@ -4226,7 +4323,7 @@ function batchList(){ // [{key, name, n, t}] 최근 등록 순
   return [...m.values()].sort((a,b)=>b.t-a.t);
 }
 const origNoKey = p=>{ const n = parseInt(String(p.origNo||'').replace(/\D/g,''), 10); return isNaN(n) ? 1e9 : n; };
-function batchProblems(key){ return state.problems.filter(p=>batchKeyOf(p)===key).sort((a,b)=>(origNoKey(a)-origNoKey(b)) || ((a.createdAt||0)-(b.createdAt||0))); }
+function batchProblems(key){ return state.problems.filter(p=>batchKeyOf(p)===key).sort((a,b)=>((a.batchOrd||0)-(b.batchOrd||0)) || (origNoKey(a)-origNoKey(b)) || ((a.createdAt||0)-(b.createdAt||0))); }   // batchOrd = 합친 묶음 안의 순서(번호가 겹치는 묶음끼리 합쳤을 때)
 function batchMissingNos(list){ return missingSeqNos(list.map(origNoKey)); }
 function missingSeqNos(nums){ // 번호가 대부분 이어지는 세트(1~끝의 70% 이상)에서 빠진 번호. 일부만 고른 문항이면 []
   const nos = [...new Set(nums.map(Number).filter(n=>n > 0 && n < 1e9))].sort((a,b)=>a-b);
@@ -4928,9 +5025,9 @@ function openDetail(id){
   if(hasImg(p)) imagesOf(p).then(imgs=>{
     const pv = $('#e-prev-imgs'); if(pv) pv.innerHTML = imgs.map(d=>`<img src="${esc(d)}" style="max-height:180px" alt="문제 그림">`).join('');
     const el = $('#detail-imgs');
-    if(el) el.innerHTML = imgs.map((d,k)=> figSpecOf(p, k)
-      ? `<figure style="margin:0;display:inline-block;text-align:center"><img src="${esc(d)}" style="max-height:200px" alt="문제 그림"><figcaption><button class="btn ghost sm" onclick="openFigSpecForProblem('${p.id}', ${k})">📐 설계도 고치기</button></figcaption></figure>`
-      : `<img src="${esc(d)}" style="max-height:200px" alt="문제 그림">`).join('') || '<span class="hint">그림 없음</span>';
+    if(el) el.innerHTML = imgs.map((d,k)=> `<figure style="margin:0;display:inline-block;text-align:center;vertical-align:top"><img src="${esc(d)}" style="max-height:200px" alt="문제 그림"><figcaption>`
+        + (figSpecOf(p, k) ? `<button class="btn ghost sm" onclick="openFigSpecForProblem('${p.id}', ${k})">📐 설계도 고치기</button> ` : '')
+        + `<button class="btn danger sm" onclick="deleteProblemImage('${p.id}', ${k})" title="필요 없는 그림을 이 문제에서 뺍니다">🗑 그림 삭제</button></figcaption></figure>`).join('') || '<span class="hint">그림 없음</span>';
   });
   solImgOf(p).then(d=>{ const el = $('#e-solimg'); if(el && d){ el.src = d; el.style.display='block'; } });
 }
@@ -6845,6 +6942,21 @@ async function redrawDraftFig(i, batch){
     toast((e.keep ? '🖼 ' : '⚠ 그림 다시 그리기 실패: ')+(e.message||e)); return false;
   }finally{ d._redrawing = false; rerenderBulk(); }
 }
+/* 분할 확인 화면: 잘못 인식된 그림 빼기(글만 남김) · 되살리기 — 본문의 [그림] 자리 표시도 함께 지우고 되살린다 */
+function deleteDraftFig(i){
+  const d = state.bulkDrafts[i]; if(!d || !d.img) return;
+  d.figUndo = { img: d.img, imgOrig: d.imgOrig || null, figSpec: d.figSpec || null, redrawNote: d.redrawNote || '', text: d.text };
+  d.img = null; d.imgOrig = null; d.figSpec = null; d.redrawNote = '';
+  if(d.text) d.text = d.text.split('\n').filter(l=>!IMG_SLOT_RE.test(l)).join('\n');
+  rerenderBulk();
+}
+function undoDeleteDraftFig(i){
+  const d = state.bulkDrafts[i]; if(!d || !d.figUndo) return;
+  const u = d.figUndo; delete d.figUndo;
+  d.img = u.img; d.imgOrig = u.imgOrig; d.figSpec = u.figSpec; d.redrawNote = u.redrawNote;
+  if(u.text != null) d.text = u.text;
+  rerenderBulk();
+}
 function revertDraftFig(i){
   const d = state.bulkDrafts[i];
   if(d && d.imgOrig){ d.img = d.imgOrig; delete d.imgOrig; delete d.figSpec; rerenderBulk(); toast('원본 그림으로 되돌렸습니다.'); }
@@ -7044,6 +7156,26 @@ async function figedSave(){
   }catch(e){ toast('⚠ 그림 저장 실패: '+(e.message||e)); btn.disabled = false; }
 }
 function figedClose(){ const ov = $('#figed-ov'); if(ov) ov.remove(); clearTimeout(FIGED.timer); }
+/* 저장된 문제의 k번째 그림 빼기 — 설계도도 같은 자리에서 빼고, 본문의 k번째 [그림] 자리 표시도 지운다 */
+async function deleteProblemImage(id, k){
+  const p = state.problems.find(x=>x.id===id); if(!p) return;
+  if(!confirm('이 그림을 문제에서 뺄까요? (글·수식은 그대로 남습니다)')) return;
+  const imgs = (await imagesOf(p)).slice(); if(k < 0 || k >= imgs.length) return;
+  imgs.splice(k, 1);
+  if(Array.isArray(p.figSpecs)){ const a = p.figSpecs.slice(); a.splice(k, 1); p.figSpecs = a.some(Boolean) ? a : undefined; if(!p.figSpecs) delete p.figSpecs; }
+  const dropSlot = q=>{ let n = -1; return String(q||'').split('\n').filter(l=>{ if(!IMG_SLOT_RE.test(l)) return true; n++; return n !== k; }).join('\n'); };
+  p.question = dropSlot(p.question);
+  const ta = document.getElementById('e-question'); if(ta) ta.value = dropSlot(ta.value);   // 고치던 본문에도 같은 반영
+  p.images = imgs; p.imgN = imgs.length; p.updatedAt = Date.now();
+  const stored = await saveProblem(p);
+  p.images = []; p.imgN = stored.imgN;
+  const draft = ta ? ta.value : null;
+  openDetail(p.id);
+  if(draft != null && document.getElementById('e-question')) document.getElementById('e-question').value = draft;
+  if($('#view-db').classList.contains('active')) renderDB();
+  toast('🗑 그림을 뺐습니다.');
+  logJob('그림 삭제', stripBoxMarks(p.question||'').slice(0,20)||p.id, (k+1)+'번째 그림');
+}
 /* 저장된 문제의 k번째 그림 설계도 고치기 (k<0 이면 새 그림 추가) */
 async function openFigSpecForProblem(id, k){
   const p = state.problems.find(x=>x.id===id); if(!p) return;
@@ -8447,7 +8579,8 @@ function renderSheet(){
   renderSheetSummary();
   $('#sheet-empty').style.display = list.length? 'none':'block';
   $('#sheet-list').innerHTML = list.map((p,i)=>`
-    <div class="sheet-item">
+    <div class="sheet-item" data-id="${esc(p.id)}">
+      <div class="grip" title="끌어서 순서 바꾸기">⠿</div>
       <div class="num">${i+1}</div>
       <div class="txt">
         <div class="sq">${esc(mathSafeSlice(stripBoxMarks(p.question),200))}</div>
@@ -9016,6 +9149,77 @@ function moveCart(i,dir){
   [state.cart[i],state.cart[j]]=[state.cart[j],state.cart[i]];
   persistCart(); renderSheet();
 }
+/* 학습지 문항 끌어서 옮기기: 카드(입력칸·단추 제외)를 누르고 5px 이상 움직이면 끌기 시작.
+   놓을 자리는 초록 선으로, 화면 위·아래 끝에 가면 저절로 스크롤. 놓으면 state.cart 에서 그 문제를 그 자리로 옮김 */
+function cartMoveTo(id, toIdx){                      // toIdx: 옮기기 전 목록 기준 '이 자리 앞에' (끝이면 length)
+  const from = state.cart.indexOf(id); if(from < 0) return;
+  state.cart.splice(from, 1);
+  if(toIdx > from) toIdx--;
+  state.cart.splice(Math.max(0, Math.min(toIdx, state.cart.length)), 0, id);
+  persistCart(); renderSheet();
+}
+(function sheetDragInit(){
+  const list = document.getElementById('sheet-list'); if(!list) return;
+  let drag = null;
+  const items = ()=>[...list.querySelectorAll('.sheet-item')];
+  function dropIndex(y){
+    const its = items().filter(el=>el !== drag.el);
+    let k = 0;
+    for(const el of its){ const r = el.getBoundingClientRect(); if(y > r.top + r.height/2) k++; else break; }
+    const ids = its.map(el=>el.dataset.id);                 // 끌고 있는 카드를 뺀 목록의 k 번째 앞 → 원래 목록 위치로
+    return k >= ids.length ? state.cart.length : state.cart.indexOf(ids[k]);
+  }
+  function showLine(y){
+    const its = items().filter(el=>el !== drag.el);
+    let before = null;
+    for(const el of its){ const r = el.getBoundingClientRect(); if(y <= r.top + r.height/2){ before = el; break; } }
+    if(before) list.insertBefore(drag.line, before); else list.appendChild(drag.line);
+  }
+  function autoScroll(){
+    if(!drag || !drag.on) return;
+    const y = drag.y, H = window.innerHeight, edge = 70;
+    const dy = y < edge ? -Math.ceil((edge - y)/4) : y > H - edge ? Math.ceil((y - (H - edge))/4) : 0;
+    if(dy){ window.scrollBy(0, dy); showLine(y); }
+    drag.raf = requestAnimationFrame(autoScroll);
+  }
+  list.addEventListener('pointerdown', e=>{
+    const el = e.target.closest('.sheet-item'); if(!el || e.button !== 0) return;
+    if(e.target.closest('input,button,select,textarea,a')) return;
+    drag = { el, id: el.dataset.id, sx: e.clientX, sy: e.clientY, y: e.clientY, on: false, pid: e.pointerId };
+  });
+  window.addEventListener('pointermove', e=>{
+    if(!drag || e.pointerId !== drag.pid) return;
+    drag.y = e.clientY;
+    if(!drag.on){
+      if(Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 5) return;
+      drag.on = true;
+      const r = drag.el.getBoundingClientRect();
+      drag.dx = drag.sx - r.left; drag.dy = drag.sy - r.top;
+      drag.ghost = drag.el.cloneNode(true); drag.ghost.classList.add('sheet-ghost'); drag.ghost.style.width = r.width + 'px';
+      document.body.appendChild(drag.ghost);
+      drag.el.classList.add('dragging');
+      drag.line = document.createElement('div'); drag.line.className = 'sheet-drop';
+      document.body.style.userSelect = 'none';
+      drag.raf = requestAnimationFrame(autoScroll);
+    }
+    e.preventDefault();
+    drag.ghost.style.left = (e.clientX - drag.dx) + 'px'; drag.ghost.style.top = (e.clientY - drag.dy) + 'px';
+    showLine(e.clientY);
+  }, { passive: false });
+  function end(e, cancel){
+    if(!drag) return;
+    const d = drag; drag = null;
+    if(!d.on) return;
+    cancelAnimationFrame(d.raf);
+    d.ghost.remove(); d.line.remove(); d.el.classList.remove('dragging'); document.body.style.userSelect = '';
+    if(cancel) return;
+    drag = d; const to = dropIndex(e.clientY); drag = null;
+    if(to !== state.cart.indexOf(d.id) && to !== state.cart.indexOf(d.id) + 1) cartMoveTo(d.id, to);
+  }
+  window.addEventListener('pointerup', e=>end(e, false));
+  window.addEventListener('pointercancel', e=>end(e, true));
+  window.addEventListener('keydown', e=>{ if(e.key === 'Escape' && drag) end(e, true); });
+})();
 function shuffleSheet(){
   for(let i=state.cart.length-1;i>0;i--){
     const j=Math.floor(Math.random()*(i+1));
@@ -9028,6 +9232,16 @@ function shuffleSheet(){
 async function printSheet(){
   const list = cartProblems();
   if(!list.length){ toast('담긴 문제가 없습니다.'); return; }
+  const doctype = $('#s-doctype').value;
+  if(doctype === 'student' || doctype === 'teacher') return openPrintLayout();   // 문제가 들어가는 출력은 배치 화면에서 간격 조정 후 인쇄
+  const P = await printParts(list);
+  $('#print-area').innerHTML = P.head + (doctype==='anskey' ? P.keyHTML(true) : P.solHTML(true));
+  renderMath($('#print-area'));
+  const DOC_LABEL = {teacher:'강사용', student:'학생용', anskey:'정답표', solution:'해설지'};
+  logJob('학습지 출력', P.title, `${list.length}문항 · ${DOC_LABEL[doctype]||doctype} · 인쇄/PDF`);
+  setTimeout(()=>window.print(), 150);
+}
+async function printParts(list){                    // 인쇄용 조각: 머리·문항 본문·정답표·해설
   const imgsMap = new Map(), solMap = new Map();
   for(const p of list){
     const imgs = (await imagesOf(p)).map((d,k)=>{ const sp = figSpecOf(p, k); if(!sp) return d; try{ return figSvgDataUri(sp); }catch(e){ return d; } });   // 설계도 그림은 벡터(SVG) — 확대해도 선명
@@ -9035,29 +9249,22 @@ async function printSheet(){
   }
   const title = $('#s-title').value||'수학 연습 문제';
   const sub = $('#s-sub').value, author = $('#s-author').value, date = $('#s-date').value;
-  const twoCol = $('#s-2col').checked, withMeta = $('#s-meta').checked;
-  const doctype = $('#s-doctype').value;
+  const withMeta = $('#s-meta').checked;
   const pts = p=>state.points[p.id]!=null ? state.points[p.id] : null;
   const total = list.reduce((s,p)=>s+(pts(p)||0),0);
-
-  const qHTML = list.map((p,i)=>`
-    <div class="pr-q">
-      <span class="qn">${i+1}.</span>${pts(p)!=null?` <span style="font-size:8.5pt">[${pts(p)}점]</span>`:''} ${htmlProblemBody(p, imgsMap.get(p.id), withMeta)}
-    </div>`).join('');
-
-  const keyHTML = `
-    <div class="${doctype==='anskey'?'':'pr-ans'}">
+  const qBody = (p,i)=>`<span class="qn">${i+1}.</span>${pts(p)!=null?` <span style="font-size:8.5pt">[${pts(p)}점]</span>`:''} ${htmlProblemBody(p, imgsMap.get(p.id), withMeta)}`;
+  const keyHTML = alone=>`
+    <div class="${alone?'':'pr-ans'}">
       <h2>정답표 — ${esc(title)}</h2>
       ${list.map((p,i)=>`<div class="arow" style="display:inline-block;min-width:110px"><b>${i+1}.</b> ${esc(p.answer||'—')}</div>`).join(' ')}
     </div>`;
-  const solHTML = `
-    <div class="${doctype==='solution'?'':'pr-ans'}">
+  const solHTML = alone=>`
+    <div class="${alone?'':'pr-ans'}">
       <h2>정답 및 해설 — ${esc(title)}</h2>
       ${list.map((p,i)=>`<div class="arow"><b>${i+1}.</b> <b>${esc(p.answer||'—')}</b>
         ${p.solution?`<div style="font-size:9.5pt;color:#333;margin-top:2px;white-space:pre-wrap">${esc(p.solution)}</div>`:''}
         ${solMap.get(p.id)?`<img src="${solMap.get(p.id)}" alt="해설 이미지" style="max-width:70%;display:block;margin:4px 0">`:''}</div>`).join('')}
     </div>`;
-
   const head = `
     <div class="pr-head"><h1>${esc(title)}</h1>${sub?`<div class="sub">${esc(sub)}</div>`:''}</div>
     <div class="pr-info">
@@ -9065,14 +9272,154 @@ async function printSheet(){
       <span>총 ${list.length}문항${total?` · ${total}점`:''}</span>
       <span>이름: ______________</span>
     </div>`;
-  let body = '';
-  if(doctype==='anskey') body = keyHTML;
-  else if(doctype==='solution') body = solHTML;
-  else body = `<div class="${twoCol?'pr-cols-2':''}">${qHTML}</div>` + (doctype==='teacher'?solHTML:'');
-  $('#print-area').innerHTML = head + body;
+  return { title, head, qBody, keyHTML, solHTML };
+}
+
+/* ═══ 인쇄 배치 화면: 앱이 직접 A4 쪽을 나눠(문항은 쪽·단을 넘어 쪼개지 않음) 미리보기 = 인쇄 결과.
+   전체 설정 PLAYOUT(단 수·문항 간격·글자 크기·그림 최대 높이·남는 공간 고르게) + 문항별 PADJ[id] = {extra(mm), brk:'col'|'page'}.
+   문항 아래 빈칸을 위아래로 끌면 그 문항 아래 간격만 바뀐다. ═══ */
+const MM = 96/25.4;                                   // CSS px per mm
+const PL = { list:[], parts:null, heights:[], headH:0, sel:null, pages:[] };
+function plSettings(){ return Object.assign({ cols: $('#s-2col') && $('#s-2col').checked ? 2 : 1, gap: 8, font: 10.5, imgH: 58, fill: false }, lsJson('sp-lab-printlayout', {})); }
+function plSave(o){ try{ localStorage.setItem('sp-lab-printlayout', JSON.stringify(o)); }catch(e){} }
+function plAdj(){ const a = lsJson('sp-lab-printadj', {}); return (a && typeof a === 'object') ? a : {}; }
+function plSetAdj(id, patch){
+  const a = plAdj(); const cur = Object.assign({ extra: 0, brk: '' }, a[id] || {}, patch);
+  if(!cur.extra && !cur.brk) delete a[id]; else a[id] = cur;
+  const keys = Object.keys(a); if(keys.length > 600) keys.slice(0, keys.length - 600).forEach(k=>delete a[k]);   // 오래된 것부터 정리
+  try{ localStorage.setItem('sp-lab-printadj', JSON.stringify(a)); }catch(e){}
+}
+async function openPrintLayout(){
+  const list = cartProblems();
+  PL.list = list; PL.sel = null;
+  PL.parts = await printParts(list);
+  let ov = $('#pl-ov'); if(ov) ov.remove();
+  ov = document.createElement('div'); ov.id = 'pl-ov';
+  const S = plSettings();
+  ov.innerHTML = `<div class="pl-side">
+      <h3 style="margin:0">🖨 인쇄 배치</h3>
+      <div class="hint">오른쪽이 실제 인쇄될 모양입니다(A4). <b>문제 아래 빈칸을 위아래로 끌면</b> 그 문제 아래 간격이 바뀌고, 문제를 누르면 아래에서 따로 조정할 수 있습니다.</div>
+      <label class="f">단 수 <select id="pl-cols"><option value="1">1단</option><option value="2">2단</option></select></label>
+      <label class="f">문항 사이 간격 <span class="rowx"><input type="range" id="pl-gap" min="0" max="80" step="1" style="flex:1"><b id="pl-gap-v"></b></span></label>
+      <label class="f">글자 크기 <span class="rowx"><input type="range" id="pl-font" min="8.5" max="13" step="0.5" style="flex:1"><b id="pl-font-v"></b></span></label>
+      <label class="f">그림 최대 높이 <span class="rowx"><input type="range" id="pl-imgh" min="25" max="110" step="1" style="flex:1"><b id="pl-imgh-v"></b></span></label>
+      <label style="display:flex;gap:.35rem;align-items:center;font-size:.85rem"><input type="checkbox" id="pl-fill" style="width:auto"> 남는 공간을 문항 사이에 고르게 (풀이 공간)</label>
+      <div id="pl-selbox" class="card" style="margin:0;padding:.6rem;display:none"></div>
+      <div class="hint" id="pl-info"></div>
+      <div class="rowx"><button class="btn ghost sm" onclick="plResetAll()">문항별 조정 모두 지우기</button></div>
+      <div style="flex:1"></div>
+      <div class="rowx"><button class="btn gold" id="pl-print" onclick="plPrint()">🖨 이대로 인쇄 / PDF</button><button class="btn ghost" onclick="plClose()">닫기</button></div>
+    </div>
+    <div class="pl-view"><div class="pl-pages" id="pl-pages"></div></div>`;
+  document.body.appendChild(ov);
+  $('#pl-cols').value = String(S.cols); $('#pl-gap').value = S.gap; $('#pl-font').value = S.font; $('#pl-imgh').value = S.imgH; $('#pl-fill').checked = !!S.fill;
+  const onCh = async()=>{ plSave(plReadUI()); await plMeasure(); plLayout(); };
+  ['pl-cols','pl-font','pl-imgh'].forEach(k=>$('#'+k).addEventListener('change', onCh));
+  ['pl-gap'].forEach(k=>$('#'+k).addEventListener('input', ()=>{ plSave(plReadUI()); plLayout(); }));
+  $('#pl-fill').addEventListener('change', ()=>{ plSave(plReadUI()); plLayout(); });
+  ['pl-font','pl-imgh'].forEach(k=>$('#'+k).addEventListener('input', ()=>plLabels()));
+  plGapDragInit(ov);
+  await plMeasure(); plLayout();
+}
+function plReadUI(){ return { cols: +$('#pl-cols').value || 1, gap: +$('#pl-gap').value || 0, font: +$('#pl-font').value || 10.5, imgH: +$('#pl-imgh').value || 58, fill: $('#pl-fill').checked }; }
+function plLabels(){ const S = plReadUI(); $('#pl-gap-v').textContent = S.gap+'mm'; $('#pl-font-v').textContent = S.font+'pt'; $('#pl-imgh-v').textContent = S.imgH+'mm'; }
+function plClose(){ const ov = $('#pl-ov'); if(ov) ov.remove(); }
+function plPageStyle(S){ return `font-size:${S.font}pt;--imgh:${S.imgH}mm`; }
+function plColWmm(S){ return S.cols === 2 ? (186 - 8)/2 : 186; }
+async function plMeasure(){                               // 문항마다 실제 높이(mm)를 잰다 — 같은 스타일·같은 단 너비로
+  const S = plReadUI(); plLabels();
+  const box = document.createElement('div');
+  box.style.cssText = 'position:absolute;left:-10000px;top:0;visibility:hidden';
+  box.innerHTML = `<div class="pp-page" style="${plPageStyle(S)};height:auto"><div class="pl-mh">${PL.parts.head}</div><div class="pp-col" style="width:${plColWmm(S)}mm;flex:none">${PL.list.map((p,i)=>`<div class="pp-q">${PL.parts.qBody(p,i)}</div>`).join('')}</div></div>`;
+  document.body.appendChild(box);
+  await Promise.all([...box.querySelectorAll('img')].map(im=>im.complete ? 0 : new Promise(r=>{ im.onload = im.onerror = r; setTimeout(r, 4000); })));
+  PL.headH = box.querySelector('.pl-mh').getBoundingClientRect().height / MM;
+  PL.heights = [...box.querySelectorAll('.pp-q')].map(el=>el.getBoundingClientRect().height / MM);
+  box.remove();
+}
+function plLayout(){                                       // 쪽·단 나누기 → PL.pages = [[ [ {i, gap} ] ...cols ] ...pages]
+  const S = plReadUI(); plLabels();
+  const adj = plAdj(), FOOT = 7, PAGE_H = 271 - FOOT;
+  const pages = []; let page = null, col = 0, y = 0;
+  const colH = pg=> pg === 0 ? PAGE_H - PL.headH : PAGE_H;
+  const newPage = ()=>{ page = Array.from({length:S.cols}, ()=>[]); pages.push(page); col = 0; y = 0; };
+  const nextCol = ()=>{ if(col < S.cols - 1){ col++; y = 0; } else newPage(); };
+  newPage();
+  PL.list.forEach((p,i)=>{
+    const a = adj[p.id] || {}, h = PL.heights[i] || 20;
+    if(i > 0 && a.brk === 'page') newPage();
+    else if(i > 0 && a.brk === 'col') nextCol();
+    if(y > 0 && y + h > colH(pages.length - 1)) nextCol();
+    const gap = Math.max(0, S.gap + (+a.extra || 0));
+    page[col].push({ i, h, gap });
+    y += h + gap;
+  });
+  if(S.fill) pages.forEach((pg, k)=>pg.forEach(c=>{         // 남는 공간을 그 단의 문항 아래에 고르게
+    if(!c.length) return;
+    const used = c.reduce((s,b)=>s + b.h + b.gap, 0) - c[c.length-1].gap;
+    const left = colH(k) - used; if(left <= 0) return;
+    const add = left / c.length; c.forEach(b=>{ b.gap += add; });
+  }));
+  PL.pages = pages;
+  const el = $('#pl-pages'); if(!el) return;
+  el.innerHTML = plPagesHTML(true);
+  if(PL.sel != null) plSelect(PL.sel, true);
+  const over = PL.heights.map((h,i)=>h > PAGE_H - (i===0?PL.headH:0) ? i+1 : 0).filter(Boolean);
+  $('#pl-info').innerHTML = `총 <b>${pages.length}쪽</b> · ${PL.list.length}문항`+(over.length ? `<br><span style="color:var(--danger)">⚠ ${over.join(', ')}번은 한 단보다 길어 아래가 잘릴 수 있습니다 — 그림 높이·글자 크기를 줄이거나 1단으로</span>` : '');
+}
+function plPagesHTML(screen){
+  const S = plReadUI(), P = PL.parts;
+  return PL.pages.map((pg, k)=>`<div class="pp-page" style="${plPageStyle(S)}">${k===0 ? '<div class="pl-mh">'+P.head+'</div>' : ''}
+    <div class="pp-cols ${S.cols===2?'c2':''}" style="height:${(271 - 7 - (k===0?PL.headH:0)).toFixed(1)}mm">${pg.map(c=>`<div class="pp-col">${c.map(b=>{
+      const p = PL.list[b.i];
+      return `<div class="pp-q" data-i="${b.i}">${P.qBody(p, b.i)}</div><div class="pp-gap" data-i="${b.i}" style="height:${b.gap.toFixed(2)}mm"></div>`;
+    }).join('')}</div>`).join('')}</div>
+    <div class="pp-foot">${k+1} / ${PL.pages.length}</div></div>`).join('');
+}
+function plSelect(i, keep){
+  PL.sel = i;
+  document.querySelectorAll('#pl-pages .pp-q').forEach(el=>el.classList.toggle('sel', +el.dataset.i === i));
+  const box = $('#pl-selbox'); if(!box) return;
+  if(i == null){ box.style.display = 'none'; return; }
+  const p = PL.list[i], a = plAdj()[p.id] || {};
+  box.style.display = 'block';
+  box.innerHTML = `<b>${i+1}번 문항</b>
+    <div class="rowx" style="margin-top:.35rem">아래 간격 <button class="btn ghost sm" onclick="plNudge(${i},-5)">−5</button><button class="btn ghost sm" onclick="plNudge(${i},5)">+5</button>
+      <b>${(plReadUI().gap + (+a.extra||0))}mm</b>${a.extra ? ` <button class="btn ghost sm" onclick="plNudge(${i},null)">기본</button>` : ''}</div>
+    <div class="rowx" style="margin-top:.35rem">
+      <label style="display:flex;gap:.25rem;align-items:center;font-size:.82rem"><input type="radio" name="pl-brk" ${!a.brk?'checked':''} onchange="plBreak(${i},'')" style="width:auto">이어서</label>
+      ${plReadUI().cols===2?`<label style="display:flex;gap:.25rem;align-items:center;font-size:.82rem"><input type="radio" name="pl-brk" ${a.brk==='col'?'checked':''} onchange="plBreak(${i},'col')" style="width:auto">다음 단에서 시작</label>`:''}
+      <label style="display:flex;gap:.25rem;align-items:center;font-size:.82rem"><input type="radio" name="pl-brk" ${a.brk==='page'?'checked':''} onchange="plBreak(${i},'page')" style="width:auto">다음 쪽에서 시작</label></div>`;
+  if(!keep){ const el = document.querySelector(`#pl-pages .pp-q[data-i="${i}"]`); if(el) el.scrollIntoView({ block:'nearest' }); }
+}
+function plNudge(i, d){ const p = PL.list[i]; const a = plAdj()[p.id] || {}; plSetAdj(p.id, { extra: d == null ? 0 : Math.max(-plReadUI().gap, (+a.extra||0) + d) }); plLayout(); }
+function plBreak(i, brk){ plSetAdj(PL.list[i].id, { brk }); plLayout(); }
+function plResetAll(){ const a = plAdj(); PL.list.forEach(p=>delete a[p.id]); try{ localStorage.setItem('sp-lab-printadj', JSON.stringify(a)); }catch(e){} plLayout(); }
+function plGapDragInit(ov){
+  let d = null;
+  const zoom = ()=>{ const z = parseFloat(getComputedStyle($('#pl-pages')).zoom); return z > 0 ? z : 1; };
+  ov.addEventListener('pointerdown', e=>{
+    const g = e.target.closest('.pp-gap');
+    if(!g){ const q = e.target.closest('.pp-q'); if(q) plSelect(+q.dataset.i); return; }
+    d = { g, i: +g.dataset.i, y0: e.clientY, h0: parseFloat(g.style.height) || 0 };
+    g.classList.add('drag'); g.setPointerCapture && g.setPointerCapture(e.pointerId); e.preventDefault();
+  });
+  ov.addEventListener('pointermove', e=>{ if(!d) return; const h = Math.max(0, d.h0 + (e.clientY - d.y0) / zoom() / MM); d.g.style.height = h.toFixed(2)+'mm'; d.h = h; });
+  const end = ()=>{
+    if(!d) return; const x = d; d = null; x.g.classList.remove('drag');
+    if(x.h == null) return;
+    const p = PL.list[x.i], a = plAdj()[p.id] || {};
+    plSetAdj(p.id, { extra: Math.round((+a.extra||0) + (x.h - x.h0)) });
+    plLayout(); plSelect(x.i, true);
+  };
+  ov.addEventListener('pointerup', end); ov.addEventListener('pointercancel', end);
+}
+function plPrint(){
+  const doctype = $('#s-doctype').value, P = PL.parts;
+  $('#print-area').innerHTML = plPagesHTML(false) + (doctype === 'teacher' ? P.solHTML(false) : '');
   renderMath($('#print-area'));
-  const DOC_LABEL = {teacher:'강사용', student:'학생용', anskey:'정답표', solution:'해설지'};
-  logJob('학습지 출력', title, `${list.length}문항 · ${DOC_LABEL[doctype]||doctype} · 인쇄/PDF`);
+  const DOC_LABEL = {teacher:'강사용', student:'학생용'};
+  logJob('학습지 출력', P.title, `${PL.list.length}문항 · ${DOC_LABEL[doctype]||doctype} · 인쇄/PDF (${PL.pages.length}쪽)`);
   setTimeout(()=>window.print(), 150);
 }
 
@@ -9823,8 +10170,8 @@ async function downloadHWPX(){
 
   await saveHwpxFile(title, paras);
   const DOC_LABEL = {teacher:'강사용', student:'학생용', anskey:'정답표', solution:'해설지'};
-  logJob('학습지 출력', title, `${list.length}문항 · ${DOC_LABEL[doctype]||doctype} · HWPX`);
-  toast('한글 파일(HWPX) 다운로드 완료'+eqDiagSummary()+(HWPX_BINS.length?` · 그림 ${HWPX_BINS.length}장 포함`:''));
+  logJob('학습지 출력', title, `${list.length}문항 · ${DOC_LABEL[doctype]||doctype} · ${HWP_OUT.toUpperCase()}`);
+  toast(`한글 파일(${HWP_OUT.toUpperCase()}) 다운로드 완료`+eqDiagSummary()+(HWPX_BINS.length?` · 그림 ${HWPX_BINS.length}장 포함`:''));
   errLogEqDiag('한글(HWPX) 다운로드: '+title);
 }
 async function saveHwpxFile(title, paras){
@@ -9842,11 +10189,54 @@ async function saveHwpxSections(title, sectionXmls, headerXML){
   zip.file('Contents/header.xml', headerXML);
   sectionXmls.forEach((xml,i)=>zip.file('Contents/section'+i+'.xml', xml));
   const blob = await zip.generateAsync({type:'blob', mimeType:'application/hwp+zip', compression:'DEFLATE'});
+  const base = title.replace(/[\\/:*?"<>|]/g,'_');
+  if(HWP_OUT === 'hwp'){                       // 구버전 한글용: 같은 HWPX를 HWP 5.0으로 변환해서 받기
+    const hwp = await hwpxToHwp(new Uint8Array(await blob.arrayBuffer()));
+    downloadBlob(base+'.hwp', new Blob([hwp], {type:'application/x-hwp'}));
+    return;
+  }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = title.replace(/[\\/:*?"<>|]/g,'_')+'.hwpx';
+  a.download = base+'.hwpx';
   a.click(); URL.revokeObjectURL(a.href);
 }
+/* ── HWP(구버전 한글용) 출력 ──
+   HWPX를 그대로 만든 뒤 lab/vendor/rhwp(MIT, WASM)로 HWP 5.0 바이너리로 바꾼다.
+   HWPX 조립 코드는 건드리지 않는다 — HWP_OUT 플래그만 saveHwpxSections 끝에서 본다. */
+let HWP_OUT = 'hwpx';
+let RHWP_P = null;
+function rhwpLoad(){
+  if(!RHWP_P){
+    RHWP_P = (async()=>{
+      const m = await import(new URL('vendor/rhwp/rhwp.js', location.href).href);
+      await m.default({ module_or_path: new URL('vendor/rhwp/rhwp_bg.wasm', location.href).href });
+      return m;
+    })();
+    RHWP_P.catch(()=>{ RHWP_P = null; });     // 실패하면 다음 클릭에 다시 시도
+  }
+  return RHWP_P;
+}
+async function hwpxToHwp(bytes){
+  const R = await rhwpLoad();
+  const doc = new R.HwpDocument(bytes);
+  try{ return doc.exportHwp(); } finally { try{ doc.free(); }catch(e){} }
+}
+async function downloadAsHwp(fn, label){
+  if(!cartProblems().length){ toast('담긴 문제가 없습니다.'); return; }
+  const btns = ['#btn-hwp','#btn-mock-hwp'].map(s=>$(s)).filter(Boolean);
+  btns.forEach(b=>b.disabled=true);
+  if(!RHWP_P) toast('HWP 변환기를 불러오는 중입니다(처음 한 번만, 약 10MB)…');
+  HWP_OUT = 'hwp';
+  try{ await fn(); }
+  catch(e){
+    console.error(e);
+    toast(label+' 변환에 실패했습니다: '+(e&&e.message||e)+' — HWPX 버튼으로 받아 한글에서 열어 주세요.');
+    errLog('HWP 변환 실패', String(e&&e.message||e));
+  }
+  finally{ HWP_OUT = 'hwpx'; btns.forEach(b=>b.disabled=false); }
+}
+function downloadHWP(){ return downloadAsHwp(downloadHWPX, 'HWP'); }
+function downloadMockHWP(){ return downloadAsHwp(downloadMockExam, '모의고사 HWP'); }
 /* PDF 등에서 추출한 텍스트를 통째로 한글(HWPX) 문서로 변환 — '한글 타이핑' 역할 */
 async function convertTextToHWPX(){
   const text = $('#bulk-text').value.trim();
@@ -10067,9 +10457,9 @@ async function downloadMockExam(){
     const sections = await buildMockSections(list, title, sub, ptsOf, firstShortIdx);
     await saveHwpxSections(title, sections, mockHeaderXML(sections.length));
     const pages = 1 + Math.ceil(Math.max(0, n-4)/4);
-    logJob('모의고사 출력', title, `${n}문항 · 수능 A3 양식 · ${pages}쪽 · HWPX`);
+    logJob('모의고사 출력', title, `${n}문항 · 수능 A3 양식 · ${pages}쪽 · ${HWP_OUT.toUpperCase()}`);
     errLogEqDiag('모의고사(A3) 다운로드');
-    toast(`모의고사(수능 A3) 한글 파일 다운로드 완료 · ${n}문항 ${pages}쪽`+eqDiagSummary()
+    toast(`모의고사(수능 A3) 한글 파일(${HWP_OUT.toUpperCase()}) 다운로드 완료 · ${n}문항 ${pages}쪽`+eqDiagSummary()
       +(HWPX_BINS.length?` · 그림 ${HWPX_BINS.length}장`:'')
       +(warn.length?` · ⚠ ${warn.join(', ')}번은 풀이 공간이 빠듯합니다(슬롯 60% 초과)`:''));
   } finally { EQ_BASE = 1000; }
@@ -10813,10 +11203,14 @@ function renderDashContinue(){
     chk ? `<button onclick="dashGo({check:1})">⚠ 수식·정답 확인 필요 <b>${chk}</b>개</button>` : '',
   ].filter(Boolean).join('');
   const kidsOf = new Map(); P.forEach(p=>{ if(p.twinOf) kidsOf.set(p.twinOf, (kidsOf.get(p.twinOf)||0)+1); });
-  const rows = batchList().slice(0, 5).map(b=>{
+  const allB = batchList(), shown = state.dashBatchAll ? allB.slice(0, 40) : allB.slice(0, 5);
+  state.dashMerge = (state.dashMerge || []).filter(k=>allB.some(b=>b.key === k));
+  const rows = shown.map(b=>{
     const list = batchProblems(b.key), isTwin = list.some(p=>p.twinOf), hasKids = list.some(p=>kidsOf.has(p.id));
-    const k = escJs(b.key);
-    return `<div class="bt"><span style="flex:1;min-width:12rem">${isTwin?'👯':'📦'} <b>${esc(b.name)}</b> <span class="hint">${list.length}문항${hasKids?' · 쌍둥이·변형 있음':''}</span></span>
+    const k = escJs(b.key), merged = list.length && list.every(p=>p.batchPrev);
+    return `<div class="bt">${isTwin ? '<span style="width:13px"></span>' : `<input type="checkbox" class="bt-chk" data-k="${esc(b.key)}" ${state.dashMerge.includes(b.key)?'checked':''} title="여러 묶음을 골라 하나로 합치기" aria-label="묶음 선택">`}
+      <span style="flex:1;min-width:12rem">${isTwin?'👯':'📦'} <b>${esc(b.name)}</b> <span class="hint">${list.length}문항${hasKids?' · 쌍둥이·변형 있음':''}</span></span>
+      ${merged ? `<button class="btn ghost sm" onclick="batchUnmerge('${k}')" title="합치기 전 묶음으로 되돌립니다">↶ 합치기 취소</button>` : ''}
       <button class="btn ghost sm" onclick="dashGo({batch:'${k}'})">보기</button>
       <button class="btn ghost sm" onclick="batchToSheet('${k}')">🧺 학습지·모의고사로</button>
       ${isTwin ? `<button class="btn ghost sm" onclick="twinShowGroups('${k}')">👯 원본별로 보기</button><button class="btn gold sm" onclick="twinBookToSheet('${k}')">📚 교재로</button>`
@@ -10824,7 +11218,65 @@ function renderDashContinue(){
   }).join('');
   el.style.display = 'block';
   el.innerHTML = `<h3 style="margin-bottom:.4rem">🕘 이어서 하기</h3>${todo ? `<div class="dash-todo">${todo}</div>` : ''}
-    <div class="hint" style="margin-bottom:.2rem">최근 등록 묶음 — 누르면 바로 그 묶음으로</div>${rows}`;
+    <div class="hint" style="margin-bottom:.2rem">최근 등록 묶음 — 누르면 바로 그 묶음으로 · <b>왼쪽 칸을 2개 이상 고르면 하나로 합칠 수 있어요</b></div>
+    <div id="dash-merge"></div>${rows}
+    ${allB.length > 5 ? `<button class="btn ghost sm" style="margin-top:.4rem" onclick="state.dashBatchAll=!state.dashBatchAll;renderDashContinue()">${state.dashBatchAll ? '접기' : `묶음 더 보기 (${allB.length}개)`}</button>` : ''}`;
+  el.querySelectorAll('.bt-chk').forEach(cb=>cb.addEventListener('change', ()=>{
+    const k = cb.dataset.k; state.dashMerge = state.dashMerge.filter(x=>x !== k); if(cb.checked) state.dashMerge.push(k);
+    renderDashMergeBar();
+  }));
+  renderDashMergeBar();
+}
+/* ── 등록 묶음 합치기: 고른 묶음의 문제들을 새 묶음 하나로 (p.batch·batchName). 원래 묶음은 p.batchPrev 에 남겨 되돌릴 수 있다.
+   번호가 겹치는 묶음(예: 두 시험지의 1~20번)끼리면 고른 순서(오래된 것 먼저)대로 batchOrd 를 매겨 섞이지 않게 */
+function renderDashMergeBar(){
+  const el = $('#dash-merge'); if(!el) return;
+  const sel = state.dashMerge || [];
+  if(sel.length < 2){ el.innerHTML = sel.length ? '<div class="hint">하나 더 고르면 합칠 수 있어요.</div>' : ''; return; }
+  const bl = batchList().filter(b=>sel.includes(b.key));
+  const n = bl.reduce((s,b)=>s + b.n, 0);
+  const base = (bl[bl.length-1] || bl[0]).name.replace(/\s*·\s*\d+\/\d+(\s+\d+:\d+)?\s*$/, '');
+  el.innerHTML = `<div class="dash-merge"><b>🔗 ${sel.length}개 묶음 · ${n}문항 합치기</b>
+    <input id="dash-merge-name" value="${esc(base)}" placeholder="합친 묶음 이름" style="flex:1;min-width:12rem">
+    <button class="btn gold sm" onclick="batchMerge(state.dashMerge, $('#dash-merge-name').value)">합치기</button>
+    <button class="btn ghost sm" onclick="state.dashMerge=[];renderDashContinue()">선택 해제</button></div>`;
+}
+async function batchMerge(keys, name){
+  keys = [...new Set(keys || [])]; if(keys.length < 2){ toast('합칠 묶음을 2개 이상 고르세요.'); return null; }
+  const info = batchList().filter(b=>keys.includes(b.key)).sort((a,b)=>a.t-b.t);   // 오래된 묶음부터
+  const groups = info.map(b=>batchProblems(b.key));
+  const nums = groups.map(g=>new Set(g.map(origNoKey).filter(n=>n < 1e9)));
+  const overlap = nums.some((a,i)=>nums.some((b,j)=>j>i && [...a].some(x=>b.has(x))));
+  const now = new Date(), key = 'b'+now.getTime().toString(36)+'m';
+  const nm = String(name||'').trim() || '합친 묶음';
+  const batchName = nm+' · '+(now.getMonth()+1)+'/'+now.getDate()+' '+String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+  let ord = 0, n = 0;
+  for(let gi=0; gi<groups.length; gi++) for(const p of groups[gi]){
+    ord++;
+    p.batchPrev = p.batchPrev || { k: batchKeyOf(p), n: info[gi].name, ord: p.batchOrd || 0 };
+    p.batch = key; p.batchName = batchName;
+    if(overlap) p.batchOrd = ord; else delete p.batchOrd;
+    p.updatedAt = Date.now();
+    await saveProblem(p); n++;
+  }
+  state.dashMerge = [];
+  logJob('묶음 합치기', batchName, `${keys.length}개 묶음 → ${n}문항`);
+  toast(`🔗 ${keys.length}개 묶음을 「${nm}」(${n}문항) 하나로 합쳤습니다.`);
+  if(typeof renderDashContinue === 'function') renderDashContinue();
+  return key;
+}
+async function batchUnmerge(key){
+  const list = batchProblems(key).filter(p=>p.batchPrev); if(!list.length) return;
+  if(!confirm('합치기 전의 묶음들로 되돌릴까요?')) return;
+  for(const p of list){
+    const pv = p.batchPrev; delete p.batchPrev;
+    if(String(pv.k).startsWith('s:')) delete p.batch; else p.batch = pv.k;   // 예전 방식(출처+날짜) 묶음은 그대로 계산되게
+    p.batchName = pv.n; if(pv.ord) p.batchOrd = pv.ord; else delete p.batchOrd;
+    p.updatedAt = Date.now();
+    await saveProblem(p);
+  }
+  toast('↶ 합치기 전 묶음으로 되돌렸습니다.');
+  renderDashContinue();
 }
 function dashGo(f){
   go('db'); resetFilters();
