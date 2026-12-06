@@ -1,6 +1,6 @@
 /* 스터디피크 국어 랩 — 뼈대: 저장소 · 화면 전환 · 표시 문법 그리기 · 대시보드 · 백업·설정
  * 데이터: IndexedDB 'sp-korlab' — passages(지문) · items(문항) · images(원본 조각, 주인 id 로 찾음) · sheets(학습지, 예정)
- *   지문 { id, title, author, cat(대분류), sub(소분류 — LMS 값), genre(해설지 갈래 글자), body, head, range:[from,to], section, src:{name,kind,year,grade}, summary, theme, batch, createdAt, updatedAt }
+ *   지문 { id, title, author, cat(대분류), sub(소분류 — LMS 값), genre(해설지 갈래 글자), body, head, range:[from,to], section, src:{name,kind,year,grade}, summary, theme, tags[](색인어: 제재·인물·개념어·시어) · tagsBy('ai'|'user'), batch, createdAt, updatedAt }
  *   문항 { id, passageId|null, num, section, group, stem, view, viewLabel, choices[], answer, explain, wrong, points, src, batch, createdAt, updatedAt,
  *          typeId(22유형 ID, 화작·매체는 '') · subTypes[](복합 유형의 보조) · nature(화작·매체의 성격 — LMS 치환용) · typeBy('rule'|'ai'|'user') · review{alt,why}|null(검토 요망) · note(비고)
  *          type(해설지가 붙인 유형 이름, 참고용) · 단독 문항만: cat, sub, title
@@ -102,6 +102,34 @@ const BR_TOK = /\{\[:[^{}\n]{1,4}\}|\{\/\[\}/g;                 // [A] 구간 �
 const stripTok = t=>t.replace(/\{hn#\d+#\d+\}|\{h\d+#[\d,]+\}|\{\/h\}|\{\/?x\}/g, '');
 const snippet = (t, n)=>KPDF.plain(t).replace(UQ_RE, '').replace(BR_TOK, ' ').replace(/\{\/?[ub]\}/g, '').replace(/\s+/g, ' ').trim().slice(0, n || 80);
 
+/* ── 검색: 띄어쓰기·표시 기호(밑줄·상자·형광펜·[A] 구간·줄 이음)·대소문자와 상관없이 찾는다.
+ *   낱말을 여러 개 넣으면(헤겔 칸트) 모두 들어 있는 것만. 지문은 제목·작가·갈래·주제·요약·색인어·본문 전체,
+ *   문항은 발문·<보기>·선지·해설·개념어 + 딸린 지문 전체에서 찾는다. */
+const sNorm = t=>stripTok(KPDF.plain(String(t == null ? '' : t))).replace(UQ_RE, '').replace(BR_TOK, '').replace(/\{\/?[ub]\}/g, '').replace(/\s+/g, '').toLowerCase();
+function sQuery(q){ const terms = String(q || '').trim().split(/\s+/).map(sNorm).filter(Boolean); return terms.length ? { whole: terms.join(''), terms } : null; }
+const sHit = (texts, Q)=>!Q || texts.some(t=>t.includes(Q.whole)) || Q.terms.every(w=>texts.some(t=>t.includes(w)));
+const S_CACHE = new WeakMap();                                 // 글자 정리는 무거우니 기록마다 한 번만(고치면 updatedAt 이 바뀌어 다시)
+const sCached = (o, k, mk)=>{ let c = S_CACHE.get(o); if(!c || c.u !== o.updatedAt) S_CACHE.set(o, c = { u: o.updatedAt }); return c[k] != null ? c[k] : (c[k] = mk(o)); };
+const pHeadText = p=>sCached(p, 'h', p=>sNorm([p.title, p.author, p.cat, p.sub, p.genre, p.theme, p.summary, (p.tags || []).join(' ')].join(' ')));
+const pBodyText = p=>sCached(p, 'b', p=>sNorm(p.body));
+const iOwnText = it=>sCached(it, 'o', it=>sNorm([(it.tags || []).join(' '), it.stem, it.view, (it.choices || []).join(' '), it.explain, it.type, it.typeId, it.typeId ? KT.name(it.typeId) : '', it.nature, it.group, it.title, it.author].join(' ')));
+const pHit = (p, Q)=>sHit([pHeadText(p), pBodyText(p)], Q);
+function iHit(it, Q){                                          // 0 안 걸림 · 1 문항 글에서 · 2 딸린 지문에서
+  if(!Q) return 1;
+  const own = iOwnText(it); if(sHit([own], Q)) return 1;
+  const p = it.passageId && K.pMap.get(it.passageId);
+  return p && sHit([own, pHeadText(p), pBodyText(p)], Q) ? 2 : 0;
+}
+/* 색인: 지문의 색인어(제재·인물·개념어·시어 — p.tags) + 문항의 개념어(it.tags) → [[낱말, {p:지문 수, i:문항 수}]] 가나다순 */
+function indexTerms(){
+  const m = new Map(), add = (t, k)=>{ if(!m.has(t)) m.set(t, { p: 0, i: 0 }); m.get(t)[k]++; };
+  for(const p of K.passages) for(const t of p.tags || []) add(t, 'p');
+  for(const it of K.items) for(const t of it.tags || []) add(t, 'i');
+  return [...m].sort((a, b)=>a[0].localeCompare(b[0], 'ko'));
+}
+function gsearchGo(q){ K.gq = String(q || '').trim(); $('#gsearch').value = K.gq; if(K.gq || K.view !== 'search') go('search'); else renderSearch(); }
+const ixChip = t=>`<a href="#" class="chip ix" title="이 낱말로 통합 검색" onclick="gsearchGo('${escJs(t)}');return false">🔖 ${esc(t)}</a>`;
+
 function go(view, arg){
   K.view = view; if(view === 'set') K.cur = arg;
   $$('#sbnav button').forEach(b=>b.classList.toggle('active', b.dataset.view === (view === 'set' ? 'passages' : view === 'search' ? 'exams' : view)));
@@ -123,7 +151,7 @@ function go(view, arg){
 }
 $('#sbnav').addEventListener('click', e=>{ const b = e.target.closest('button[data-view]'); if(b) go(b.dataset.view); });
 $('#menu-btn').addEventListener('click', ()=>$('#sidebar').classList.toggle('open'));
-$('#gsearch').addEventListener('keydown', e=>{ if(e.key === 'Enter'){ K.gq = e.target.value.trim(); if(K.gq) go('search'); } });
+$('#gsearch').addEventListener('keydown', e=>{ if(e.key === 'Enter') gsearchGo(e.target.value); });      // 빈 칸으로 Enter → 색인(낱말 모음)
 function busy(label){ const b = $('#busy'); if(label){ $('#busy-label').textContent = label; b.style.display = 'flex'; } else b.style.display = 'none'; }
 
 function renderData(){
@@ -182,7 +210,7 @@ async function importBackup(file){
   try{
     const d = JSON.parse(await file.text());
     if(!d || d.app !== 'sp-korlab' || !Array.isArray(d.passages) || !Array.isArray(d.items)) throw new Error('국어 랩 백업 파일이 아닙니다');
-    const ps = d.passages.map(p=>{ const o = cleanRecord(p, STR_P); if(p.clsBy === 'user' || p.clsBy === 'ai') o.clsBy = p.clsBy; if(p.madeFrom) o.madeFrom = cleanId(p.madeFrom); o.range = Array.isArray(p.range) ? p.range.slice(0, 2).map(n=>+n || 0) : [0, 0]; o.oldHangul = !!p.oldHangul; cleanCat(o, p); if(p.tags) o.tags = cleanTags(p.tags); return o; });
+    const ps = d.passages.map(p=>{ const o = cleanRecord(p, STR_P); if(p.clsBy === 'user' || p.clsBy === 'ai') o.clsBy = p.clsBy; if(p.madeFrom) o.madeFrom = cleanId(p.madeFrom); o.range = Array.isArray(p.range) ? p.range.slice(0, 2).map(n=>+n || 0) : [0, 0]; o.oldHangul = !!p.oldHangul; cleanCat(o, p); if(p.tags) o.tags = cleanTags(p.tags); if(p.tagsBy === 'user' || p.tagsBy === 'ai') o.tagsBy = p.tagsBy; return o; });
     const is = d.items.map(i=>{ const o = cleanRecord(i, STR_I); o.passageId = i.passageId ? cleanId(i.passageId) : null; o.num = +i.num || 0; o.points = i.points == null ? null : +i.points || null;
       o.choices = Array.isArray(i.choices) ? i.choices.map(String) : []; o.oldHangul = !!i.oldHangul; if(i.tags) o.tags = cleanTags(i.tags);
       if(!o.passageId){ cleanCat(o, i); if(i.clsBy === 'user' || i.clsBy === 'ai') o.clsBy = i.clsBy; }                         // 분류값은 목록에 있는 것만 받는다

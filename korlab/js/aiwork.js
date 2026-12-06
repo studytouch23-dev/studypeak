@@ -40,7 +40,7 @@ const CLS_RULES = `[판정 규칙]
 function classifyPrompt(body, single){
   return '너는 수능 국어 문항을 「엄태욱 마스터 22유형」으로 분류한다. 아래 표의 값만 쓴다.\n\n' + masterText() + '\n\n' + CLS_RULES + '\n\n' + GUARD + '\n\n'
     + (single ? 'JSON 하나만: {"items":[{"num":37,"cat":"문법","sub":"단어","title":"단원명","type":"G03","sub2":[],"nature":"","review":false,"alt":"","why":""}]}\n(지문 없는 단독 문항들이다. 문항마다 cat·sub·title 을 따로 정한다. sub2 가 보조 유형 배열이다.)'
-      : 'JSON 하나만: {"cat":"독서","sub":"과학/기술","title":"","author":"","items":[{"num":1,"type":"R01","sub2":[],"nature":"","diff":3,"review":false,"alt":"","why":""}]}\n(sub2 가 보조 유형 배열이다.)')
+      : 'JSON 하나만: {"cat":"독서","sub":"과학/기술","title":"","author":"","tags":["색인어"],"items":[{"num":1,"type":"R01","sub2":[],"nature":"","diff":3,"review":false,"alt":"","why":""}]}\n(sub2 가 보조 유형 배열이다. tags 는 지문의 색인어 — 아래 [색인어 규칙].)\n\n' + INDEX_RULES)
     + '\n\n' + body;
 }
 /* AI의 문항 답을 목록에 대조해 적용. 사용자가 직접 정한 문항(typeBy:user)은 건드리지 않는다 → 바뀌었으면 true */
@@ -73,10 +73,22 @@ function applyHead(h, r){                                    // 지문(또는 �
   else if(h.cat !== '문학') h.author = '';
   h.clsBy = 'ai'; h.updatedAt = Date.now();
 }
+/* 색인어: 통합 검색에서 지문을 찾게 하는 낱말. 본문에 그대로 없는 상위 개념·통칭(정반합 ↔ 정립·반정립·종합)도 받는다 */
+const INDEX_RULES = `[색인어 규칙] 검색용 색인어 4~10개. 교사가 이 지문을 찾을 때 검색창에 칠 낱말이다.
+- 독서: 제재(무엇에 대한 글인가), 인물(사상가·학자·발명가), 이론·학파·개념어, 핵심 용어. 지문 표현과 다르게 흔히 부르는 이름이 있으면 그것도(예: 정립·반정립·종합 → 정반합).
+- 문학: 작가, 작품명, 핵심 시어·소재·이미지, 갈래(시조·가사·판소리 등), 주제어.
+- 문법·화법·작문·매체: 다루는 문법 개념·말하기 상황·매체 종류.
+- 낱말 하나는 15자 이내 명사(구). 문항 유형 이름·'지문'·'윗글' 같은 일반어는 넣지 않는다.`;
+function applyIndex(p, tags){                                 // 직접 적은 색인어(tagsBy:user)는 그대로 두고, 백업에서 온 색인어는 남긴 채 더한다
+  if(p.tagsBy === 'user' || !Array.isArray(tags)) return false;
+  const t = cleanTags((p.tagsBy === 'ai' ? [] : p.tags || []).concat(tags.map(x=>String(x).slice(0, 15)))).slice(0, 14);
+  if(!t.length) return false;
+  p.tags = t; p.tagsBy = 'ai'; p.updatedAt = Date.now(); return true;
+}
 async function aiClassifySet(p, its){
   const body = `[시험 구역] ${p.section || '공통'}\n[현재 분류] ${p.cat || '미정'} / ${p.sub || '미정'}\n[현재 제목] ${p.title || '(없음)'}${p.genre ? `\n[해설지 갈래] ${p.genre}` : ''}\n\n[지문]\n${passageText(p)}\n\n[문항]\n${its.map(i=>itemText(i, { sol: true })).join('\n\n')}`;
   const res = await SPAI.json([{ type: 'text', text: classifyPrompt(body, false) }], 1500 + its.length * 250, { model: SPAI.settings().strongModel });
-  applyHead(p, res);
+  applyHead(p, res); applyIndex(p, res.tags);
   const by = new Map((Array.isArray(res.items) ? res.items : []).map(x=>[+x.num, x]));
   let n = 0;
   for(const it of its) if(applyType(it, p.cat, by.get(it.num))){ n++; await DB.put('items', it); }
@@ -121,6 +133,31 @@ async function classifySetBtn(pid){
   catch(e){ toast('⚠ 분류 실패: ' + (e.message || e)); }
   finally{ SPAI.done(); busy(''); }
   await loadAll(); if(K.view === 'set') renderSet();
+}
+
+/* 색인어 없는 지문을 몇 개씩 묶어 AI(기본 모델)로 색인어를 채운다 — 통합 검색의 [🤖 색인어 채우기] */
+async function indexFill(){
+  if(!aiReady()) return;
+  const todo = K.passages.filter(p=>!(p.tags || []).length && p.tagsBy !== 'user' && KPDF.plain(p.body).trim());
+  if(!todo.length){ toast('색인어가 없는 지문이 없습니다.'); return; }
+  if(todo.length > 30 && !confirm(`지문 ${todo.length}개의 색인어를 AI로 채웁니다(기본 모델 · 4개씩 묶어 ${Math.ceil(todo.length / 4)}번 요청). 진행할까요?`)) return;
+  SPAI.start(); let done = 0, fail = 0;
+  try{
+    for(let k = 0; k < todo.length; k += 4){
+      if(SPAI.state.cancel) break;
+      const batch = todo.slice(k, k + 4); busy(`🤖 색인어 채우는 중… ${Math.min(k + 4, todo.length)}/${todo.length}`);
+      const text = '너는 국어 시험 지문 DB의 색인을 만든다.\n' + INDEX_RULES + '\n\n' + GUARD
+        + '\n\nJSON 하나만: {"sets":[{"no":1,"tags":["헤겔","변증법","정반합"]}]}  (no 는 아래 [지문 N]의 N)\n\n'
+        + batch.map((p, j)=>`[지문 ${j + 1}] ${p.cat || ''}${p.sub ? ' · ' + p.sub : ''}${p.title ? ' — ' + p.title : ''}\n${passageText(p).slice(0, 5000)}`).join('\n\n');
+      try{
+        const res = await SPAI.json([{ type: 'text', text }], 400 + batch.length * 250);
+        for(const r of Array.isArray(res.sets) ? res.sets : []){ const p = batch[(+r.no || 0) - 1]; if(p && applyIndex(p, r.tags)){ await DB.put('passages', p); done++; } }
+      }catch(e){ if(/중지됨|API 키|크레딧|네트워크/.test(e.message)) throw e; fail++; console.warn('색인어 실패', e); }
+    }
+    toast(`색인어 ${done}개 지문 채움${fail ? ` · 실패 ${fail}묶음(다시 눌러 보세요)` : ''}`);
+  }catch(e){ toast('⚠ ' + (e.message || e)); }
+  finally{ SPAI.done(); busy(''); }
+  await loadAll(); if(K.view === 'search') renderSearch(); else if(K.view === 'set') renderSet();
 }
 
 /* ── 정답 근거(형광펜) ──
