@@ -11,7 +11,7 @@
 const { $, $$, esc, escJs, uid, toast, downloadBlob, lsJson, fmtDate } = SP;
 const KCFG = Object.assign({ cmap: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/cmaps/', worker: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js' }, window.KCFG || {});
 const DB = SP.openDB('sp-korlab', 1, ['passages', 'items', 'images', 'sheets']);
-const K = { passages: [], items: [], exams: [], pMap: new Map(), byP: new Map(), byPv: new Map(), view: 'dash', cur: null, f: { cat: '', q: '', src: '', grade: '', year: '', month: '', sub: '', n: 60 }, xf: { grade: '', kind: '', year: '', month: '', q: '', tab: 'list', n: 50, edit: '' }, gq: '', fi: { q: '', cat: '', kind: '', type: '', diff: '' }, showOrig: false, showEv: true, editing: false, ex: { src: '', section: '' }, va: { pid: '', picks: {}, kind: 'twin', n: 1, results: [], log: [] } };
+const K = { passages: [], items: [], exams: [], pMap: new Map(), byP: new Map(), byPv: new Map(), view: 'dash', cur: null, f: { cat: '', q: '', src: '', grade: '', year: '', month: '', sub: '', n: 60 }, xf: { grade: '', kind: '', year: '', month: '', q: '', tab: 'list', n: 50, edit: '' }, gq: '', fi: { q: '', cat: '', kind: '', type: '', diff: '', tag: '' }, showOrig: false, showEv: true, editing: false, ex: { src: '', section: '' }, va: { pid: '', picks: {}, kind: 'twin', n: 1, results: [], log: [] } };
 const VIEW_TITLES = { dash: '대시보드', passages: '지문·작품', set: '지문·작품', upload: '시험지 올리기', items: '문제 검색', exams: '시험지 보관함', search: '통합 검색', variant: '변형 만들기', export: '분류표·LMS 엑셀', sheet: '출력·교재 만들기', data: '백업·설정' };
 
 const LMSOPT_KEY = 'sp-korlab-lmsopt';
@@ -167,6 +167,7 @@ const cleanId = v=>String(v == null ? '' : v).replace(/[^\w.-]/g, '');
 const STR_P = ['title', 'author', 'genre', 'body', 'head', 'section', 'summary', 'theme', 'batch'], STR_I = ['section', 'group', 'stem', 'view', 'viewLabel', 'answer', 'explain', 'wrong', 'type', 'batch', 'title', 'author', 'note', 'model'];
 const cleanCat = (o, r)=>{ const c = KT.CATS.includes(r.cat) ? r.cat : ((KT.catOf(r.area) || {}).cat || ''); o.cat = c; o.sub = KT.subs(c).includes(r.sub) ? r.sub : ((r.cat == null && (KT.catOf(r.area) || {}).sub) || ''); };
 const strArr = (a, n)=>(Array.isArray(a) ? a : []).slice(0, n || 50).map(String);
+const cleanTags = a=>[...new Set(strArr(a, 40).map(t=>t.replace(/[<>"'`]/g, '').trim().slice(0, 30)).filter(Boolean))];   // 개념어 태그(직유·은유 …): 글자만, 겹치지 않게
 function cleanRecord(r, strKeys){                            // 남이 준 백업도 안전하게: id 는 [\w.-], 글 칸은 글자, 나머지 모양은 앱이 만드는 대로만
   const o = { id: cleanId(r.id) || uid(), createdAt: +r.createdAt || Date.now(), updatedAt: +r.updatedAt || Date.now() };
   for(const k of strKeys) o[k] = r[k] == null ? '' : String(r[k]);
@@ -181,9 +182,9 @@ async function importBackup(file){
   try{
     const d = JSON.parse(await file.text());
     if(!d || d.app !== 'sp-korlab' || !Array.isArray(d.passages) || !Array.isArray(d.items)) throw new Error('국어 랩 백업 파일이 아닙니다');
-    const ps = d.passages.map(p=>{ const o = cleanRecord(p, STR_P); if(p.clsBy === 'user' || p.clsBy === 'ai') o.clsBy = p.clsBy; if(p.madeFrom) o.madeFrom = cleanId(p.madeFrom); o.range = Array.isArray(p.range) ? p.range.slice(0, 2).map(n=>+n || 0) : [0, 0]; o.oldHangul = !!p.oldHangul; cleanCat(o, p); return o; });
+    const ps = d.passages.map(p=>{ const o = cleanRecord(p, STR_P); if(p.clsBy === 'user' || p.clsBy === 'ai') o.clsBy = p.clsBy; if(p.madeFrom) o.madeFrom = cleanId(p.madeFrom); o.range = Array.isArray(p.range) ? p.range.slice(0, 2).map(n=>+n || 0) : [0, 0]; o.oldHangul = !!p.oldHangul; cleanCat(o, p); if(p.tags) o.tags = cleanTags(p.tags); return o; });
     const is = d.items.map(i=>{ const o = cleanRecord(i, STR_I); o.passageId = i.passageId ? cleanId(i.passageId) : null; o.num = +i.num || 0; o.points = i.points == null ? null : +i.points || null;
-      o.choices = Array.isArray(i.choices) ? i.choices.map(String) : []; o.oldHangul = !!i.oldHangul;
+      o.choices = Array.isArray(i.choices) ? i.choices.map(String) : []; o.oldHangul = !!i.oldHangul; if(i.tags) o.tags = cleanTags(i.tags);
       if(!o.passageId){ cleanCat(o, i); if(i.clsBy === 'user' || i.clsBy === 'ai') o.clsBy = i.clsBy; }                         // 분류값은 목록에 있는 것만 받는다
       o.typeId = KT.has(i.typeId) ? i.typeId : ''; o.subTypes = strArr(i.subTypes, 4).filter(KT.has); o.nature = KT.NATURES.some(n=>n.n === i.nature) ? i.nature : '';
       o.typeBy = ['rule', 'ai', 'user'].includes(i.typeBy) ? i.typeBy : ''; o.review = i.review && typeof i.review === 'object' ? { alt: String(i.review.alt || ''), why: String(i.review.why || '') } : null;
