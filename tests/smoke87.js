@@ -13,6 +13,8 @@ const shot = async (page, name, opt) => { if (SHOT) await page.screenshot({ path
 const ROOT = path.join(__dirname, '..');
 const STUB = fs.readFileSync(path.join(__dirname, 'fixtures/cs-db-stub.js'), 'utf8');
 const ASTUB = fs.readFileSync(path.join(__dirname, 'fixtures/cs-admin-stub.js'), 'utf8');
+// 바깥 인터넷(CDN·토스·Supabase)은 끊는다: 사람 컴퓨터·CI·샌드박스 어디서 돌려도 같은 결과(토스 위젯은 "못 불러옴" 안내, 로그인은 스텁)
+const offline = ctx => ctx.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, r => r.abort());
 
 (async () => {
   // ── Node: 가격·번들·비밀 ──
@@ -35,12 +37,12 @@ const ASTUB = fs.readFileSync(path.join(__dirname, 'fixtures/cs-admin-stub.js'),
   const base = `http://127.0.0.1:${port}/consulting/`;
   const browser = await getChromium().launch({ executablePath: process.env.PW_CHROMIUM || '/opt/pw-browsers/chromium', args: ['--no-sandbox'] });
   const errors = [];
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2, reducedMotion: 'reduce' });
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2, reducedMotion: 'reduce' }); await offline(ctx);
   await ctx.addInitScript(STUB);
   const open = async (p, path) => { p.on('pageerror', e => errors.push(path + ': ' + e.message)); await p.goto(base + path, { waitUntil: 'load' }); await p.waitForTimeout(400); return p; };
 
   // 로그인 페이지: 가입 탭(스텁은 로그인 안 된 상태로)
-  const lc = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2, reducedMotion: 'reduce' });
+  const lc = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2, reducedMotion: 'reduce' }); await offline(lc);
   await lc.addInitScript(STUB + '\nwindow.__DB_STUB.user = async () => null;');
   const lp = await lc.newPage(); lp.on('pageerror', e => errors.push('login: ' + e.message));
   await lp.goto(base + 'login.html?next=checkout.html#signup', { waitUntil: 'load' }); await lp.waitForTimeout(400);
@@ -123,7 +125,7 @@ const ASTUB = fs.readFileSync(path.join(__dirname, 'fixtures/cs-admin-stub.js'),
   await shot(rp, 'cs87-report.png', { fullPage: true }); await rp.close();
 
   // 운영진
-  const ac = await browser.newContext({ viewport: { width: 1380, height: 900 }, deviceScaleFactor: 2, reducedMotion: 'reduce' }); await ac.addInitScript(ASTUB);
+  const ac = await browser.newContext({ viewport: { width: 1380, height: 900 }, deviceScaleFactor: 2, reducedMotion: 'reduce' }); await offline(ac); await ac.addInitScript(ASTUB);
   const ad = await ac.newPage(); ad.on('pageerror', e => errors.push('admin: ' + e.message));
   await ad.goto(base + 'admin/index.html', { waitUntil: 'load' }); await ad.waitForSelector('#shell:not([hidden])'); await ad.waitForTimeout(400);
   const stats = await ad.$$eval('.stat', s => s.map(x => x.textContent.replace(/\s+/g, '')));
@@ -153,7 +155,7 @@ const ASTUB = fs.readFileSync(path.join(__dirname, 'fixtures/cs-admin-stub.js'),
 
   // 모바일 넘침
   for (const [stub, path] of [[STUB, 'me.html'], [STUB, 'checkout.html?order=SP261204-PEND01'], [STUB, 'report.html?order=o-sub'], [STUB, 'login.html#signup'], [ASTUB, 'admin/index.html']]) {
-    const mc = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' }); await mc.addInitScript(stub + (path.startsWith('login') ? '\nwindow.__DB_STUB.user = async () => null;' : ''));
+    const mc = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' }); await offline(mc); await mc.addInitScript(stub + (path.startsWith('login') ? '\nwindow.__DB_STUB.user = async () => null;' : ''));
     const mp = await mc.newPage(); mp.on('pageerror', e => errors.push('m ' + path + ': ' + e.message));
     await mp.goto(base + path, { waitUntil: 'load' }); await mp.waitForTimeout(700);
     const ov = await mp.evaluate(() => document.documentElement.scrollWidth - innerWidth);
