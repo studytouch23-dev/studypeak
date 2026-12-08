@@ -215,6 +215,8 @@ p.vd{color:var(--muted);font-size:.95rem;margin-bottom:1.5rem}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:.7rem;align-items:stretch}
 .pcard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:.7rem .8rem;display:flex;flex-direction:column;gap:.4rem}
 .pcard.selected{outline:2px solid var(--gold);background:var(--green-50)}
+.tag.bank{background:var(--green-50);color:var(--green-3);border:1px solid var(--green-200);font-weight:700}
+.bank-note{margin:0 0 .6rem;padding:.55rem .8rem;border-radius:10px;background:var(--green-50);border:1px solid var(--green-200);font-size:.88rem;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
 .pc-top{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
 .pc-top input{width:auto;transform:scale(1.15)}
 .pc-no{color:var(--muted);font-size:.78rem}
@@ -655,6 +657,42 @@ label{font-weight:600}
 @media(max-width:900px){main{padding:1.4rem 16px 5rem}#topbar{padding:.6rem 16px}}
 @media(max-width:760px){.kstrip{grid-template-columns:repeat(2,minmax(0,1fr))}.kstrip .ks{padding:14px 12px 12px;border-top:1px solid var(--line)}.kstrip .ks:nth-child(odd){border-left:0;padding-left:4px}.kstrip .ks:nth-child(-n+2){border-top:0}.kstrip .v b{font-size:1.6rem}.drev{padding:22px 20px 16px}}
 @media (prefers-reduced-motion:reduce){.btn,.modal,#sidebar nav button,.dash-cont .bt{transition:none}.growy{animation:none}.btn:active{transform:none}}
+/* 🔑 로그인 첫 화면 · 옆 메뉴 계정 칸 */
+#login-gate{position:fixed;inset:0;z-index:90;background:var(--bg2);display:flex;align-items:center;justify-content:center;padding:24px 16px;overflow:auto}
+#login-gate .lg-card{width:100%;max-width:420px;background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);padding:2rem 1.8rem 1.4rem;box-shadow:0 24px 60px -30px rgba(13,58,45,.35)}
+#login-gate .lg-brand{display:flex;align-items:center;gap:.65rem;margin-bottom:1.4rem}
+#login-gate .lg-brand .mark{width:30px;height:30px;border-radius:8px;background:var(--deep);position:relative;flex:none;overflow:hidden}
+#login-gate .lg-brand .mark::before,#login-gate .lg-brand .mark::after{content:"";position:absolute;left:7px;height:3px;border-radius:2px;background:#fff}
+#login-gate .lg-brand .mark::before{top:9px;width:8px;opacity:.55}
+#login-gate .lg-brand .mark::after{top:16px;width:15px;background:#7CD8B4}
+#login-gate .lg-brand b{display:block;font-family:var(--display);font-weight:700;font-size:1.05rem;letter-spacing:-.02em;color:var(--ink)}
+#login-gate .lg-brand small{display:block;font-size:.66rem;font-weight:700;letter-spacing:.1em;color:var(--green)}
+#login-gate h2{font-family:var(--display);font-weight:700;font-size:1.45rem;letter-spacing:-.02em;margin:0 0 .35rem;color:var(--ink)}
+#login-gate .lg-sub{word-break:keep-all;font-size:.88rem;color:var(--ink-2);line-height:1.6;margin:0 0 1.2rem}
+#login-gate label{display:block;font-size:.8rem;font-weight:700;color:var(--ink-2);margin:0 0 .75rem}
+#login-gate label input{display:block;width:100%;margin-top:.3rem;max-width:none}
+#login-gate .lg-main{width:100%;justify-content:center;padding:.7rem 1rem;font-size:.95rem}
+#login-gate .lg-or{display:flex;align-items:center;gap:.6rem;margin:1.1rem 0 .7rem;font-size:.76rem;color:var(--muted)}
+#login-gate .lg-or::before,#login-gate .lg-or::after{content:"";flex:1;height:1px;background:var(--line)}
+#login-gate .lg-code{display:flex;gap:.4rem;margin-top:.6rem}
+#login-gate .lg-code input{flex:1;max-width:none}
+#login-gate .lg-status{word-break:keep-all;font-size:.82rem;color:var(--ink-2);line-height:1.6;margin:.8rem 0 0;min-height:1em}
+#login-gate .lg-skip{display:block;width:100%;margin-top:1.2rem;padding-top:1rem;border:0;border-top:1px solid var(--line-2);background:none;color:var(--muted);font-size:.82rem;cursor:pointer;text-align:center}
+#login-gate .lg-skip:hover{color:var(--green)}
+#login-gate .lg-done{word-break:keep-all;background:var(--green-50);border:1px solid var(--green-100);border-radius:var(--r-md);padding:.9rem 1rem;margin-bottom:1rem;font-size:.88rem;line-height:1.6;color:var(--ink)}
+#sidebar{overflow:hidden}
+#sbnav{flex:1 1 auto;min-height:0;overflow-y:auto}             /* 메뉴만 스크롤, 계정 칸은 아래에 고정 */
+#sidebar .brand,#sidebar .sb-acct,#sidebar .sb-foot{flex:none}
+#sidebar .sb-foot{padding:.55rem 1.2rem .7rem;line-height:1.45}
+#sidebar .sb-acct{background:var(--bg2);padding:.8rem 1rem;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:.45rem}
+#sidebar .sb-acct .sa-who{display:flex;align-items:center;gap:.55rem;min-width:0}
+#sidebar .sb-acct .sa-av{width:28px;height:28px;border-radius:50%;background:var(--green-100);color:var(--green-3);font-weight:800;font-size:.8rem;display:flex;align-items:center;justify-content:center;flex:none;text-transform:uppercase}
+#sidebar .sb-acct .sa-txt{min-width:0;line-height:1.35}
+#sidebar .sb-acct .sa-txt b{display:block;font-size:.78rem;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sidebar .sb-acct .sa-txt small{display:block;font-size:.7rem;color:var(--muted)}
+#sidebar .sb-acct .sa-row{display:flex;gap:.35rem}
+#sidebar .sb-acct .sa-row .btn{flex:1;justify-content:center}
+#sidebar .sb-acct .sa-note{font-size:.7rem;color:var(--muted);line-height:1.5}
 </style>
 </head>
 <body>
@@ -677,6 +715,7 @@ label{font-weight:600}
       <div class="ng-items">
         <button data-view="add">문제 등록</button>
         <button data-view="db">문제 검색·작업 <span class="badge" id="nav-count">0</span></button>
+        <button data-view="bank" id="nav-bank" style="display:none">🏫 학원 문제은행</button>
         <button data-view="sheet">학습지 생성·관리 <span class="badge" id="nav-cart">0</span></button>
       </div></div>
     <div class="ng" data-ng="ai"><button class="ng-head" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9.5 17h5"/></svg></span>AI 작업<span class="chev">▾</span></button>
@@ -690,7 +729,8 @@ label{font-weight:600}
     <a class="navlink" href="https://teacher.studypeak.io" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></span>선생님 페이지 <span class="ext">↗</span></a>
     <a class="navlink" href="https://admin.studypeak.io" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></span>관리자 페이지 <span class="ext">↗</span></a>
   </nav>
-  <div class="sb-foot">공부는 데이터다<br><a href="/">studypeak.co.kr</a><br>데이터는 이 브라우저에만 저장됩니다.</div>
+  <div class="sb-acct" id="sb-acct"></div>
+  <div class="sb-foot">공부는 데이터다<br><a href="/">studypeak.co.kr</a></div>
 </aside>
 
 <div id="mainwrap">
@@ -1028,6 +1068,7 @@ label{font-weight:600}
           <select id="filter-diff"><option value="">난이도 전체</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select>
           <select id="filter-src"><option value="">출처 전체</option></select>
           <select id="filter-batch" title="한 번에 등록한 묶음(모의고사 한 세트 등)"><option value="">등록 묶음 전체</option></select>
+          <select id="filter-owner" style="display:none" title="내가 올린 문제 / 학원 문제은행에서 담은 문제"><option value="">내 문제 + 학원 문제</option><option value="mine">내 문제만</option><option value="bank">🏫 학원 문제만</option></select>
           <select id="filter-date" title="문제를 올린(만든) 날짜로 찾기"><option value="">📅 올린 날짜 전체</option></select>
           <span id="filter-range" class="row" style="display:none;gap:.3rem;align-items:center"><input type="date" id="filter-from" style="width:auto"> ~ <input type="date" id="filter-to" style="width:auto"></span>
           <select id="sort"><option value="new">최신순</option><option value="old">오래된순</option><option value="diff-desc">난이도 높은순</option><option value="diff-asc">난이도 낮은순</option></select>
@@ -1109,6 +1150,28 @@ label{font-weight:600}
       <span class="hint">분할 결과는 <b>문제 등록 → 일괄 등록</b> 미리보기에서 확인 후 [전체 저장]하면 DB에 들어갑니다.</span>
     </div>
   </div>
+</section>
+
+<!-- ───────────────── 학원 문제은행 ───────────────── -->
+<section class="view" id="view-bank">
+  <h2 class="vt">🏫 학원 문제은행</h2>
+  <p class="vd" id="bank-intro"></p>
+  <div class="card" id="bank-tools">
+    <div class="toolbar" style="margin-bottom:.5rem">
+      <input type="search" id="bank-q" placeholder="낱말로 검색 — 여러 낱말을 넣으면 모두 들어 있는 문제만 (예: 이차방정식 근의 공식)">
+      <button class="btn gold" id="bank-go" onclick="bankSearch(1)">검색 →</button>
+    </div>
+    <div class="toolbar">
+      <select id="bank-subject" onchange="bankFillChapters();bankSearch(1)"></select>
+      <select id="bank-chapter" onchange="bankSearch(1)"></select>
+      <select id="bank-grade" onchange="bankSearch(1)"></select>
+      <select id="bank-diff" onchange="bankSearch(1)"><option value="">난이도 전체</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select>
+    </div>
+  </div>
+  <div class="spread" style="margin:.6rem 0 .4rem"><span class="hint" id="bank-count"></span>
+    <span class="row"><button class="btn ghost sm" id="bank-pickpage" onclick="bankPickPage(false)">⭐ 이 페이지 모두 내 DB에</button><button class="btn ghost sm" id="bank-cartpage" onclick="bankPickPage(true)">🧺 이 페이지 모두 학습지에</button></span></div>
+  <div class="pgrid" id="bank-list"></div>
+  <div class="row" id="bank-pager" style="margin-top:.6rem"></div>
 </section>
 
 <!-- ───────────────── 학습지 생성·관리 ───────────────── -->
@@ -1357,6 +1420,8 @@ label{font-weight:600}
   <button class="btn sm cb" onclick="openSolMatch()" title="선택한 문제들의 해설을 내용으로 다시 짝지음 (해설 PDF 추가 가능)">🔗 해설 자동 매칭</button>
   <button class="btn sm cb" onclick="batchReviewed(true)">✓ 일괄 검수 승인</button>
   <button class="btn sm cb" onclick="downloadHWPX()">📥 한글 다운로드</button>
+  <button class="btn sm cb" id="cb-bank-up" style="display:none" onclick="bankPublishSel()" title="선택한 내 문제를 학원 문제은행에 올립니다(팀원 선생님 모두가 검색해 씀). 올린 뒤 고치면 자동으로 다시 올라갑니다.">🏫 학원 은행에 올리기</button>
+  <button class="btn sm cb" id="cb-bank-down" style="display:none" onclick="bankUnpublishSel()" title="선택한 문제를 학원 문제은행에서 내립니다(선생님들이 담아 둔 사본도 다음 로그인 때 사라짐). 내 문제는 그대로.">🏫 학원 은행에서 내리기</button>
   <button class="btn sm cb" style="color:#ffb4a4" onclick="batchDelete()">🗑 삭제</button>
   <span style="flex:1"></span>
   <button class="btn gold sm" onclick="go('sheet')">학습지 만들기 →</button>
@@ -1413,6 +1478,33 @@ label{font-weight:600}
   </div>
 </div>
 
+<div id="login-gate" style="display:none" role="dialog" aria-modal="true" aria-labelledby="lg-title">
+  <div class="lg-card">
+    <div class="lg-brand"><span class="mark" aria-hidden="true"></span><span><b>스터디피크 수학 랩</b><small>MY MATH LAB</small></span></div>
+    <div id="lg-step-pw">
+      <h2 id="lg-title">로그인</h2>
+      <p class="lg-sub">학원에 등록된 이메일로 로그인하세요. 내 문제가 학원·집 어디서나 이어지고, 🏫 학원 문제은행을 쓸 수 있습니다.</p>
+      <label>이메일<input id="g-email" type="email" autocomplete="username" placeholder="name@example.com"></label>
+      <label>비밀번호<input id="g-pw-login" type="password" autocomplete="current-password" placeholder="비밀번호" onkeydown="if(event.key==='Enter')sbPwLogin('g')"></label>
+      <button class="btn gold lg-main" id="g-login" onclick="sbPwLogin('g')">로그인</button>
+      <div class="lg-or">처음이거나 비밀번호를 잊었다면</div>
+      <button class="btn ghost lg-main" onclick="sbSendLink('g')">📧 이메일로 로그인 메일 받기</button>
+      <div class="lg-code" id="g-code-row" style="display:none">
+        <input id="g-code" inputmode="numeric" maxlength="8" placeholder="메일 속 숫자 (있을 때만)" onkeydown="if(event.key==='Enter')sbVerifyCode('g')">
+        <button class="btn sm" onclick="sbVerifyCode('g')">숫자로 로그인</button>
+      </div>
+    </div>
+    <div id="lg-step-setpw" style="display:none">
+      <h2>비밀번호 만들기</h2>
+      <div class="lg-done">✅ 로그인했습니다. 다음부터 <b>메일 없이</b> 이메일 + 비밀번호로 바로 들어오도록 비밀번호를 만들어 두세요(8자 이상).</div>
+      <label>새 비밀번호<input id="g-pw" type="password" autocomplete="new-password" placeholder="8자 이상" onkeydown="if(event.key==='Enter')sbSetPassword('g')"></label>
+      <button class="btn gold lg-main" onclick="sbSetPassword('g')">비밀번호 만들고 시작하기</button>
+      <button class="lg-skip" style="margin-top:.6rem;border:0;padding-top:.4rem" onclick="loginGateClose()">나중에 하기 (설정은 [백업·데이터]에서도 할 수 있어요)</button>
+    </div>
+    <p class="lg-status" id="g-status"></p>
+    <button class="lg-skip" id="lg-skip" onclick="loginGateSkip()">로그인 없이 이 기기에서만 쓰기 →</button>
+  </div>
+</div>
 <div id="toast"></div>
 <div id="ai-stopbar" style="display:none;position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:60;background:#111827;color:#fff;padding:.5rem .9rem;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.3);align-items:center;gap:.7rem">
   <span id="ai-stopbar-label">AI 작업 중…</span>
@@ -1645,7 +1737,7 @@ async function saveProblem(p){
   await DB.put('problems', toStore);
   IMG_CACHE.delete(p.id);
   if(typeof state!=='undefined' && state.imgHashCache) state.imgHashCache.delete(p.id); // 이미지 검색 해시 무효화
-  sbQueue('problems', p.id);                               // 클라우드 자동 동기화 (로그인 시)
+  if(!toStore.bank) sbQueue('problems', p.id);             // 클라우드 자동 동기화 (로그인 시) — 학원 문제 사본(bank)은 내 계정에 올리지 않음
   return toStore;
 }
 
@@ -1675,7 +1767,7 @@ const state = {
 };
 const VIEW_TITLES = {dashboard:'대시보드', tags:'태그 관리 · 단원태그', srctags:'태그 관리 · 출처태그', mytags:'태그 관리 · 나만의태그',
   add:'문제 DB 관리 · 문제 등록', gen:'AI 작업 · AI 문제 생성', twinhist:'AI 작업 · 변형문항 생성 내역',
-  db:'문제 DB 관리 · 문제 검색·작업', sheet:'문제 DB 관리 · 학습지 생성·관리', data:'백업·데이터'};
+  db:'문제 DB 관리 · 문제 검색·작업', bank:'문제 DB 관리 · 학원 문제은행', sheet:'문제 DB 관리 · 학습지 생성·관리', data:'백업·데이터'};
 const GRADES = ['미지정','초등','중1','중2','중3','고1','고2','고3','N수'];
 const $ = s=>document.querySelector(s);
 const $$ = s=>Array.from(document.querySelectorAll(s));
@@ -1725,6 +1817,7 @@ function go(view){
   $('#topbar-title').innerHTML = tt.length > 1 ? `<span class="crumb-a">${esc(tt[0])}</span><span class="crumb-sep"></span><span>${esc(tt.slice(1).join(' · '))}</span>` : esc(tt[0]);
   $$('#sbnav .ng').forEach(g=>{ if(g.querySelector(`button[data-view="${view}"]`)) g.classList.remove('closed'); });
   if(view==='db') renderDB();
+  if(view==='bank') renderBank();
   if(view==='sheet') renderSheet();
   if(view==='dashboard') renderDash();
   if(view==='tags') renderTags();
@@ -4550,7 +4643,7 @@ function problemsFiltered(){
   const q = $('#q').value.trim().toLowerCase();
   const fs = $('#filter-subject').value, fc = $('#filter-chapter').value,
         fd = $('#filter-diff').value, fsrc = $('#filter-src').value, fg = $('#filter-grade').value,
-        fr = $('#filter-reviewed').value, fbatch = ($('#filter-batch')||{}).value || '';
+        fr = $('#filter-reviewed').value, fbatch = ($('#filter-batch')||{}).value || '', fown = ($('#filter-owner')||{}).value || '';
   const dateR = dateFilterRange();
   let list = state.problems.filter(p=>{
     if(fs && p.subject!==fs) return false;
@@ -4560,6 +4653,8 @@ function problemsFiltered(){
     if(fd && String(p.difficulty)!==fd) return false;
     if(fsrc && p.srcName!==fsrc) return false;
     if(fbatch && batchKeyOf(p)!==fbatch) return false;
+    if(fown === 'mine' && p.bank) return false;
+    if(fown === 'bank' && !p.bank && !p.bankAt) return false;
     if(state.fSect && p.section!==state.fSect) return false;
     if(state.fSub && p.subsection!==state.fSub) return false;
     if(state.fType && p.utype!==state.fType) return false;
@@ -4606,6 +4701,7 @@ function problemCardHTML(p, idx){
       ${sim}
       ${(p.solution||p.answer)?'<span class="tag" style="background:#e4f2e8;color:var(--ok)">해설</span>':''}
       ${p.reviewed?'':'<span class="tag" style="background:#fff7ed;color:#7a5c1e">미검수</span>'}
+      ${p.bank?'<span class="tag bank" title="학원 문제은행에서 담은 문제 — 원본은 원장님만 고칩니다">🏫 학원</span>':p.bankAt?'<span class="tag bank" title="학원 문제은행에 올린 문제 — 고치면 자동으로 다시 올라갑니다">🏫 학원 공개</span>':''}
       ${p.twinKind?`<span class="twin-badge ${p.twinKind==='변형'?'var':''}" title="원본 문제에서 만든 ${esc(p.twinKind)} 문제">👯 ${esc(p.twinKind)} ${esc(p.twinNo||'')}${p.origNo?' · 원본 '+esc(p.origNo)+'번':''}</span>`:''}
       <span style="flex:1"></span>
       <button class="btn ${inCart?'gold':'ghost'} sm" onclick="toggleCart('${p.id}')">${inCart?'담김 ✓':'담기'}</button>
@@ -5122,6 +5218,8 @@ function openDetail(id){
         <button class="btn danger sm" onclick="closeModal();removeProblem('${id}')">삭제</button>
       </div>
     </div>
+    ${p.bank ? `<div class="bank-note">🏫 <b>학원 문제은행</b>에서 담은 문제입니다. 원본은 원장님만 고칠 수 있어 여기서 고친 내용은 저장되지 않습니다.
+      <button class="btn sm" onclick="bankCopyToMine('${p.id}')">✏ 내 문제로 복사해서 고치기</button></div>` : ''}
     ${twinRelHTML(p)}
     <details class="dprev" open><summary>👁 미리보기 — 학습지에 찍힐 모습 (아래에서 고치면 바로 바뀜)</summary><div id="e-prev"></div><div id="e-prev-imgs" class="pimgs"></div></details>
     <div class="field"><label>문제 본문</label><textarea id="e-question">${esc(p.question)}</textarea></div>
@@ -5161,7 +5259,7 @@ function openDetail(id){
     <div class="row" style="margin-bottom:.8rem"><button class="btn ghost sm" onclick="openFigSpecForProblem('${p.id}', -1)">📐 그래프·도형 새로 그리기</button>
       <span class="hint">식·좌표로 정확한 그림을 만들어 이 문제에 추가</span></div>
     <div class="row">
-      <button class="btn gold" onclick="saveDetail('${p.id}')">수정 저장</button>
+      ${p.bank ? `<button class="btn gold" onclick="bankCopyToMine('${p.id}')">✏ 내 문제로 복사해서 고치기</button>` : `<button class="btn gold" onclick="saveDetail('${p.id}')">수정 저장</button>`}
       <button class="btn ghost" onclick="closeModal()">닫기</button>
     </div>`;
   fillSubjectSelect($('#e-subject'));
@@ -5210,6 +5308,7 @@ function twinRelHTML(p){ // 상세 화면: 원본 ↔ 쌍둥이·변형 바로 �
 }
 async function saveDetail(id){
   const p = state.problems.find(x=>x.id===id); if(!p) return;
+  if(p.bank){ toast('학원 문제은행 문제는 원장님만 고칠 수 있습니다 — [✏ 내 문제로 복사해서 고치기]를 누르세요.'); return; }
   { const miss = missingRequiredGroups($('#e-tags').value.split(',').map(s=>s.trim()).filter(Boolean));
     if(miss.length && !confirm(`필수 태그 그룹에서 고르지 않았습니다: ${miss.join(', ')}\n그래도 저장할까요?`)) return; }
   p.question = $('#e-question').value.trim();
@@ -5242,9 +5341,11 @@ document.addEventListener('keydown', e=>{
 });
 
 async function removeProblem(id){
-  if(!confirm('이 문제를 삭제할까요? 되돌릴 수 없습니다.')) return;
+  const rp = state.problems.find(p=>p.id===id);
+  if(!confirm(rp && rp.bank ? '이 학원 문제를 내 DB에서 뺄까요? (학원 문제은행에는 그대로 있어 다시 담을 수 있습니다)'
+    : rp && rp.bankAt ? '이 문제를 삭제할까요? 되돌릴 수 없습니다.\n(학원 문제은행에 올린 것은 그대로 남습니다 — 내리려면 [🏫 학원 은행에서 내리기])' : '이 문제를 삭제할까요? 되돌릴 수 없습니다.')) return;
   await DB.del('problems', id);
-  sbQueueDel('problems', id);
+  if(rp && rp.bank) bankUnpick([id]).catch(()=>{}); else sbQueueDel('problems', id);
   state.problems = state.problems.filter(p=>p.id!==id);
   state.cart = state.cart.filter(c=>c!==id); persistCart();
   renderDB(); refreshCounts();
@@ -8655,7 +8756,8 @@ async function batchDelete(){
   const list = cartList();
   if(!list.length){ toast('선택된 문제가 없습니다.'); return; }
   if(!confirm(`선택한 ${list.length}개 문항을 삭제할까요? 되돌릴 수 없습니다.`)) return;
-  for(const p of list){ await DB.del('problems', p.id); sbQueueDel('problems', p.id); }
+  for(const p of list){ await DB.del('problems', p.id); if(!p.bank) sbQueueDel('problems', p.id); }
+  { const bk = list.filter(p=>p.bank).map(p=>p.id); if(bk.length) bankUnpick(bk).catch(()=>{}); }   // 학원 문제 사본: 담기 취소
   const ids = new Set(list.map(p=>p.id));
   state.problems = state.problems.filter(p=>!ids.has(p.id));
   state.cart = []; persistCart();
@@ -10841,6 +10943,8 @@ function sbUI(){
   if(o) o.style.display = on ? 'block' : 'none';
   if(on && $('#sb-user')) $('#sb-user').textContent =
     '✅ 로그인됨: '+(SB.user.email||'')+' — 저장할 때마다 자동으로 클라우드에 올라갑니다.';
+  if(on && GATE.step === 'pw') loginGateClose();               // 메일 링크·다른 탭 등으로 로그인되면 첫 화면 닫기
+  acctUI();
 }
 async function sbInit(){ // 시작 시: 전에 로그인한 적 있으면 조용히 세션 복원 후 변경분 내려받기
   if(localStorage.getItem('sp-lab-cloud') !== '1') return;
@@ -10851,11 +10955,11 @@ async function sbInit(){ // 시작 시: 전에 로그인한 적 있으면 조용
       if(SB.user) localStorage.setItem('sp-lab-cloud','1');
       sbUI();
       if(SB.user && ev === 'SIGNED_IN') sbPull(true).catch(()=>{});      // 새 기기·새 로그인은 처음부터 전부
-      if(SB.user && ev === 'SIGNED_IN') sbLoadTeam(); else if(!SB.user) sbLoadTeam();
+      if(SB.user && ev === 'SIGNED_IN'){ sbLoadTeam(); acadLoadRole(); } else if(!SB.user){ sbLoadTeam(); ACAD.role = ''; acadUI(); }
     });
     SB.listening = true;
     const { data } = await c.auth.getSession();
-    if(data && data.session){ SB.user = data.session.user; sbUI(); sbPull().catch(()=>{}); sbSyncSettingsNow(); sbLoadTeam(); }
+    if(data && data.session){ SB.user = data.session.user; sbUI(); sbPull().catch(()=>{}); sbSyncSettingsNow(); sbLoadTeam(); acadLoadRole(); }
   }catch(e){ /* 오프라인 등 — 로컬만으로 계속 동작 */ }
 }
 /* 팀 키 받기: 로그인한 계정이 팀원이면 team_config 한 줄이 읽힌다(아니면 0줄 — RLS). 표가 없거나 오류면 조용히 내 키로 */
@@ -10880,6 +10984,369 @@ function teamUI(){
   if(b) b.style.display = on ? 'block' : 'none';
   for(const id of ['#ai-key', '#ai-wsid']){ const el = $(id); if(el){ el.disabled = on; el.style.opacity = on ? .5 : ''; } }
 }
+/* ═══ 🏫 학원 문제은행 (표·권한: supabase/academy.sql) ═══
+   역할은 로그인 때 RPC academy_role() 로 한 번 묻는다: 'admin'(원장) | 'member'(팀원 선생님) | ''.
+   원장: 내 문제를 골라 [🏫 학원 은행에 올리기] → bank_problems(id 는 내 문제 id 그대로), 내 문제에 bankAt 표시.
+         올린 뒤 고치면 sbFlush 가 bankRepublish 로 다시 올림. [내리기] = deleted:true(그림·글은 비움).
+   선생님: 서버에서 검색(BANK_PAGE 개씩, 그림은 보이는 카드만 따로) → [⭐ 내 DB에 담기] = bank_picks 에 번호 + 이 기기 DB 에
+         읽기 전용 사본(p.bank = true, p.bankUpd = 서버 updated_at). 사본은 내 개인 동기화(problems 표)에 올라가지 않고,
+         로그인할 때마다 bankSyncPicks 가 원본이 바뀌었으면 새로 받고, 내려간 원본·다른 기기에서 뺀 것은 지운다.
+         고치려면 [✏ 내 문제로 복사] → 새 id 의 내 문제(copiedFrom). 팀에서 빠지거나 로그아웃하면 사본을 지운다. */
+const ACAD = { role:'', pending:null, page:1, rows:[], total:0, seq:0 };
+const BANK_PAGE = 20;
+const bankData = rec=>{ const d = {...rec}; delete d.bank; delete d.bankUpd; delete d.bankAt; return d; };
+function acadLoadRole(){
+  const run = (async ()=>{
+    await null;
+    let role = '', ok = false;
+    try{
+      if(SB.user){
+        const c = await sbLoad();
+        const { data, error } = await c.rpc('academy_role');
+        if(!error){ ok = true; role = (data === 'admin' || data === 'member') ? data : ''; }
+      }
+    }catch(e){}
+    if(ACAD.pending !== run) return;
+    ACAD.pending = null; ACAD.role = role; acadUI();
+    if(role) await bankSyncPicks().catch(e=>{ try{ errLog('학원 문제 받기 실패', e.message||e); }catch(_){} });
+    else if(ok && SB.user) await bankPurgeLocal();          // 팀에서 빠진 계정 → 이 기기의 학원 문제 사본 지움
+  })();
+  ACAD.pending = run;
+  return run;
+}
+function acadUI(){
+  const r = ACAD.role, show = (sel, on)=>{ const el = $(sel); if(el) el.style.display = on ? '' : 'none'; };
+  show('#nav-bank', !!r); show('#filter-owner', !!r || state.problems.some(p=>p.bank));
+  show('#cb-bank-up', r === 'admin'); show('#cb-bank-down', r === 'admin');
+  acctUI();
+  if(!r && $('#view-bank').classList.contains('active')) renderBank();
+}
+async function bankPurgeLocal(){
+  const ids = state.problems.filter(p=>p.bank).map(p=>p.id);
+  if(!ids.length) return 0;
+  for(const id of ids) await DB.del('problems', id);
+  const gone = new Set(ids);
+  state.problems = state.problems.filter(p=>!gone.has(p.id));
+  state.cart = state.cart.filter(id=>!gone.has(id)); persistCart(); refreshCounts();
+  if($('#view-db').classList.contains('active')) renderDB();
+  return ids.length;
+}
+/* 서버의 학원 문제를 이 기기 DB 에 읽기 전용 사본으로(8개씩 — 그림이 커서) */
+async function bankFetchInto(ids){
+  if(!ids.length) return 0;
+  const c = await sbLoad(); let n = 0;
+  for(let i=0; i<ids.length; i+=SB_CHUNK){
+    const { data, error } = await c.from('bank_problems').select('id,data,updated_at,deleted').in('id', ids.slice(i, i+SB_CHUNK));
+    if(error) throw error;
+    for(const row of data || []){
+      if(row.deleted || !row.data || typeof row.data !== 'object') continue;
+      const own = state.problems.find(p=>p.id === row.id);
+      if(own && !own.bank) continue;                         // 원장 자신의 문제(원본)는 건드리지 않음
+      const rec = sanitizeImportedProblem(bankData(row.data));
+      rec.id = String(row.id).replace(/[^\w.-]/g, '');
+      if(typeof rec.question !== 'string') rec.question = '';
+      rec.bank = true; rec.bankUpd = +row.updated_at || 0;
+      const stored = await saveProblem(rec);
+      const light = lightenProblem(stored);
+      if(own) Object.assign(own, light); else state.problems.push(light);
+      n++;
+    }
+  }
+  return n;
+}
+/* 로그인 때: 내 계정의 담기 목록(bank_picks) ↔ 이 기기의 사본 맞추기 */
+async function bankSyncPicks(){
+  if(!SB.user || !ACAD.role) return 0;
+  const c = await sbLoad();
+  const picks = [];
+  for(let from = 0; ; from += 1000){
+    const { data, error } = await c.from('bank_picks').select('bank_id').range(from, from + 999);
+    if(error) throw error;
+    picks.push(...(data || []).map(r=>String(r.bank_id)));
+    if(!data || data.length < 1000) break;
+  }
+  const want = new Set(picks), local = new Map(state.problems.map(p=>[p.id, p]));
+  const need = [], gone = [];
+  for(let i=0; i<picks.length; i+=200){
+    const ids = picks.slice(i, i+200);
+    const { data, error } = await c.from('bank_problems').select('id,updated_at,deleted').in('id', ids);
+    if(error) throw error;
+    const seen = new Set();
+    for(const r of data || []){
+      seen.add(String(r.id));
+      if(r.deleted){ gone.push(String(r.id)); continue; }
+      const l = local.get(String(r.id));
+      if(!l || (l.bank && (+l.bankUpd || 0) < (+r.updated_at || 0))) need.push(String(r.id));
+    }
+    ids.forEach(id=>{ if(!seen.has(id)) gone.push(id); });
+  }
+  const n = await bankFetchInto(need);
+  const goneSet = new Set(gone);
+  const drop = state.problems.filter(p=>p.bank && (!want.has(p.id) || goneSet.has(p.id))).map(p=>p.id);
+  for(const id of drop) await DB.del('problems', id);
+  if(drop.length){ const d = new Set(drop); state.problems = state.problems.filter(p=>!d.has(p.id)); state.cart = state.cart.filter(id=>!d.has(id)); persistCart(); }
+  if(gone.length) await c.from('bank_picks').delete().in('bank_id', gone);
+  if(n || drop.length){
+    refreshCounts(); acadUI();
+    if($('#view-db').classList.contains('active')) renderDB();
+    if($('#view-sheet').classList.contains('active')) renderSheet();
+    if(drop.length) toast(`🏫 학원 문제은행에서 내려간 문제 ${drop.length}개를 내 DB에서 뺐습니다.`);
+  }
+  return n;
+}
+/* 선생님: 학원 문제를 내 DB에 담기(+학습지에 담기). 원장은 자기 문제라 담을 것이 없으면 학습지에만 */
+async function bankPick(ids, toCart){
+  ids = [...new Set(ids.map(String))];
+  if(!ids.length) return 0;
+  if(!SB.user || !ACAD.role){ toast('학원 팀원으로 로그인해야 합니다.'); return 0; }
+  const find = id=>state.problems.find(p=>p.id === id);
+  const notMine = ids.filter(id=>{ const l = find(id); return !l || l.bank; });   // 원장 자신의 문제는 담을 필요 없음
+  let n = 0;
+  if(notMine.length){
+    const c = await sbLoad();
+    const { error } = await c.from('bank_picks').upsert(notMine.map(id=>({ bank_id:id, added_at:Date.now() })));
+    if(error){ toast('⚠ 담기 실패: '+sbErrKo(error)); return 0; }
+    const missing = notMine.filter(id=>!find(id));
+    if(missing.length > 40) toast(`🏫 학원 문제 ${missing.length}개를 받는 중…`);
+    try{ n = await bankFetchInto(missing); }catch(e){ toast('⚠ 학원 문제 받기 실패: '+sbErrKo(e)); return 0; }
+  }
+  if(toCart) for(const id of ids) if(state.problems.some(p=>p.id === id) && !state.cart.includes(id)) state.cart.push(id);
+  persistCart(); refreshCounts(); acadUI();
+  if($('#view-bank').classList.contains('active')) bankRenderList();
+  toast(toCart ? `🧺 학습지에 ${ids.length}개 담았습니다${n ? ` (내 DB에도 ${n}개 저장)` : ''}.` : `⭐ 내 DB에 ${n || ids.length}개 담았습니다 — [문제 검색·작업]에서 🏫 표시로 보입니다.`);
+  return n;
+}
+async function bankUnpick(ids){
+  if(!SB.user || !ids.length) return;
+  const c = await sbLoad();
+  const { error } = await c.from('bank_picks').delete().in('bank_id', ids);
+  if(error) throw error;
+}
+/* 학원 문제 → 내 문제(새 id). 내 계정으로 동기화되고 마음대로 고칠 수 있다 */
+async function bankCopyToMine(id){
+  const full = await DB.get('problems', id).catch(()=>null);
+  if(!full){ toast('문제를 찾지 못했습니다.'); return; }
+  const now = Date.now();
+  const rec = {...bankData(full), id: uid(), copiedFrom: id, createdAt: now, updatedAt: now};
+  const stored = await saveProblem(rec);
+  state.problems.push(lightenProblem(stored));
+  refreshCounts(); closeModal();
+  if($('#view-db').classList.contains('active')) renderDB();
+  openDetail(rec.id);
+  toast('✏ 내 문제로 복사했습니다 — 이제 마음대로 고칠 수 있습니다(학원 원본은 그대로).');
+}
+/* 원장: 선택한 내 문제 → 학원 은행 */
+async function bankPublishSel(){
+  if(ACAD.role !== 'admin'){ toast('원장 계정만 학원 문제은행에 올릴 수 있습니다.'); return; }
+  const list = cartList().filter(p=>!p.bank);
+  if(!list.length){ toast('올릴 내 문제를 먼저 선택하세요(학원에서 담은 문제는 제외).'); return; }
+  if(!confirm(`선택한 문제 ${list.length}개를 학원 문제은행에 올립니다.\n팀원 선생님 모두가 검색해 쓸 수 있게 됩니다. 올린 뒤 고치면 자동으로 다시 올라갑니다.\n계속할까요?`)) return;
+  aiBatchStart('🏫 학원 문제은행에 올리는 중');
+  let n = 0;
+  try{
+    const c = await sbLoad();
+    for(let i=0; i<list.length; i+=SB_CHUNK){
+      if(AI_BATCH.cancel) break;
+      const part = list.slice(i, i+SB_CHUNK), rows = [];
+      for(const p of part){ const rec = await DB.get('problems', p.id).catch(()=>null); if(rec) rows.push({ id: rec.id, data: bankData(rec), updated_at: Date.now(), deleted: false }); }
+      if(!rows.length) continue;
+      const { error } = await c.from('bank_problems').upsert(rows);
+      if(error) throw error;
+      await bankMarkLocal(rows.map(r=>r.id), Date.now());
+      n += rows.length; toast(`🏫 올리는 중… ${n}/${list.length}`);
+    }
+    toast(`✅ 학원 문제은행에 ${n}개 올렸습니다.`);
+  }catch(e){ toast(`⚠ ${n}개까지 올리고 멈췄습니다: `+sbErrKo(e)); }
+  finally{ aiBatchDone(); renderDB(); }
+}
+/* 내 문제의 bankAt 표시만 바꿈(DB 의 전체 레코드를 그대로 다시 씀 — 그림 보존, 개인 동기화 다시 안 함) */
+async function bankMarkLocal(ids, at){
+  for(const id of ids){
+    const rec = await DB.get('problems', id).catch(()=>null); if(!rec) continue;
+    if(at) rec.bankAt = at; else delete rec.bankAt;
+    await DB.put('problems', rec);
+    const l = state.problems.find(p=>p.id === id); if(l){ if(at) l.bankAt = at; else delete l.bankAt; }
+  }
+}
+async function bankRepublish(recs){
+  if(ACAD.role !== 'admin' || !recs.length) return;
+  const c = await sbLoad(), now = Date.now();
+  const { error } = await c.from('bank_problems').upsert(recs.map(r=>({ id: r.id, data: bankData(r), updated_at: now, deleted: false })));
+  if(error) throw error;
+  await bankMarkLocal(recs.map(r=>r.id), now);
+}
+async function bankUnpublish(ids){
+  if(ACAD.role !== 'admin' || !ids.length) return 0;
+  const c = await sbLoad();
+  for(let i=0; i<ids.length; i+=200){
+    const { error } = await c.from('bank_problems').upsert(ids.slice(i, i+200).map(id=>({ id, data: {}, updated_at: Date.now(), deleted: true })));
+    if(error) throw error;
+  }
+  await bankMarkLocal(ids.filter(id=>state.problems.some(p=>p.id === id && !p.bank)), 0);
+  return ids.length;
+}
+async function bankUnpublishSel(){
+  const list = cartList().filter(p=>p.bankAt);
+  if(!list.length){ toast('학원 문제은행에 올린 문제(🏫 학원 공개)를 먼저 선택하세요.'); return; }
+  if(!confirm(`선택한 문제 ${list.length}개를 학원 문제은행에서 내립니다.\n선생님들이 담아 둔 사본도 다음 로그인 때 사라집니다. 내 문제는 그대로 남습니다.\n계속할까요?`)) return;
+  try{ const n = await bankUnpublish(list.map(p=>p.id)); toast(`🏫 ${n}개를 학원 문제은행에서 내렸습니다.`); }
+  catch(e){ toast('⚠ 내리기 실패: '+sbErrKo(e)); }
+  renderDB();
+}
+/* ── 학원 문제은행 화면 ── */
+function renderBank(){
+  const intro = $('#bank-intro'), tools = $('#bank-tools'), list = $('#bank-list');
+  const off = msg=>{ intro.innerHTML = msg; tools.style.display = 'none'; list.innerHTML = ''; $('#bank-pager').innerHTML = ''; $('#bank-count').textContent = '';
+    $('#bank-pickpage').style.display = $('#bank-cartpage').style.display = 'none'; };
+  if(!SB.user) return off('학원 문제은행은 <b>로그인한 학원 선생님</b>만 볼 수 있습니다. [백업·데이터] → ☁️ 클라우드 로그인에서 학원에 등록된 이메일로 로그인하세요.');
+  if(ACAD.pending) return off('🏫 학원 계정을 확인하는 중…'), ACAD.pending.then(()=>{ if($('#view-bank').classList.contains('active')) renderBank(); });
+  if(!ACAD.role) return off('이 계정은 학원 팀원으로 등록되어 있지 않습니다. 원장님께 이 이메일을 팀원 명단에 넣어 달라고 하세요.');
+  tools.style.display = ''; $('#bank-pickpage').style.display = $('#bank-cartpage').style.display = '';
+  intro.innerHTML = ACAD.role === 'admin'
+    ? '원장님 계정입니다. 학원 선생님 모두가 검색해 쓰는 공용 문제입니다. 올리기: [문제 검색·작업]에서 문제를 선택 → 아래 검은 띠의 <b>[🏫 학원 은행에 올리기]</b>. 올린 문제를 고치면 자동으로 다시 올라갑니다.'
+    : '원장님이 올린 학원 공용 문제입니다. 검색해서 <b>[⭐ 내 DB에 담기]</b>를 누르면 내 계정에 저장되어(원본과 연결 — 원장님이 고치면 같이 바뀜) 학습지에 쓸 수 있습니다. 고치고 싶으면 담은 문제를 열어 [✏ 내 문제로 복사].';
+  if(!$('#bank-subject').options.length){
+    $('#bank-subject').innerHTML = '<option value="">과목 전체</option>'+Object.keys(CURRICULUM).map(s=>`<option>${esc(s)}</option>`).join('');
+    $('#bank-grade').innerHTML = '<option value="">학년 전체</option>'+GRADES.slice(1).map(g=>`<option>${esc(g)}</option>`).join('');
+    bankFillChapters();
+    $('#bank-q').addEventListener('keydown', e=>{ if(e.key === 'Enter') bankSearch(1); });
+  }
+  bankSearch(ACAD.page || 1);
+}
+function bankFillChapters(){
+  const s = $('#bank-subject').value;
+  $('#bank-chapter').innerHTML = '<option value="">대단원 전체</option>'+(s ? Object.keys(CURRICULUM[s]||{}) : []).map(c=>`<option>${esc(c)}</option>`).join('');
+}
+const likeEsc = t=>t.replace(/[\\%_]/g, m=>'\\'+m);
+async function bankSearch(page){
+  if(!ACAD.role) return;
+  page = Math.max(1, page || 1); ACAD.page = page;
+  const seq = ++ACAD.seq;
+  $('#bank-count').textContent = '🔎 찾는 중…';
+  try{
+    const c = await sbLoad();
+    let q = c.from('bank_problems').select('id,meta,updated_at', { count:'exact' }).eq('deleted', false);
+    const sub = $('#bank-subject').value, ch = $('#bank-chapter').value, g = $('#bank-grade').value, d = $('#bank-diff').value;
+    if(sub) q = q.eq('subject', sub);
+    if(ch) q = q.eq('chapter', ch);
+    if(g) q = q.eq('grade', g);
+    if(d) q = q.eq('difficulty', +d);
+    for(const t of $('#bank-q').value.trim().toLowerCase().split(/\s+/).filter(Boolean).slice(0, 6)) q = q.ilike('search', '%'+likeEsc(t)+'%');
+    const { data, error, count } = await q.order('created', { ascending:false, nullsFirst:false }).range((page-1)*BANK_PAGE, page*BANK_PAGE - 1);
+    if(seq !== ACAD.seq) return;                               // 더 늦게 누른 검색이 이긴다
+    if(error) throw error;
+    ACAD.rows = (data || []).filter(r=>r && r.meta && typeof r.meta === 'object'); ACAD.total = count || 0;
+    bankRenderList();
+  }catch(e){
+    if(seq !== ACAD.seq) return;
+    $('#bank-count').textContent = '';
+    $('#bank-list').innerHTML = `<div class="empty" style="grid-column:1/-1">학원 문제은행을 불러오지 못했습니다: ${esc(sbErrKo(e))}<div class="hint" style="margin-top:.4rem">원장님이 Supabase 에 supabase/academy.sql 을 실행했는지 확인하세요.</div></div>`;
+  }
+}
+function bankCardHTML(r){
+  const m = r.meta, id = String(r.id), idj = escJs(id), loc = state.problems.find(p=>p.id === id);
+  const mine = loc && !loc.bank, picked = loc && loc.bank, inCart = state.cart.includes(id);
+  const unit = [m.subject, m.chapter, m.section, m.subsection, m.utype].filter(Boolean).map(String).join(' › ');
+  const diff = Math.min(5, Math.max(1, parseInt(m.difficulty, 10) || 3));
+  return `<div class="pcard bcard ${inCart?'selected':''}" data-bid="${esc(id)}">
+    <div class="pc-top">
+      ${mine ? '<span class="tag bank">원장님 문제</span>' : picked ? '<span class="tag bank">⭐ 내 DB에 있음</span>' : ''}
+      ${m.answer || (m.solImgN > 0) ? '<span class="tag" style="background:#e4f2e8;color:var(--ok)">해설</span>' : ''}
+    </div>
+    ${m.question ? `<div class="pc-text">${esc(stripBoxMarks(String(m.question)))}</div>` : ''}
+    ${(+m.imgN || 0) > 0 ? `<div class="pimgs"><img data-bimg="${esc(id)}" alt="문항 이미지" style="min-height:40px;background:#f3f3ee"></div>` : ''}
+    <div class="pc-tags">
+      <div class="trow"><span class="tl">단원</span><span><span class="tag">${esc(unit || '미분류')}</span></span></div>
+      ${m.srcName ? `<div class="trow"><span class="tl">출처</span><span><span class="tag src">${esc(m.srcType||'출처')} › ${esc(m.srcName)}${m.srcYear?' › '+esc(m.srcYear):''}${m.origNo?' › '+esc(m.origNo)+'번':''}</span></span></div>` : ''}
+      <div class="trow"><span class="tl">정보</span><span>${m.grade?`<span class="tag diff">${esc(m.grade)}</span>`:''}<span class="tag diff">${'●'.repeat(diff)}</span></span></div>
+    </div>
+    <div class="row bc-acts" style="margin-top:.6rem;gap:.4rem;flex-wrap:wrap">
+      ${mine || picked ? '' : `<button class="btn ghost sm" onclick="bankPick(['${idj}'],false)">⭐ 내 DB에 담기</button>`}
+      <button class="btn ${inCart?'gold':'ghost'} sm" onclick="${inCart ? `toggleCart('${idj}');bankRenderList()` : `bankPick(['${idj}'],true)`}">${inCart?'담김 ✓':'🧺 학습지에'}</button>
+      ${ACAD.role === 'admin' ? `<button class="btn ghost sm" style="color:var(--danger);margin-left:auto" onclick="bankUnpublishOne('${idj}')">내리기</button>` : ''}
+    </div></div>`;
+}
+function bankRenderList(){
+  const rows = ACAD.rows, pages = Math.max(1, Math.ceil(ACAD.total / BANK_PAGE)), wrap = $('#bank-list');
+  $('#bank-count').textContent = `학원 문제 ${ACAD.total.toLocaleString('ko-KR')}개 중 ${ACAD.total ? (ACAD.page-1)*BANK_PAGE+1 : 0}~${Math.min(ACAD.page*BANK_PAGE, ACAD.total)}` + (pages > 1 ? ` · ${ACAD.page}/${pages} 페이지` : '');
+  wrap.innerHTML = rows.length ? rows.map(bankCardHTML).join('')
+    : `<div class="empty" style="grid-column:1/-1">${ACAD.role === 'admin' && !$('#bank-q').value && !$('#bank-subject').value ? '아직 학원 문제은행이 비어 있습니다. [문제 검색·작업]에서 문제를 선택하고 아래 띠의 [🏫 학원 은행에 올리기]를 누르세요.' : '조건에 맞는 학원 문제가 없습니다.'}</div>`;
+  renderMath(wrap);
+  $('#bank-pager').innerHTML = pages > 1 ? `<button class="btn ghost sm" ${ACAD.page<=1?'disabled':''} onclick="bankSearch(${ACAD.page-1})">← 이전</button>
+    <span class="hint">${ACAD.page} / ${pages}</span><button class="btn ghost sm" ${ACAD.page>=pages?'disabled':''} onclick="bankSearch(${ACAD.page+1})">다음 →</button>` : '';
+  bankLoadImages(rows.filter(r=>(+r.meta.imgN || 0) > 0).map(r=>String(r.id)));
+}
+/* 보이는 카드의 첫 그림만: 이 기기에 사본이 있으면 거기서, 없으면 서버에서 그림 칸만 */
+async function bankLoadImages(ids){
+  const seq = ACAD.seq, far = [];
+  for(const id of ids){
+    const loc = state.problems.find(p=>p.id === id);
+    if(loc){ const im = await imagesOf(loc); const el = document.querySelector(`#bank-list img[data-bimg="${CSS.escape(id)}"]`); if(el && im[0]) el.src = im[0]; }
+    else far.push(id);
+  }
+  if(!far.length) return;
+  try{
+    const c = await sbLoad();
+    for(let i=0; i<far.length; i+=SB_CHUNK){
+      const { data, error } = await c.from('bank_problems').select('id,images:data->images').in('id', far.slice(i, i+SB_CHUNK));
+      if(error || seq !== ACAD.seq) return;
+      for(const r of data || []){
+        const src = Array.isArray(r.images) && r.images.find(d=>typeof d === 'string' && IMG_DATA_RE.test(d));
+        const el = document.querySelector(`#bank-list img[data-bimg="${CSS.escape(String(r.id))}"]`);
+        if(el && src) el.src = src;
+      }
+    }
+  }catch(e){}
+}
+function bankPickPage(toCart){ return bankPick(ACAD.rows.map(r=>String(r.id)), toCart); }
+async function bankUnpublishOne(id){
+  if(!confirm('이 문제를 학원 문제은행에서 내릴까요?\n선생님들이 담아 둔 사본도 다음 로그인 때 사라집니다. 원장님 문제는 그대로 남습니다.')) return;
+  try{ await bankUnpublish([id]); toast('🏫 학원 문제은행에서 내렸습니다.'); bankSearch(ACAD.page); }
+  catch(e){ toast('⚠ 내리기 실패: '+sbErrKo(e)); }
+}
+/* ═══ 🔑 로그인 첫 화면 · 옆 메뉴 계정 칸 ═══
+   시작할 때 로그인 안 돼 있으면 첫 화면(#login-gate). [로그인 없이 이 기기에서만 쓰기]를 고르면(sp-lab-local) 다음부터 묻지 않음.
+   메일 링크로 들어오거나 숫자 코드로 로그인하면 [비밀번호 만들기] 단계. 자동화 브라우저(navigator.webdriver)에서는 띄우지 않음
+   — 테스트에서 보려면 localStorage 'sp-lab-gate' = '1'. */
+const GATE = { step:'' };
+function loginGateBlocked(){ try{ return navigator.webdriver && localStorage.getItem('sp-lab-gate') !== '1'; }catch(e){ return false; } }
+function loginGateOpen(step){
+  step = step || 'pw';
+  if(step === 'pw' && (SB.user || loginGateBlocked())) return;
+  GATE.step = step;
+  $('#login-gate').style.display = 'flex';
+  $('#lg-step-pw').style.display = step === 'pw' ? '' : 'none';
+  $('#lg-step-setpw').style.display = step === 'setpw' ? '' : 'none';
+  $('#lg-skip').style.display = step === 'pw' ? '' : 'none';
+  $('#g-status').textContent = '';
+  setTimeout(()=>{ const el = step === 'pw' ? ($('#g-email').value ? $('#g-pw-login') : $('#g-email')) : $('#g-pw'); try{ el.focus(); }catch(e){} }, 30);
+}
+function loginGateClose(){ GATE.step = ''; $('#login-gate').style.display = 'none'; }
+function loginGateSkip(){
+  try{ localStorage.setItem('sp-lab-local', '1'); }catch(e){}
+  loginGateClose();
+  toast('이 브라우저에만 저장합니다 — 언제든 왼쪽 아래 [🔑 로그인]으로 로그인할 수 있어요.');
+}
+async function loginGateInit(){
+  const fromLink = /access_token=/.test(location.hash || '');
+  if(fromLink) try{ localStorage.setItem('sp-lab-cloud', '1'); }catch(e){}
+  acctUI();
+  await sbInit();
+  if(SB.user){ if(fromLink && !loginGateBlocked()) loginGateOpen('setpw'); return; }
+  let local = false; try{ local = localStorage.getItem('sp-lab-local') === '1'; }catch(e){}
+  if(!local) loginGateOpen('pw');
+}
+function acctUI(){
+  const box = $('#sb-acct'); if(!box) return;
+  if(!SB.user){
+    box.innerHTML = `<button class="btn gold sm" style="justify-content:center" onclick="loginGateOpen('pw')">🔑 로그인</button>
+      <span class="sa-note">지금은 이 브라우저에만 저장됩니다. 로그인하면 어디서나 이어지고 학원 문제은행도 씁니다.</span>`;
+    return;
+  }
+  const em = String(SB.user.email || ''), role = ACAD.role === 'admin' ? '🏫 원장님' : ACAD.role === 'member' ? '🏫 학원 선생님' : '개인 계정';
+  box.innerHTML = `<div class="sa-who"><span class="sa-av">${esc(em.slice(0, 1) || '?')}</span><span class="sa-txt"><b title="${esc(em)}">${esc(em)}</b><small>${role} · ☁️ 자동 저장</small></span></div>
+    <div class="sa-row"><button class="btn ghost sm" onclick="go('data')">계정·백업</button><button class="btn ghost sm" onclick="if(confirm('로그아웃할까요? 이 기기에 저장된 내 문제는 그대로 남습니다.'))sbLogout()">로그아웃</button></div>`;
+}
 /* Supabase 영어 오류 → 쉬운 우리말 */
 function sbErrKo(e){
   const m = String(e && e.message || e || '');
@@ -10891,24 +11358,26 @@ function sbErrKo(e){
   if(/network|fetch/i.test(m)) return '인터넷 연결을 확인해 주세요.';
   return m;
 }
-async function sbPwLogin(){
-  const email = ($('#sb-email').value||'').trim(), password = $('#sb-pw-login').value;
+const sbF = (f, n)=>$('#'+(f||'sb')+'-'+n);          // 로그인 칸: 'sb' = [백업·데이터] 화면, 'g' = 로그인 첫 화면
+async function sbPwLogin(f){
+  const email = (sbF(f,'email').value||'').trim(), password = sbF(f,'pw-login').value;
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ toast('이메일 주소를 입력하세요.'); return; }
   if(!password){ toast('비밀번호를 입력하세요.'); return; }
   try{
     const c = await sbLoad();
-    $('#sb-status').textContent = '⏳ 로그인 중…';
+    sbF(f,'status').textContent = '⏳ 로그인 중…';
     const { error } = await c.auth.signInWithPassword({ email, password });
     if(error) throw error;
-    $('#sb-pw-login').value = '';
+    sbF(f,'pw-login').value = '';
     localStorage.setItem('sp-lab-cloud','1');
     await sbInit();                                               // 세션 반영·자동 동기화 시작 (새로고침 없이)
-    $('#sb-status').textContent = '✅ 로그인했습니다.';
+    sbF(f,'status').textContent = '✅ 로그인했습니다.';
     toast('✅ 로그인했습니다 — 클라우드의 문제를 내려받는 중');
-  }catch(e){ $('#sb-status').textContent = '⚠ '+sbErrKo(e); }
+    if(f === 'g') loginGateClose();
+  }catch(e){ sbF(f,'status').textContent = '⚠ '+sbErrKo(e); }
 }
-async function sbVerifyCode(){
-  const email = ($('#sb-email').value||'').trim(), token = ($('#sb-code').value||'').replace(/\s/g,'');
+async function sbVerifyCode(f){
+  const email = (sbF(f,'email').value||'').trim(), token = (sbF(f,'code').value||'').replace(/\s/g,'');
   if(!email || !/^\d{6,8}$/.test(token)){ toast('이메일과 메일 속 숫자 코드를 입력하세요.'); return; }
   try{
     const c = await sbLoad();
@@ -10916,27 +11385,30 @@ async function sbVerifyCode(){
     if(error) throw error;
     localStorage.setItem('sp-lab-cloud','1');
     await sbInit();
-    $('#sb-status').textContent = '✅ 로그인했습니다.';
-  }catch(e){ $('#sb-status').textContent = '⚠ '+sbErrKo(e); }
+    sbF(f,'status').textContent = f === 'g' ? '' : '✅ 로그인했습니다.';
+    if(f === 'g') loginGateOpen('setpw');
+  }catch(e){ sbF(f,'status').textContent = '⚠ '+sbErrKo(e); }
 }
-async function sbSendLink(){
-  const email = ($('#sb-email').value||'').trim();
+async function sbSendLink(f){
+  const email = (sbF(f,'email').value||'').trim();
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ toast('이메일 주소를 입력하세요.'); return; }
   try{
     const c = await sbLoad();
-    $('#sb-status').textContent = '⏳ 로그인 메일 보내는 중…';
+    sbF(f,'status').textContent = '⏳ 로그인 메일 보내는 중…';
     const { error } = await c.auth.signInWithOtp({ email, options:{ emailRedirectTo: location.origin + location.pathname } });
     if(error) throw error;
     localStorage.setItem('sp-lab-cloud','1');
-    $('#sb-status').innerHTML = '📧 메일을 보냈습니다! <b>지금 로그인하려는 이 기기에서</b> 메일함을 열고 메일 속 링크를 누르세요(다른 기기에서 누르면 그 기기만 로그인됩니다). 메일에 6자리 숫자가 있으면 아래 칸에 넣어도 됩니다. 안 보이면 스팸함도 확인하세요.<br>로그인한 뒤에는 [🔑 비밀번호 설정]을 해 두면 다음부터 메일 없이 로그인됩니다.';
-    $('#sb-code-row').style.display = 'flex';
-  }catch(e){ $('#sb-status').textContent = '⚠ '+sbErrKo(e); }
+    sbF(f,'status').innerHTML = f === 'g' ? '📧 메일을 보냈습니다! <b>이 기기에서</b> 메일함을 열고 메일 속 로그인 링크를 누르세요(새 탭에서 열리며 로그인됩니다). 메일에 숫자가 있으면 위 칸에 넣어도 됩니다. 안 보이면 스팸함도 확인하세요.' : '📧 메일을 보냈습니다! <b>지금 로그인하려는 이 기기에서</b> 메일함을 열고 메일 속 링크를 누르세요(다른 기기에서 누르면 그 기기만 로그인됩니다). 메일에 6자리 숫자가 있으면 아래 칸에 넣어도 됩니다. 안 보이면 스팸함도 확인하세요.<br>로그인한 뒤에는 [🔑 비밀번호 설정]을 해 두면 다음부터 메일 없이 로그인됩니다.';
+    sbF(f,'code-row').style.display = 'flex';
+  }catch(e){ sbF(f,'status').textContent = '⚠ '+sbErrKo(e); }
 }
 async function sbLogout(){
   try{ const c = await sbLoad(); await c.auth.signOut(); }catch(e){}
   SB.user = null; TEAM.key = ''; TEAM.wsid = ''; TEAM.pending = null; teamUI();
+  ACAD.role = ''; ACAD.pending = null; acadUI(); await bankPurgeLocal();      // 이 기기의 학원 문제 사본도 지움(다시 로그인하면 받음)
   localStorage.removeItem('sp-lab-cloud'); localStorage.removeItem('sp-lab-cloudsince');
   sbUI(); toast('로그아웃했습니다 — 이 기기에 저장된 문제는 그대로 남아 있습니다.');
+  loginGateOpen('pw');
 }
 
 /* ═══ ☁️ 설정도 계정에: 로그인하면 AI 키·모델·워크스페이스·구글 클라이언트 ID·태그 그룹·단원 구성 등이 따라온다 ═══
@@ -11053,12 +11525,14 @@ async function sbFlush(){
           if(it.del) rows.push({ id: it.id, data: {}, updated_at: Date.now(), deleted: true });
           else{
             const rec = await DB.get(table, it.id).catch(()=>null);
+            if(rec && rec.bank) continue;                       // 학원 문제 사본은 내 계정에 올리지 않음
             if(rec) rows.push({ id: it.id, data: rec, updated_at: Date.now(), deleted: false });   // updated_at = 올린 시각(증분 기준)
           }
         }
         if(rows.length){
           const { error } = await c.from(table).upsert(rows);
           if(error) throw error;
+          if(table === 'problems' && ACAD.role === 'admin') await bankRepublish(rows.filter(r=>!r.deleted && r.data.bankAt && (r.data.updatedAt||0) > r.data.bankAt).map(r=>r.data));
         }
         part.forEach(it=>SB.queue.delete(it.key));      // 성공분만 큐에서 제거 — 실패분은 자동 재시도
       }
@@ -11143,7 +11617,7 @@ async function sbPushAll(){ // 최초 이전: 이 기기의 전체를 업로드
   try{
     const c = await sbLoad();
     const recs = [];
-    await DB.each('problems', rec=>recs.push(rec));
+    await DB.each('problems', rec=>{ if(!rec.bank) recs.push(rec); });     // 학원 문제 사본은 내 계정에 올리지 않음
     for(let i=0; i<recs.length; i+=SB_CHUNK){
       if(AI_BATCH.cancel){ stopped = true; break; }
       const now = Date.now();
@@ -11166,15 +11640,16 @@ async function sbPushAll(){ // 최초 이전: 이 기기의 전체를 업로드
   }catch(e){ toast('⚠ 올리기 실패: '+(e.message||e)); }
   finally{ aiBatchDone(); }
 }
-async function sbSetPassword(){ // 자동화 스크립트(signInWithPassword)용 비밀번호
-  const pw = $('#sb-pw').value;
+async function sbSetPassword(f){ // 자동화 스크립트(signInWithPassword)용 비밀번호
+  const pw = sbF(f,'pw').value;
   if(pw.length < 8){ toast('비밀번호는 8자 이상으로 입력하세요.'); return; }
   try{
     const c = await sbLoad();
     const { error } = await c.auth.updateUser({ password: pw });
     if(error) throw error;
-    $('#sb-pw').value = '';
+    sbF(f,'pw').value = '';
     toast('🔑 비밀번호 설정 완료 — 이제 다른 기기에서도 이메일 + 이 비밀번호로 로그인됩니다.');
+    if(f === 'g') loginGateClose();
   }catch(e){ toast('⚠ 설정 실패: '+sbErrKo(e)); }
 }
 async function sbPullAll(){
@@ -11514,7 +11989,7 @@ function dashGo(f){
   workInit();                                              // 끝내지 못한 분할 작업이 있으면 [▶ 이어서 하기] 띠
   fillSettingsUI();
   window.__settingsReady = true;
-  sbInit();                                                // 클라우드 로그인 상태면 세션 복원 + 변경분 내려받기
+  loginGateInit();                                         // 클라우드 로그인 상태면 세션 복원 + 변경분 내려받기, 아니면 로그인 첫 화면
   renderErrCount();
  }catch(e){
   console.error(e);
