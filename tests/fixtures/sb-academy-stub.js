@@ -47,7 +47,7 @@ function academyServer(opt){
     }
     return JSON.parse(JSON.stringify(o));
   };
-  const log = [];
+  const log = [], flags = { failWrites: false };
   async function call(qs, uid, email){
     const q = JSON.parse(qs); if(uid) users.set(uid, email);
     log.push(q.rpc || (q.op + ' ' + q.table));
@@ -56,6 +56,7 @@ function academyServer(opt){
       return { data: null, error: { message: 'stub: 모르는 rpc ' + q.rpc } }; }
     const t = T[q.table]; if(!t) return { data: null, error: { message: 'relation "' + q.table + '" does not exist' } };
     if(!uid) return { data: [], error: null };
+    if(q.op === 'upsert' && flags.failWrites) return { data: null, error: { message: 'Failed to fetch' } };   // 연결 끊김 흉내
     if(q.op === 'upsert'){
       for(const raw of q.rows){
         let r = { ...raw }; if(q.table !== 'bank_problems' && q.table !== 'team_config') r.user_id = r.user_id || uid; else if(q.table === 'bank_problems') r.owner = r.owner || uid;
@@ -74,7 +75,7 @@ function academyServer(opt){
     if(q.range) rows = rows.slice(q.range[0], q.range[1] + 1);
     return { data: rows.map(r => pick(r, q.cols)), error: null, count: q.count ? count : null };
   }
-  return { T, call, log, admins, members, role, users };
+  return { T, call, log, admins, members, role, users, flags };
 }
 
 // 페이지에 넣는 쪽(addInitScript) — 질의를 모아 window.__sbCall 로 Node 에 보낸다

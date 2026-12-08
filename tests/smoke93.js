@@ -51,8 +51,8 @@ const check = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL'), n, x !== undef
   check('비밀번호 칸은 비움', await p.evaluate(() => $('#g-pw-login').value === ''));
 
   // 2) 로그아웃 → 다시 첫 화면
-  await p.click('#sb-acct button:has-text("로그아웃")'); await settle(p);
-  check('옆 메뉴 [로그아웃](확인) → 다시 첫 화면 · 메뉴 [🔑 로그인]', await gateOn(p) && /🔑 로그인/.test(await acct(p)) && await p.evaluate(() => !SB.user));
+  await p.click('#sb-acct button:has-text("로그아웃")'); await p.click('#ask-btns button:has-text("남겨 두기")'); await settle(p);
+  check('옆 메뉴 [로그아웃] → [남겨 두기] → 다시 첫 화면 · 메뉴 [🔑 로그인]', await gateOn(p) && /🔑 로그인/.test(await acct(p)) && await p.evaluate(() => !SB.user));
 
   // 3) 로그인 없이 쓰기 → 다시 열어도 안 물음 → 옆 메뉴로 다시 열기
   await p.click('#lg-skip'); await settle(p);
