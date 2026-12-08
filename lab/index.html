@@ -657,6 +657,42 @@ label{font-weight:600}
 @media(max-width:900px){main{padding:1.4rem 16px 5rem}#topbar{padding:.6rem 16px}}
 @media(max-width:760px){.kstrip{grid-template-columns:repeat(2,minmax(0,1fr))}.kstrip .ks{padding:14px 12px 12px;border-top:1px solid var(--line)}.kstrip .ks:nth-child(odd){border-left:0;padding-left:4px}.kstrip .ks:nth-child(-n+2){border-top:0}.kstrip .v b{font-size:1.6rem}.drev{padding:22px 20px 16px}}
 @media (prefers-reduced-motion:reduce){.btn,.modal,#sidebar nav button,.dash-cont .bt{transition:none}.growy{animation:none}.btn:active{transform:none}}
+/* 🔑 로그인 첫 화면 · 옆 메뉴 계정 칸 */
+#login-gate{position:fixed;inset:0;z-index:90;background:var(--bg2);display:flex;align-items:center;justify-content:center;padding:24px 16px;overflow:auto}
+#login-gate .lg-card{width:100%;max-width:420px;background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);padding:2rem 1.8rem 1.4rem;box-shadow:0 24px 60px -30px rgba(13,58,45,.35)}
+#login-gate .lg-brand{display:flex;align-items:center;gap:.65rem;margin-bottom:1.4rem}
+#login-gate .lg-brand .mark{width:30px;height:30px;border-radius:8px;background:var(--deep);position:relative;flex:none;overflow:hidden}
+#login-gate .lg-brand .mark::before,#login-gate .lg-brand .mark::after{content:"";position:absolute;left:7px;height:3px;border-radius:2px;background:#fff}
+#login-gate .lg-brand .mark::before{top:9px;width:8px;opacity:.55}
+#login-gate .lg-brand .mark::after{top:16px;width:15px;background:#7CD8B4}
+#login-gate .lg-brand b{display:block;font-family:var(--display);font-weight:700;font-size:1.05rem;letter-spacing:-.02em;color:var(--ink)}
+#login-gate .lg-brand small{display:block;font-size:.66rem;font-weight:700;letter-spacing:.1em;color:var(--green)}
+#login-gate h2{font-family:var(--display);font-weight:700;font-size:1.45rem;letter-spacing:-.02em;margin:0 0 .35rem;color:var(--ink)}
+#login-gate .lg-sub{word-break:keep-all;font-size:.88rem;color:var(--ink-2);line-height:1.6;margin:0 0 1.2rem}
+#login-gate label{display:block;font-size:.8rem;font-weight:700;color:var(--ink-2);margin:0 0 .75rem}
+#login-gate label input{display:block;width:100%;margin-top:.3rem;max-width:none}
+#login-gate .lg-main{width:100%;justify-content:center;padding:.7rem 1rem;font-size:.95rem}
+#login-gate .lg-or{display:flex;align-items:center;gap:.6rem;margin:1.1rem 0 .7rem;font-size:.76rem;color:var(--muted)}
+#login-gate .lg-or::before,#login-gate .lg-or::after{content:"";flex:1;height:1px;background:var(--line)}
+#login-gate .lg-code{display:flex;gap:.4rem;margin-top:.6rem}
+#login-gate .lg-code input{flex:1;max-width:none}
+#login-gate .lg-status{word-break:keep-all;font-size:.82rem;color:var(--ink-2);line-height:1.6;margin:.8rem 0 0;min-height:1em}
+#login-gate .lg-skip{display:block;width:100%;margin-top:1.2rem;padding-top:1rem;border:0;border-top:1px solid var(--line-2);background:none;color:var(--muted);font-size:.82rem;cursor:pointer;text-align:center}
+#login-gate .lg-skip:hover{color:var(--green)}
+#login-gate .lg-done{word-break:keep-all;background:var(--green-50);border:1px solid var(--green-100);border-radius:var(--r-md);padding:.9rem 1rem;margin-bottom:1rem;font-size:.88rem;line-height:1.6;color:var(--ink)}
+#sidebar{overflow:hidden}
+#sbnav{flex:1 1 auto;min-height:0;overflow-y:auto}             /* 메뉴만 스크롤, 계정 칸은 아래에 고정 */
+#sidebar .brand,#sidebar .sb-acct,#sidebar .sb-foot{flex:none}
+#sidebar .sb-foot{padding:.55rem 1.2rem .7rem;line-height:1.45}
+#sidebar .sb-acct{background:var(--bg2);padding:.8rem 1rem;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:.45rem}
+#sidebar .sb-acct .sa-who{display:flex;align-items:center;gap:.55rem;min-width:0}
+#sidebar .sb-acct .sa-av{width:28px;height:28px;border-radius:50%;background:var(--green-100);color:var(--green-3);font-weight:800;font-size:.8rem;display:flex;align-items:center;justify-content:center;flex:none;text-transform:uppercase}
+#sidebar .sb-acct .sa-txt{min-width:0;line-height:1.35}
+#sidebar .sb-acct .sa-txt b{display:block;font-size:.78rem;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sidebar .sb-acct .sa-txt small{display:block;font-size:.7rem;color:var(--muted)}
+#sidebar .sb-acct .sa-row{display:flex;gap:.35rem}
+#sidebar .sb-acct .sa-row .btn{flex:1;justify-content:center}
+#sidebar .sb-acct .sa-note{font-size:.7rem;color:var(--muted);line-height:1.5}
 </style>
 </head>
 <body>
@@ -693,7 +729,8 @@ label{font-weight:600}
     <a class="navlink" href="https://teacher.studypeak.io" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></span>선생님 페이지 <span class="ext">↗</span></a>
     <a class="navlink" href="https://admin.studypeak.io" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></span>관리자 페이지 <span class="ext">↗</span></a>
   </nav>
-  <div class="sb-foot">공부는 데이터다<br><a href="/">studypeak.co.kr</a><br>데이터는 이 브라우저에만 저장됩니다.</div>
+  <div class="sb-acct" id="sb-acct"></div>
+  <div class="sb-foot">공부는 데이터다<br><a href="/">studypeak.co.kr</a></div>
 </aside>
 
 <div id="mainwrap">
@@ -1441,6 +1478,33 @@ label{font-weight:600}
   </div>
 </div>
 
+<div id="login-gate" style="display:none" role="dialog" aria-modal="true" aria-labelledby="lg-title">
+  <div class="lg-card">
+    <div class="lg-brand"><span class="mark" aria-hidden="true"></span><span><b>스터디피크 수학 랩</b><small>MY MATH LAB</small></span></div>
+    <div id="lg-step-pw">
+      <h2 id="lg-title">로그인</h2>
+      <p class="lg-sub">학원에 등록된 이메일로 로그인하세요. 내 문제가 학원·집 어디서나 이어지고, 🏫 학원 문제은행을 쓸 수 있습니다.</p>
+      <label>이메일<input id="g-email" type="email" autocomplete="username" placeholder="name@example.com"></label>
+      <label>비밀번호<input id="g-pw-login" type="password" autocomplete="current-password" placeholder="비밀번호" onkeydown="if(event.key==='Enter')sbPwLogin('g')"></label>
+      <button class="btn gold lg-main" id="g-login" onclick="sbPwLogin('g')">로그인</button>
+      <div class="lg-or">처음이거나 비밀번호를 잊었다면</div>
+      <button class="btn ghost lg-main" onclick="sbSendLink('g')">📧 이메일로 로그인 메일 받기</button>
+      <div class="lg-code" id="g-code-row" style="display:none">
+        <input id="g-code" inputmode="numeric" maxlength="8" placeholder="메일 속 숫자 (있을 때만)" onkeydown="if(event.key==='Enter')sbVerifyCode('g')">
+        <button class="btn sm" onclick="sbVerifyCode('g')">숫자로 로그인</button>
+      </div>
+    </div>
+    <div id="lg-step-setpw" style="display:none">
+      <h2>비밀번호 만들기</h2>
+      <div class="lg-done">✅ 로그인했습니다. 다음부터 <b>메일 없이</b> 이메일 + 비밀번호로 바로 들어오도록 비밀번호를 만들어 두세요(8자 이상).</div>
+      <label>새 비밀번호<input id="g-pw" type="password" autocomplete="new-password" placeholder="8자 이상" onkeydown="if(event.key==='Enter')sbSetPassword('g')"></label>
+      <button class="btn gold lg-main" onclick="sbSetPassword('g')">비밀번호 만들고 시작하기</button>
+      <button class="lg-skip" style="margin-top:.6rem;border:0;padding-top:.4rem" onclick="loginGateClose()">나중에 하기 (설정은 [백업·데이터]에서도 할 수 있어요)</button>
+    </div>
+    <p class="lg-status" id="g-status"></p>
+    <button class="lg-skip" id="lg-skip" onclick="loginGateSkip()">로그인 없이 이 기기에서만 쓰기 →</button>
+  </div>
+</div>
 <div id="toast"></div>
 <div id="ai-stopbar" style="display:none;position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:60;background:#111827;color:#fff;padding:.5rem .9rem;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.3);align-items:center;gap:.7rem">
   <span id="ai-stopbar-label">AI 작업 중…</span>
@@ -10879,6 +10943,8 @@ function sbUI(){
   if(o) o.style.display = on ? 'block' : 'none';
   if(on && $('#sb-user')) $('#sb-user').textContent =
     '✅ 로그인됨: '+(SB.user.email||'')+' — 저장할 때마다 자동으로 클라우드에 올라갑니다.';
+  if(on && GATE.step === 'pw') loginGateClose();               // 메일 링크·다른 탭 등으로 로그인되면 첫 화면 닫기
+  acctUI();
 }
 async function sbInit(){ // 시작 시: 전에 로그인한 적 있으면 조용히 세션 복원 후 변경분 내려받기
   if(localStorage.getItem('sp-lab-cloud') !== '1') return;
@@ -10952,6 +11018,7 @@ function acadUI(){
   const r = ACAD.role, show = (sel, on)=>{ const el = $(sel); if(el) el.style.display = on ? '' : 'none'; };
   show('#nav-bank', !!r); show('#filter-owner', !!r || state.problems.some(p=>p.bank));
   show('#cb-bank-up', r === 'admin'); show('#cb-bank-down', r === 'admin');
+  acctUI();
   if(!r && $('#view-bank').classList.contains('active')) renderBank();
 }
 async function bankPurgeLocal(){
@@ -11237,6 +11304,49 @@ async function bankUnpublishOne(id){
   try{ await bankUnpublish([id]); toast('🏫 학원 문제은행에서 내렸습니다.'); bankSearch(ACAD.page); }
   catch(e){ toast('⚠ 내리기 실패: '+sbErrKo(e)); }
 }
+/* ═══ 🔑 로그인 첫 화면 · 옆 메뉴 계정 칸 ═══
+   시작할 때 로그인 안 돼 있으면 첫 화면(#login-gate). [로그인 없이 이 기기에서만 쓰기]를 고르면(sp-lab-local) 다음부터 묻지 않음.
+   메일 링크로 들어오거나 숫자 코드로 로그인하면 [비밀번호 만들기] 단계. 자동화 브라우저(navigator.webdriver)에서는 띄우지 않음
+   — 테스트에서 보려면 localStorage 'sp-lab-gate' = '1'. */
+const GATE = { step:'' };
+function loginGateBlocked(){ try{ return navigator.webdriver && localStorage.getItem('sp-lab-gate') !== '1'; }catch(e){ return false; } }
+function loginGateOpen(step){
+  step = step || 'pw';
+  if(step === 'pw' && (SB.user || loginGateBlocked())) return;
+  GATE.step = step;
+  $('#login-gate').style.display = 'flex';
+  $('#lg-step-pw').style.display = step === 'pw' ? '' : 'none';
+  $('#lg-step-setpw').style.display = step === 'setpw' ? '' : 'none';
+  $('#lg-skip').style.display = step === 'pw' ? '' : 'none';
+  $('#g-status').textContent = '';
+  setTimeout(()=>{ const el = step === 'pw' ? ($('#g-email').value ? $('#g-pw-login') : $('#g-email')) : $('#g-pw'); try{ el.focus(); }catch(e){} }, 30);
+}
+function loginGateClose(){ GATE.step = ''; $('#login-gate').style.display = 'none'; }
+function loginGateSkip(){
+  try{ localStorage.setItem('sp-lab-local', '1'); }catch(e){}
+  loginGateClose();
+  toast('이 브라우저에만 저장합니다 — 언제든 왼쪽 아래 [🔑 로그인]으로 로그인할 수 있어요.');
+}
+async function loginGateInit(){
+  const fromLink = /access_token=/.test(location.hash || '');
+  if(fromLink) try{ localStorage.setItem('sp-lab-cloud', '1'); }catch(e){}
+  acctUI();
+  await sbInit();
+  if(SB.user){ if(fromLink && !loginGateBlocked()) loginGateOpen('setpw'); return; }
+  let local = false; try{ local = localStorage.getItem('sp-lab-local') === '1'; }catch(e){}
+  if(!local) loginGateOpen('pw');
+}
+function acctUI(){
+  const box = $('#sb-acct'); if(!box) return;
+  if(!SB.user){
+    box.innerHTML = `<button class="btn gold sm" style="justify-content:center" onclick="loginGateOpen('pw')">🔑 로그인</button>
+      <span class="sa-note">지금은 이 브라우저에만 저장됩니다. 로그인하면 어디서나 이어지고 학원 문제은행도 씁니다.</span>`;
+    return;
+  }
+  const em = String(SB.user.email || ''), role = ACAD.role === 'admin' ? '🏫 원장님' : ACAD.role === 'member' ? '🏫 학원 선생님' : '개인 계정';
+  box.innerHTML = `<div class="sa-who"><span class="sa-av">${esc(em.slice(0, 1) || '?')}</span><span class="sa-txt"><b title="${esc(em)}">${esc(em)}</b><small>${role} · ☁️ 자동 저장</small></span></div>
+    <div class="sa-row"><button class="btn ghost sm" onclick="go('data')">계정·백업</button><button class="btn ghost sm" onclick="if(confirm('로그아웃할까요? 이 기기에 저장된 내 문제는 그대로 남습니다.'))sbLogout()">로그아웃</button></div>`;
+}
 /* Supabase 영어 오류 → 쉬운 우리말 */
 function sbErrKo(e){
   const m = String(e && e.message || e || '');
@@ -11248,24 +11358,26 @@ function sbErrKo(e){
   if(/network|fetch/i.test(m)) return '인터넷 연결을 확인해 주세요.';
   return m;
 }
-async function sbPwLogin(){
-  const email = ($('#sb-email').value||'').trim(), password = $('#sb-pw-login').value;
+const sbF = (f, n)=>$('#'+(f||'sb')+'-'+n);          // 로그인 칸: 'sb' = [백업·데이터] 화면, 'g' = 로그인 첫 화면
+async function sbPwLogin(f){
+  const email = (sbF(f,'email').value||'').trim(), password = sbF(f,'pw-login').value;
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ toast('이메일 주소를 입력하세요.'); return; }
   if(!password){ toast('비밀번호를 입력하세요.'); return; }
   try{
     const c = await sbLoad();
-    $('#sb-status').textContent = '⏳ 로그인 중…';
+    sbF(f,'status').textContent = '⏳ 로그인 중…';
     const { error } = await c.auth.signInWithPassword({ email, password });
     if(error) throw error;
-    $('#sb-pw-login').value = '';
+    sbF(f,'pw-login').value = '';
     localStorage.setItem('sp-lab-cloud','1');
     await sbInit();                                               // 세션 반영·자동 동기화 시작 (새로고침 없이)
-    $('#sb-status').textContent = '✅ 로그인했습니다.';
+    sbF(f,'status').textContent = '✅ 로그인했습니다.';
     toast('✅ 로그인했습니다 — 클라우드의 문제를 내려받는 중');
-  }catch(e){ $('#sb-status').textContent = '⚠ '+sbErrKo(e); }
+    if(f === 'g') loginGateClose();
+  }catch(e){ sbF(f,'status').textContent = '⚠ '+sbErrKo(e); }
 }
-async function sbVerifyCode(){
-  const email = ($('#sb-email').value||'').trim(), token = ($('#sb-code').value||'').replace(/\s/g,'');
+async function sbVerifyCode(f){
+  const email = (sbF(f,'email').value||'').trim(), token = (sbF(f,'code').value||'').replace(/\s/g,'');
   if(!email || !/^\d{6,8}$/.test(token)){ toast('이메일과 메일 속 숫자 코드를 입력하세요.'); return; }
   try{
     const c = await sbLoad();
@@ -11273,21 +11385,22 @@ async function sbVerifyCode(){
     if(error) throw error;
     localStorage.setItem('sp-lab-cloud','1');
     await sbInit();
-    $('#sb-status').textContent = '✅ 로그인했습니다.';
-  }catch(e){ $('#sb-status').textContent = '⚠ '+sbErrKo(e); }
+    sbF(f,'status').textContent = f === 'g' ? '' : '✅ 로그인했습니다.';
+    if(f === 'g') loginGateOpen('setpw');
+  }catch(e){ sbF(f,'status').textContent = '⚠ '+sbErrKo(e); }
 }
-async function sbSendLink(){
-  const email = ($('#sb-email').value||'').trim();
+async function sbSendLink(f){
+  const email = (sbF(f,'email').value||'').trim();
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ toast('이메일 주소를 입력하세요.'); return; }
   try{
     const c = await sbLoad();
-    $('#sb-status').textContent = '⏳ 로그인 메일 보내는 중…';
+    sbF(f,'status').textContent = '⏳ 로그인 메일 보내는 중…';
     const { error } = await c.auth.signInWithOtp({ email, options:{ emailRedirectTo: location.origin + location.pathname } });
     if(error) throw error;
     localStorage.setItem('sp-lab-cloud','1');
-    $('#sb-status').innerHTML = '📧 메일을 보냈습니다! <b>지금 로그인하려는 이 기기에서</b> 메일함을 열고 메일 속 링크를 누르세요(다른 기기에서 누르면 그 기기만 로그인됩니다). 메일에 6자리 숫자가 있으면 아래 칸에 넣어도 됩니다. 안 보이면 스팸함도 확인하세요.<br>로그인한 뒤에는 [🔑 비밀번호 설정]을 해 두면 다음부터 메일 없이 로그인됩니다.';
-    $('#sb-code-row').style.display = 'flex';
-  }catch(e){ $('#sb-status').textContent = '⚠ '+sbErrKo(e); }
+    sbF(f,'status').innerHTML = f === 'g' ? '📧 메일을 보냈습니다! <b>이 기기에서</b> 메일함을 열고 메일 속 로그인 링크를 누르세요(새 탭에서 열리며 로그인됩니다). 메일에 숫자가 있으면 위 칸에 넣어도 됩니다. 안 보이면 스팸함도 확인하세요.' : '📧 메일을 보냈습니다! <b>지금 로그인하려는 이 기기에서</b> 메일함을 열고 메일 속 링크를 누르세요(다른 기기에서 누르면 그 기기만 로그인됩니다). 메일에 6자리 숫자가 있으면 아래 칸에 넣어도 됩니다. 안 보이면 스팸함도 확인하세요.<br>로그인한 뒤에는 [🔑 비밀번호 설정]을 해 두면 다음부터 메일 없이 로그인됩니다.';
+    sbF(f,'code-row').style.display = 'flex';
+  }catch(e){ sbF(f,'status').textContent = '⚠ '+sbErrKo(e); }
 }
 async function sbLogout(){
   try{ const c = await sbLoad(); await c.auth.signOut(); }catch(e){}
@@ -11295,6 +11408,7 @@ async function sbLogout(){
   ACAD.role = ''; ACAD.pending = null; acadUI(); await bankPurgeLocal();      // 이 기기의 학원 문제 사본도 지움(다시 로그인하면 받음)
   localStorage.removeItem('sp-lab-cloud'); localStorage.removeItem('sp-lab-cloudsince');
   sbUI(); toast('로그아웃했습니다 — 이 기기에 저장된 문제는 그대로 남아 있습니다.');
+  loginGateOpen('pw');
 }
 
 /* ═══ ☁️ 설정도 계정에: 로그인하면 AI 키·모델·워크스페이스·구글 클라이언트 ID·태그 그룹·단원 구성 등이 따라온다 ═══
@@ -11526,15 +11640,16 @@ async function sbPushAll(){ // 최초 이전: 이 기기의 전체를 업로드
   }catch(e){ toast('⚠ 올리기 실패: '+(e.message||e)); }
   finally{ aiBatchDone(); }
 }
-async function sbSetPassword(){ // 자동화 스크립트(signInWithPassword)용 비밀번호
-  const pw = $('#sb-pw').value;
+async function sbSetPassword(f){ // 자동화 스크립트(signInWithPassword)용 비밀번호
+  const pw = sbF(f,'pw').value;
   if(pw.length < 8){ toast('비밀번호는 8자 이상으로 입력하세요.'); return; }
   try{
     const c = await sbLoad();
     const { error } = await c.auth.updateUser({ password: pw });
     if(error) throw error;
-    $('#sb-pw').value = '';
+    sbF(f,'pw').value = '';
     toast('🔑 비밀번호 설정 완료 — 이제 다른 기기에서도 이메일 + 이 비밀번호로 로그인됩니다.');
+    if(f === 'g') loginGateClose();
   }catch(e){ toast('⚠ 설정 실패: '+sbErrKo(e)); }
 }
 async function sbPullAll(){
@@ -11874,7 +11989,7 @@ function dashGo(f){
   workInit();                                              // 끝내지 못한 분할 작업이 있으면 [▶ 이어서 하기] 띠
   fillSettingsUI();
   window.__settingsReady = true;
-  sbInit();                                                // 클라우드 로그인 상태면 세션 복원 + 변경분 내려받기
+  loginGateInit();                                         // 클라우드 로그인 상태면 세션 복원 + 변경분 내려받기, 아니면 로그인 첫 화면
   renderErrCount();
  }catch(e){
   console.error(e);

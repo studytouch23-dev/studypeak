@@ -1,7 +1,7 @@
 // 학원 문제은행 테스트용 가짜 Supabase — 표는 Node 쪽 한 곳(여러 브라우저가 같은 서버를 씀), 권한은 supabase/academy.sql 의 RLS 를 흉내.
 // 쓰는 법: const srv = academyServer({ admins:['boss@a.kr'], members:['t1@a.kr'] });
 //          await ctx.exposeFunction('__sbCall', srv.call); await ctx.addInitScript(academyClientStub);
-// 지원: from(t).select(cols,{count}).eq/gt/in/ilike/order/range · upsert(rows) · delete().in/eq · rpc('academy_role') · auth(비밀번호 로그인·세션 복원·로그아웃)
+// 지원(auth 에 메일 숫자 코드 verifyOtp·비밀번호 설정 updateUser 포함): from(t).select(cols,{count}).eq/gt/in/ilike/order/range · upsert(rows) · delete().in/eq · rpc('academy_role') · auth(비밀번호 로그인·세션 복원·로그아웃)
 function academyServer(opt){
   const admins = new Set((opt.admins || []).map(s => s.toLowerCase())), members = new Set((opt.members || []).map(s => s.toLowerCase()));
   const T = { problems: new Map(), worksheets: new Map(), team_config: new Map(), bank_problems: new Map(), bank_picks: new Map() };
@@ -97,8 +97,9 @@ function academyClientStub(){
       onAuthStateChange: cb => { authCb = cb; },
       signInWithPassword: async ({ email }) => { const s = { user: { id: 'u-' + email.toLowerCase(), email } }; localStorage.setItem(SKEY, JSON.stringify(s)); if(authCb) authCb('SIGNED_IN', s); return { data: { session: s }, error: null }; },
       signInWithOtp: async () => ({ error: null }),
+      verifyOtp: async ({ email }) => { const s = { user: { id: 'u-' + email.toLowerCase(), email } }; localStorage.setItem(SKEY, JSON.stringify(s)); if(authCb) authCb('SIGNED_IN', s); return { data: { session: s }, error: null }; },
       signOut: async () => { localStorage.removeItem(SKEY); if(authCb) authCb('SIGNED_OUT', null); return {}; },
-      updateUser: async () => ({ error: null })
+      updateUser: async (o) => { window.__pwSet = (window.__pwSet || 0) + 1; return { error: null }; }
     },
     from: t => new Q(t),
     rpc: (name) => { const s = sess(); return window.__sbCall(JSON.stringify({ rpc: name }), s ? s.user.id : '', s ? s.user.email : ''); }
