@@ -36,7 +36,7 @@ const check = (n, ok, x) => { console.log((ok?'PASS':'FAIL'), n, x!==undefined?(
 
   // ── 사이드바·제목·하위 탭 ──
   const nav = await page.evaluate(() => {
-    const groups = [...document.querySelectorAll('#sbnav .ng')].map(g => g.querySelector('.ng-head').textContent.replace('▾','').trim() + ':' + [...g.querySelectorAll('button[data-view]')].map(b => b.textContent.replace(/\d+/g,'').trim()).join('/'));
+    const groups = [...document.querySelectorAll('#sbnav .ng')].map(g => g.querySelector('.ng-head').textContent.replace('▾','').trim() + ':' + [...g.querySelectorAll('button[data-view]')].filter(b => b.style.display !== 'none').map(b => b.textContent.replace(/\d+/g,'').trim()).join('/'));
     const head = document.querySelector('#sbnav .ng[data-ng="tag"] .ng-head'); head.click(); const closed = document.querySelector('#sbnav .ng[data-ng="tag"]').classList.contains('closed');
     go('srctags'); const reopened = !document.querySelector('#sbnav .ng[data-ng="tag"]').classList.contains('closed');
     const title = $('#topbar-title').textContent.replace(/\s+/g, ' ');
