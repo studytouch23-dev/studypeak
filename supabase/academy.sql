@@ -9,6 +9,7 @@
 -- (사이트에서 명단을 바꿀 수 있는 것은 원장 계정뿐 — 함수 안에서 확인).
 --
 -- 사용법: Supabase 대시보드 → SQL Editor → New query → 아래 ①을 그대로 붙여넣고 [Run] (처음 한 번, 다시 돌려도 안전)
+--         ※ 이 파일이 바뀌면(새 기능) ①을 다시 [Run] 해야 한다. 안 하면 사이트에 'Could not find the function …' 이 뜬다.
 --         그다음 ②의 따옴표 안에 원장 이메일을 넣어 [Run]. 팀원 넣기는 team-key.sql 의 ③과 같다.
 --         이메일·키는 이 파일에 적어 저장소에 올리지 말 것 — SQL Editor 에서만 넣는다.
 
@@ -370,6 +371,10 @@ do $$ declare f text; begin
   end loop;
   revoke execute on function public.academy_audit(text, text) from authenticated;   -- 기록 위조 방지: 다른 함수 안에서만 쓴다
 end $$;
+
+-- 새 함수를 사이트가 바로 찾도록 Supabase API 의 함수 목록을 새로 읽힌다
+-- (이 줄이 없으면 'Could not find the function … in the schema cache' 가 잠깐 날 수 있다)
+notify pgrst, 'reload schema';
 
 -- ② 원장 넣기 (따옴표 안만 바꿔서 [Run]) ────────────────────────────────
 -- insert into public.academy_admins (email) values ('원장-이메일@example.com') on conflict (email) do nothing;
