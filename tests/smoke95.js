@@ -88,6 +88,20 @@ const check = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL'), n, x !== undef
   await n.evaluate(() => { logJob('학습지 출력', 'x', 'y'); acadNoteAi('claude-haiku-5-5', { input_tokens: 5, output_tokens: 5 }); return acadFlushTally(); });
   check('팀원이 아닌 동안의 활동은 기록 안 됨', acts('n1@a.kr').length === 0, JSON.stringify(acts('n1@a.kr')));
 
+  // 2-1) 서버에 academy.sql 새 함수가 아직 없을 때(실제 사용자 오류 'Could not find the function … in the schema cache')
+  srv.flags.missing = new Set(['academy_my_request', 'academy_request_join']);
+  const x = await open();
+  await login(x, 'n2@a.kr');
+  const xAcct = await x.evaluate(() => $('#sb-acct').textContent);
+  check('서버 함수 없음 → 옆 메뉴 "학원 서버 설정 전" · [학원 가입 신청] 버튼 숨김', /학원 서버 설정 전/.test(xAcct) && !/학원 가입 신청/.test(xAcct), xAcct.replace(/\s+/g, ' '));
+  await x.evaluate(() => go('bank')); await x.waitForTimeout(200);
+  const xBank = await x.evaluate(() => $('#bank-join').textContent);
+  check('학원 문제은행 화면 = 원장님께 academy.sql ① 다시 [Run] 안내(신청서 대신)', /academy\.sql/.test(xBank) && /\[Run\]/.test(xBank) && !(await vis(x, '#join-name')), xBank.replace(/\s+/g, ' ').slice(0, 160));
+  const xMsg = await x.evaluate(() => sbErrKo({ code: 'PGRST202', message: 'Could not find the function public.academy_request_join(p_name, p_note) in the schema cache' }));
+  check('그 오류 글은 한국어 안내로 바뀜', /academy\.sql/.test(xMsg) && /SQL Editor/.test(xMsg) && !/schema cache/.test(xMsg), xMsg);
+  srv.flags.missing = new Set();
+  await x.close();
+
   // 3) 원장: 학원 관리
   const b = await open();
   await login(b, 'boss@a.kr');

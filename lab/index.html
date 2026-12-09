@@ -11086,24 +11086,26 @@ function teamUI(){
          읽기 전용 사본(p.bank = true, p.bankUpd = 서버 updated_at). 사본은 내 개인 동기화(problems 표)에 올라가지 않고,
          로그인할 때마다 bankSyncPicks 가 원본이 바뀌었으면 새로 받고, 내려간 원본·다른 기기에서 뺀 것은 지운다.
          고치려면 [✏ 내 문제로 복사] → 새 id 의 내 문제(copiedFrom). 팀에서 빠지거나 로그아웃하면 사본을 지운다. */
-const ACAD = { role:'', pending:null, page:1, rows:[], total:0, seq:0 };
+const ACAD = { role:'', pending:null, page:1, rows:[], total:0, seq:0, srv:true };   // srv=false: 학원 서버 함수(academy.sql)가 아직 안 깔림
 const BANK_PAGE = 20;
 const bankData = rec=>{ const d = {...rec}; delete d.bank; delete d.bankUpd; delete d.bankAt; return d; };
 function acadLoadRole(){
   const run = (async ()=>{
     await null;
-    let role = '', ok = false;
+    let role = '', ok = false, srv = true;
+    const missing = er=>/could not find the function|schema cache/i.test(String(er && er.message || '')) || (er && er.code === 'PGRST202');
     try{
       if(SB.user){
         const c = await sbLoad();
         const { data, error } = await c.rpc('academy_role');
         if(!error){ ok = true; role = (data === 'admin' || data === 'member') ? data : ''; }
+        else if(missing(error)) srv = false;
       }
     }catch(e){}
     let req = '';
-    if(ok && !role && SB.user){ try{ const c = await sbLoad(); const r = await c.rpc('academy_my_request'); if(!r.error) req = String(r.data || ''); }catch(e){} }
+    if(ok && !role && SB.user){ try{ const c = await sbLoad(); const r = await c.rpc('academy_my_request'); if(!r.error) req = String(r.data || ''); else if(missing(r.error)) srv = false; }catch(e){} }
     if(ACAD.pending !== run) return;
-    ACAD.pending = null; ACAD.role = role; ACAD.req = role ? '' : req; acadUI();
+    ACAD.pending = null; ACAD.role = role; ACAD.req = role ? '' : req; ACAD.srv = srv; acadUI();
     if(role) acadNoteLogin();
     if(role) await bankSyncPicks().catch(e=>{ try{ errLog('학원 문제 받기 실패', e.message||e); }catch(_){} });
     else if(ok && SB.user) await bankPurgeLocal();          // 팀에서 빠진 계정 → 이 기기의 학원 문제 사본 지움
@@ -11304,7 +11306,7 @@ function renderBank(){
     $('#bank-pickpage').style.display = $('#bank-cartpage').style.display = 'none'; };
   if(!SB.user) return off('학원 문제은행은 <b>로그인한 학원 선생님</b>만 볼 수 있습니다. [백업·데이터] → ☁️ 클라우드 로그인에서 학원에 등록된 이메일로 로그인하세요.');
   if(ACAD.pending) return off('🏫 학원 계정을 확인하는 중…'), ACAD.pending.then(()=>{ if($('#view-bank').classList.contains('active')) renderBank(); });
-  if(!ACAD.role){ off('학원 문제은행은 원장님이 승인한 학원 선생님만 볼 수 있습니다.'); $('#bank-join').innerHTML = acadJoinHTML(); return; }
+  if(!ACAD.role){ off('학원 문제은행은 원장님이 승인한 학원 선생님만 볼 수 있습니다.'); $('#bank-join').innerHTML = ACAD.srv ? acadJoinHTML() : acadSrvHTML(); return; }
   tools.style.display = ''; $('#bank-pickpage').style.display = $('#bank-cartpage').style.display = '';
   intro.innerHTML = ACAD.role === 'admin'
     ? '원장님 계정입니다. 학원 선생님 모두가 검색해 쓰는 공용 문제입니다. 올리기: [문제 검색·작업]에서 문제를 선택 → 아래 검은 띠의 <b>[🏫 학원 은행에 올리기]</b>. 올린 문제를 고치면 자동으로 다시 올라갑니다.'
@@ -11484,6 +11486,11 @@ function acadNoteJob(k, name, d){
 }
 
 /* ── 가입 신청(팀원이 아닌 계정) ── */
+function acadSrvHTML(){
+  return `<div class="card join-card"><h3>🛠 학원 서버 설정이 아직 끝나지 않았습니다</h3>
+    <p class="hint">학원 문제은행·가입 신청에 필요한 서버 기능이 Supabase 에 아직 없습니다. <b>원장님</b>이 Supabase → SQL Editor 에서 <code>supabase/academy.sql</code> 의 ① 부분 전체를 [Run] 하고(다시 돌려도 안전),
+    ② 에 원장 이메일을 넣어 [Run] 한 뒤 이 화면을 새로고침해 주세요.</p></div>`;
+}
 function acadJoinHTML(){
   const em = esc(SB.user && SB.user.email || ''), st = ACAD.req;
   if(st === 'pending') return `<div class="card join-card"><h3>✅ 가입 신청을 보냈습니다</h3>
@@ -11821,10 +11828,10 @@ function acctUI(){
       <span class="sa-note">지금은 이 브라우저에만 저장됩니다. 로그인하면 어디서나 이어지고 학원 문제은행도 씁니다.</span>`;
     return;
   }
-  const em = String(SB.user.email || ''), role = ACAD.role === 'admin' ? '🏫 원장님' : ACAD.role === 'member' ? '🏫 학원 선생님' : '개인 계정';
+  const em = String(SB.user.email || ''), role = ACAD.role === 'admin' ? '🏫 원장님' : ACAD.role === 'member' ? '🏫 학원 선생님' : ACAD.srv ? '개인 계정' : '개인 계정(학원 서버 설정 전)';
   box.innerHTML = `<div class="sa-who"><span class="sa-av">${esc(em.slice(0, 1) || '?')}</span><span class="sa-txt"><b title="${esc(em)}">${esc(em)}</b><small>${role} · <span class="sa-sync" id="sa-sync"></span></small></span></div>
     <div class="sa-row"><button class="btn ghost sm" onclick="go('data')">계정·백업</button><button class="btn ghost sm" onclick="sbLogoutAsk()">로그아웃</button></div>
-    ${!ACAD.role && !ACAD.pending ? `<button class="btn ghost sm" id="sa-join" style="justify-content:center" onclick="go('bank')">${ACAD.req === 'pending' ? '⏳ 학원 가입 승인 대기 중' : '🏫 학원 가입 신청'}</button>` : ''}`;
+    ${!ACAD.role && !ACAD.pending && ACAD.srv ? `<button class="btn ghost sm" id="sa-join" style="justify-content:center" onclick="go('bank')">${ACAD.req === 'pending' ? '⏳ 학원 가입 승인 대기 중' : '🏫 학원 가입 신청'}</button>` : ''}`;
 }
 /* 작은 선택 창: askDialog(제목, 안내 HTML, [{label, cls, value}]) → 고른 value('' = 닫음). #modal-bg 와 따로(다른 창을 덮지 않음) */
 function askDialog(title, html, buttons){
@@ -11908,6 +11915,7 @@ function sbErrKo(e){
   if(/email not confirmed/i.test(m)) return '이메일 확인이 아직 안 됐습니다. 받은 메일의 링크를 한 번 눌러 주세요.';
   if(/token.*(expired|invalid)|otp.*(expired|invalid)/i.test(m)) return '숫자 코드가 맞지 않거나 시간이 지났습니다. 메일을 다시 받아 주세요.';
   if(/password should be|at least/i.test(m)) return '비밀번호는 8자 이상으로 정해 주세요.';
+  if(/could not find the function|PGRST202|schema cache/i.test(m) || (e && e.code === 'PGRST202')) return '학원 서버에 이 기능이 아직 설치되지 않았습니다. 원장님이 Supabase → SQL Editor 에서 supabase/academy.sql 의 ① 부분 전체를 다시 [Run] 해 주세요(다시 돌려도 안전). 1분쯤 뒤 이 화면을 새로고침하면 됩니다.';
   if(/network|fetch/i.test(m)) return '인터넷 연결을 확인해 주세요.';
   return m;
 }

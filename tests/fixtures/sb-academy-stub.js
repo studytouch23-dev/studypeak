@@ -48,7 +48,7 @@ function academyServer(opt){
     }
     return JSON.parse(JSON.stringify(o));
   };
-  const log = [], flags = { failWrites: false };
+  const log = [], flags = { failWrites: false, missing: new Set() };   // missing: 서버에 아직 없는 함수(academy.sql 안 돌림) 흉내
   const acts = [], reqs = new Map(), names = new Map(), lastLogin = new Map(); let actSeq = 0;
   const uidOf = em => { for(const [u, e] of users) if(String(e).toLowerCase() === em) return u; return null; };
   const err = m => ({ data: null, error: { message: m } });
@@ -57,6 +57,7 @@ function academyServer(opt){
   const people = () => { const m = new Map(); for(const e of members) m.set(e, { em: e, adm: false }); for(const e of admins) m.set(e, { em: e, adm: true }); return [...m.values()].sort((a, b) => (b.adm - a.adm) || (a.em < b.em ? -1 : 1)); };
   const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
   function rpc(name, a, uid){
+    if(flags.missing.has(name)) return { data: null, error: { code: 'PGRST202', message: `Could not find the function public.${name}(p_name, p_note) in the schema cache` } };
     a = a || {}; const ro = role(uid), me = (users.get(uid) || '').toLowerCase(), isAdm = ro === 'admin';
     switch(name){
       case 'academy_role': return { data: ro, error: null };
