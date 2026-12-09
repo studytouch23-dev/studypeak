@@ -5,7 +5,7 @@ GitHub Pages 정적 사이트. `main` 브랜치가 www.studypeak.co.kr 로 배�
 - `index.html` (루트): 스터디피크 메인 랜딩. 번들된 대용량 파일 — **건드리지 말 것**.
 - `lab/index.html`: **스터디피크 수학 랩** — 개인 수학 문제 DB + 학습지 제작기.
   100% 클라이언트 사이드 단일 파일 앱. my1ta.com/lab 벤치마킹.
-- `supabase/academy.sql`: 수학 랩 **학원 문제은행** 표·권한(원장 academy_admins·팀원 team_members, bank_problems·bank_picks, 선생님 개인 문제는 본인 + 원장만 읽기). 원장·팀원 이메일은 SQL Editor 에서만 넣고 저장소에 적지 말 것. 테스트 `tests/smoke92.js`.
+- `supabase/academy.sql`: 수학 랩 **학원 문제은행** 표·권한(원장 academy_admins·팀원 team_members, bank_problems·bank_picks, 선생님 개인 문제는 본인 + 원장만 읽기) + **학원 관리**(활동 기록 academy_activity·가입 신청 academy_requests·원장용 함수: 승인·명단·권한·선생님별 사용량). 첫 원장 이메일은 SQL Editor 에서만 넣고 저장소에 적지 말 것(그 뒤 선생님 승인·추가는 수학 랩 [학원 관리] 화면). 테스트 `tests/smoke92.js`·`tests/smoke95.js`.
 - `supabase/team-key.sql`: 학원 팀 키(직원 계정의 AI 비용을 학원 API 키로) 표·읽기 규칙. 실제 키는 저장소가 아니라 Supabase 표에만 있다 — 키를 코드·문서에 적지 말 것.
 - `lab/units-sp.js`: 스터디피크 마스터 유형표를 단원 체계에 나눈 기본 DB — **자동 생성**.
   원본 `tools/data/studypeak-master.md`(문자열 원본 그대로, 오타도 고치지 말 것) → `node tools/build-sp-units.js`.

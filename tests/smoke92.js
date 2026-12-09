@@ -170,13 +170,13 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
   const f = await x.evaluate(async () => {
     await __login('nobody@b.kr');
     const out = { role: ACAD.role, nav: __vis('#nav-bank') };
-    go('bank'); out.msg = $('#bank-intro').textContent; out.cards = document.querySelectorAll('#bank-list .bcard').length;
+    go('bank'); out.msg = $('#bank-intro').textContent; out.join = !!$('#join-name'); out.tools = __vis('#bank-tools'); out.cards = document.querySelectorAll('#bank-list .bcard').length;
     out.pick = await bankPick(['a1']);
     const cl = await sbLoad(); const { data } = await cl.from('bank_problems').select('id'); out.rows = (data || []).length;
     out.local = state.problems.length;
     return out;
   });
-  check('외부인: 역할 없음 · 메뉴 숨김 · 안내 문구 · 0줄 · 담기 안 됨', f.role === '' && !f.nav && /팀원으로 등록되어 있지 않습니다/.test(f.msg) && f.cards === 0 && f.pick === 0 && f.rows === 0 && f.local === 0, JSON.stringify(f));
+  check('외부인: 역할 없음 · 메뉴는 가입 신청용으로만 · 검색 도구 숨김 · 가입 신청서 · 0줄 · 담기 안 됨', f.role === '' && f.nav && !f.tools && f.join && /원장님이 승인한 학원 선생님만/.test(f.msg) && f.cards === 0 && f.pick === 0 && f.rows === 0 && f.local === 0, JSON.stringify(f));
 
   // ── 7) 팀에서 빠짐 → 사본 지움 / 다시 넣으면 받음 / 로그아웃 → 사본 지움(복사본은 그대로)
   srv.members.delete('t1@a.kr');
@@ -184,7 +184,7 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
     await acadLoadRole(); const out = { role: ACAD.role, bank: state.problems.filter(p => p.bank).length, mine: state.problems.filter(p => !p.bank).length, nav: __vis('#nav-bank') };
     return out;
   });
-  check('팀에서 빠진 선생님: 메뉴 사라짐 · 학원 사본 지움 · 내 문제는 그대로', g.role === '' && g.bank === 0 && g.mine === 1 && !g.nav, JSON.stringify(g));
+  check('팀에서 빠진 선생님: 역할 없음(메뉴는 가입 신청용) · 학원 사본 지움 · 내 문제는 그대로', g.role === '' && g.bank === 0 && g.mine === 1 && g.nav, JSON.stringify(g));
   srv.members.add('t1@a.kr');
   const h = await t1.evaluate(async () => {
     await acadLoadRole(); const out = { back: state.problems.filter(p => p.bank).map(p => p.id).join() };
