@@ -5,7 +5,9 @@
  *   고등·중등: 각 (과목태그, 소분류)의 유형을 아래 ROUTES 규칙으로 랩의 중단원에 나눠 담는다.
  *              소단원 = 스터디피크 소분류 이름, 유형 = 스터디피크 유형 (문자열 원본 그대로).
  *              2022 개정 과목과 2015 개정 과목(수학(상)(하)·수Ⅰ·수Ⅱ·미적분) 양쪽에 같이 넣는다.
- *   초등:      과목 '초등 수학' > 대단원 = 대분류 > 중단원 = 소분류 > 소단원 = 학년 > 유형.
+ *   중등:      과목은 학기별('중1-1' … '중3-2'). 규칙(ROUTES)은 중단원까지만 정하고, 어느 학기인지는 JD_SEM(중단원 → 학기)이 정한다
+ *              (2022 개정 기준 — 유형표의 학년 태그와 같다: 대푯값 중1, 피타고라스 중2, 산포도·상자그림 중3).
+ *   초등:      과목은 학기별('초1-1' … '초6-2', 유형표 태그 '학년.학기.단원') > 대단원 = 대분류 > 중단원 = 소분류 > 소단원 = 'N단원' > 유형.
  * 실행: node tools/build-sp-units.js   (유형표가 바뀌면 md 를 교체하고 다시 실행)
  * 고등·중등 유형 하나라도 갈 곳이 없으면 실패한다 — 규칙을 보충할 것.
  */
@@ -37,6 +39,16 @@ function parseMaster(text){
 const C1='공통수학1', C2='공통수학2', DS='대수', M1='미적분Ⅰ', M2='미적분Ⅱ', PS='확률과 통계', GE='기하',
       SA='수학(상)', SB='수학(하)', S1='수학Ⅰ', S2='수학Ⅱ', MJ='미적분', JD='중등 수학';
 const p = (...a)=>a.join('>');
+/* 중등 중단원 → 학기 과목. lab/index.html 의 PRESET_CURRICULUM('중1-1' … '중3-2')·SEM_OF 와 같은 내용이어야 한다. */
+const JD_SEM = {
+  '중1-1': ['소인수분해','최대공약수와 최소공배수','정수와 유리수','문자의 사용과 식의 계산','일차방정식','좌표평면과 그래프','정비례와 반비례'],
+  '중1-2': ['기본 도형과 작도','평면도형','다각형의 성질','원과 부채꼴','입체도형의 겉넓이와 부피','자료의 정리','도수분포표와 상대도수','대푯값'],
+  '중2-1': ['유리수와 순환소수','지수법칙과 다항식의 계산','일차부등식','연립방정식','일차함수','일차함수와 일차방정식의 관계'],
+  '중2-2': ['삼각형과 사각형의 성질','삼각형의 성질','사각형의 성질','도형의 닮음','닮음의 활용','피타고라스 정리','경우의 수와 확률','확률'],
+  '중3-1': ['제곱근과 실수','근호를 포함한 식의 계산','다항식의 곱셈과 곱셈공식','다항식의 곱셈과 인수분해','이차방정식','이차함수'],
+  '중3-2': ['삼각비','원과 직선','원주각','원의 성질','대푯값과 산포도','상자그림과 산점도'],
+};
+const JD_OF = {}; for(const [sem, xs] of Object.entries(JD_SEM)) for(const x of xs) JD_OF[x] = sem;
 const ROUTES = {
   /* 공통수학1 / 수학(상)·수학(하) */
   [C1+'|복소수']: [[['*', p(C1,'방정식과 부등식','복소수와 그 연산'), p(SA,'방정식과 부등식','복소수')]]],
@@ -56,7 +68,7 @@ const ROUTES = {
     [['*', p(SA,'방정식과 부등식','여러 가지 방정식')]]],
   [C1+'|여러 가지 부등식']: [
     [[/연립일차|절댓값 기호를 (한|두) 개|절댓값 기호를 포함한 부등식의/, p(C1,'방정식과 부등식','연립일차부등식')], ['else', p(C1,'방정식과 부등식','이차부등식')]],
-    [[/연립일차/, p(SA,'방정식과 부등식','연립일차부등식'), p(JD,'문자와 식','연립일차부등식')],
+    [[/연립일차/, p(SA,'방정식과 부등식','연립일차부등식')],
      [/절댓값 기호를 (한|두) 개|절댓값 기호를 포함한 부등식의/, p(SA,'방정식과 부등식','절댓값 기호를 포함한 부등식')],
      ['else', p(SA,'방정식과 부등식','이차부등식')]],
     [['*', p(SA,'방정식과 부등식','여러 가지 부등식')]]],
@@ -274,7 +286,7 @@ const ROUTES = {
      ['else', p(GE,'평면벡터','평면벡터의 성분과 내적')]],
     [[/성분으로 나타낸|^벡터의 성분$/, p(GE,'평면벡터','평면벡터의 성분')], [/내적|벡터가 이루는 각/, p(GE,'평면벡터','평면벡터의 내적')]]],
 
-  /* 중등 (태그 = 학년) → 중등 수학 */
+  /* 중등 (태그 = 학년) → 학기 과목(JD 자리는 조립할 때 JD_SEM 으로 '중1-1' … 로 바뀐다) */
   ['중등|소인수분해']: [[[/공약수|최대공약수|서로소|공배수|최소공배수|약수와 배수의 개수/, p(JD,'수와 연산','최대공약수와 최소공배수')], ['else', p(JD,'수와 연산','소인수분해')]]],
   ['중등|정수와 유리수']: [[['*', p(JD,'수와 연산','정수와 유리수')]]],
   ['중등|유리수와 순환소수']: [[['*', p(JD,'수와 연산','유리수와 순환소수')]]],
@@ -289,7 +301,7 @@ const ROUTES = {
   ['중등|일차함수와 일차방정식의 관계']: [[['*', p(JD,'함수','일차함수와 일차방정식의 관계')]]],
   ['중등|이차함수와 그 그래프']: [[['*', p(JD,'함수','이차함수')]]],
   ['중등|좌표평면과 그래프']: [[[/정비례|반비례/, p(JD,'함수','정비례와 반비례')], ['else', p(JD,'함수','좌표평면과 그래프')]]],
-  ['중등|대푯값']: [[['*', p(JD,'확률과 통계','대푯값과 산포도')]], [[/줄기와 잎/, p(JD,'확률과 통계','자료의 정리')]]],
+  ['중등|대푯값']: [[['*', p(JD,'확률과 통계','대푯값'), p(JD,'확률과 통계','대푯값과 산포도')]], [[/줄기와 잎/, p(JD,'확률과 통계','자료의 정리')]]],   // 2022 개정: 대푯값은 중1-2 (예전 '대푯값과 산포도'에도 남김)
   ['중등|산포도']: [[['*', p(JD,'확률과 통계','대푯값과 산포도')]]],
   ['중등|경우의 수']: [[['*', p(JD,'확률과 통계','경우의 수와 확률')]]],
   ['중등|확률']: [[['*', p(JD,'확률과 통계','경우의 수와 확률'), p(JD,'확률과 통계','확률')]]],
@@ -317,19 +329,23 @@ function ruleHit(cond, row){
 /* ── 3. 조립 ── */
 function build(rows){
   const UNITS = {};                       // '과목|대단원|중단원' → { 소단원: { 유형: [] } }
-  const CURR = {};                        // 새로 생기는 과목·중단원 (초등 수학 등)
+  const CURR = {};                        // 새로 생기는 과목·중단원 (초등 학기 과목 등)
   const miss = [], unused = new Set(Object.keys(ROUTES));
   const put = (pathStr, sub, type)=>{
-    const [S, C, X] = pathStr.split('>');                  // 담는 중단원은 교육과정에도 (없으면 랩이 더함 — 이미 있으면 그대로)
+    let [S, C, X] = pathStr.split('>');                    // 담는 중단원은 교육과정에도 (없으면 랩이 더함 — 이미 있으면 그대로)
+    if(S === JD){ S = JD_OF[X]; if(!S) throw new Error('학기를 모르는 중등 중단원: '+X+' — JD_SEM 에 넣을 것'); }
     const ch = ((CURR[S] = CURR[S] || {})[C] = CURR[S][C] || []); if(!ch.includes(X)) ch.push(X);
-    const k = pathStr.split('>').join('|');
+    const k = [S, C, X].join('|');
     const n = UNITS[k] = UNITS[k] || {};
     (n[sub] = n[sub] || {})[type] = [];
   };
   for(const r of rows){
     if(r.lv === '초등'){
-      const grades = [...new Set(r.tag.split('/').map(t=>t.split('.')[0]).filter(Boolean))];
-      for(const g of grades) put(p('초등 수학', r.cat, r.sub), g+'학년', r.type);
+      for(const t of r.tag.split('/')){                    // '학년.학기.단원' → 초N-M > 대분류 > 소분류 > N단원
+        const m = t.match(/^([1-6])\.([12])\.(\d+)$/);
+        if(!m) throw new Error('초등 태그 형식이 다름: '+t+' ('+r.type+')');
+        put(p('초'+m[1]+'-'+m[2], r.cat, r.sub), m[3]+'단원', r.type);
+      }
       continue;
     }
     const key = (r.lv === '중등' ? '중등' : r.tag) + '|' + r.sub;
@@ -343,10 +359,13 @@ function build(rows){
     }
     if(!placed) miss.push(key+' :: '+r.type);
   }
-  for(const k of Object.keys(UNITS)) if(k.startsWith('초등 수학|')){   // 학년 순서대로
+  for(const k of Object.keys(UNITS)) if(/^초\d-\d\|/.test(k)){        // 단원 순서대로
     const n = UNITS[k]; UNITS[k] = Object.fromEntries(Object.keys(n).sort((a, b)=>parseInt(a) - parseInt(b)).map(g=>[g, n[g]]));
   }
-  return { UNITS, CURR, miss, unused:[...unused] };
+  // 과목 순서: 고등(나온 순서) → 중1-1 … 중3-2 → 초1-1 … 초6-2
+  const rank = s=>{ const m = s.match(/^([초중])(\d)-(\d)$/); return m ? (m[1] === '중' ? 100 : 200) + (+m[2])*10 + (+m[3]) : 0; };
+  const CURR2 = Object.fromEntries(Object.keys(CURR).map((s, i)=>[s, i]).sort((a, b)=>(rank(a[0]) - rank(b[0])) || (a[1] - b[1])).map(([s])=>[s, CURR[s]]));
+  return { UNITS, CURR: CURR2, miss, unused:[...unused] };
 }
 
 function lookup(rows){                     // (학교급, 소분류, 유형) → [대분류, 태그들]
@@ -370,8 +389,9 @@ if(require.main === module){
   const cnt = { 초등:0, 중등:0, 고등:0 }; rows.forEach(r=>cnt[r.lv]++);
   const out = `/* 자동 생성 파일 — 고치지 말 것. 원본: tools/data/studypeak-master.md, 생성: node tools/build-sp-units.js
  * 스터디피크 수학 마스터 유형표(초 ${cnt.초등} · 중 ${cnt.중등} · 고 ${cnt.고등} 유형)를 랩 단원 체계에 맞춰 나눈 것.
- * SP_MASTER_UNITS: '과목|대단원|중단원' → { 소단원(=스터디피크 소분류, 초등은 학년): { 유형: [] } } — lab/units-db.js 보다 우선.
- * SP_MASTER_CURR : 교육과정에 새로 더할 과목·대단원·중단원 (초등 수학 등).
+ * SP_MASTER_UNITS: '과목|대단원|중단원' → { 소단원(=스터디피크 소분류, 초등은 N단원): { 유형: [] } } — lab/units-db.js 보다 우선.
+ *                  중등·초등 과목은 학기별('중1-1' … '중3-2', '초1-1' … '초6-2').
+ * SP_MASTER_CURR : 교육과정에 새로 더할 과목·대단원·중단원 (초등 학기 과목 등).
  * SP_MASTER_LOOKUP: '학교급|소분류|유형' → [대분류(Category), 과목/학년 태그('/'로 여럿)] — LMS 엑셀의 대분류·지문 태그용. */
 window.SP_MASTER_COUNTS = ${JSON.stringify(cnt)};
 window.SP_MASTER_CURR = ${JSON.stringify(CURR)};
@@ -381,4 +401,4 @@ window.SP_MASTER_LOOKUP = ${JSON.stringify(lookup(rows)).replace(/\],"/g, '],\n"
   fs.writeFileSync(OUT, out);
   console.log(`lab/units-sp.js — 중단원 ${Object.keys(UNITS).length}개, 유형 행 ${rows.length}개 (초 ${cnt.초등} · 중 ${cnt.중등} · 고 ${cnt.고등})`);
 }
-module.exports = { parseMaster, build, lookup, ROUTES };
+module.exports = { parseMaster, build, lookup, ROUTES, JD_SEM };
