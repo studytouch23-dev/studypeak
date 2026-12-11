@@ -1,5 +1,5 @@
 // smoke73: 스터디피크 마스터 유형표(lab/units-sp.js, 원본 tools/data/studypeak-master.md) — 기본 단원 DB가 됨.
-//          소단원 = 스터디피크 소분류, 유형 = 원본 문자열 그대로(전각 ｏ·∑ 포함), 2022·2015 과목 양쪽, 초등 수학 과목 추가,
+//          소단원 = 스터디피크 소분류, 유형 = 원본 문자열 그대로(전각 ｏ·∑ 포함), 2022·2015 과목 양쪽, 중등·초등은 학기별 과목(중1-1 … · 초1-1 …),
 //          [스터디피크 유형표로 맞추기] 버튼(고친 단원 DB도 표 그대로 되돌림, 다른 단원은 유지), 문제 상세에서 선택
 const fs = require('fs');
 const path = require('path');
@@ -41,9 +41,9 @@ const check = (n, ok, x) => { console.log((ok?'PASS':'FAIL'), n, x!==undefined?(
     // 한 소분류가 여러 중단원으로 나뉨 (도함수의 활용 → 접선·평균값·증감…)
     out.split = { tan: T('미적분Ⅰ','미분','접선의 방정식','도함수의 활용').length, mvt: T('미적분Ⅰ','미분','평균값 정리','도함수의 활용'),
       vel: T('미적분Ⅰ','미분','속도와 가속도','도함수의 활용').length, um: T('수학Ⅱ','미분','도함수의 활용','도함수의 활용').length };
-    out.mid = { gcd: T('중등 수학','수와 연산','최대공약수와 최소공배수','소인수분해').includes('서로소'), pf: T('중등 수학','수와 연산','소인수분해','소인수분해').includes('서로소') };
-    out.elem = { subj: !!CURRICULUM['초등 수학'], chaps: Object.keys(CURRICULUM['초등 수학'] || {}), g5: T('초등 수학','수와 연산','약수와 배수','5학년'),
-      multi: unitSubs('초등 수학','수와 연산','덧셈과 뺄셈') };
+    out.mid = { gcd: T('중1-1','수와 연산','최대공약수와 최소공배수','소인수분해').includes('서로소'), pf: T('중1-1','수와 연산','소인수분해','소인수분해').includes('서로소') };
+    out.elem = { subj: !!CURRICULUM['초5-1'] && !CURRICULUM['초등 수학'], chaps: [...new Set(Object.keys(CURRICULUM).filter(s => /^초\d-\d$/.test(s)).flatMap(s => Object.keys(CURRICULUM[s])))], g5: T('초5-1','수와 연산','약수와 배수','2단원'),
+      multi: Object.keys(CURRICULUM).filter(s => /^초\d-\d$/.test(s) && (CURRICULUM[s]['수와 연산'] || []).includes('덧셈과 뺄셈')), nSem: Object.keys(CURRICULUM).filter(s => /^초\d-\d$/.test(s)).length };
     out.newSect = (CURRICULUM['공통수학1']['방정식과 부등식'] || []).includes('이차방정식') && T('공통수학1','방정식과 부등식','이차방정식','이차방정식').includes('이차방정식의 풀이');
     return out;
   }, b.UNITS);
@@ -53,7 +53,7 @@ const check = (n, ok, x) => { console.log((ok?'PASS':'FAIL'), n, x!==undefined?(
   check('유형 문자열 원본 그대로(전각 ｏ·∑·오타·작은따옴표)', Object.values(r.verbatim).every(Boolean), JSON.stringify(r.verbatim));
   check('도함수의 활용 → 접선·평균값·속도 중단원으로 나눠 담고, 묶음 중단원에는 전부', r.split.tan === 7 && r.split.mvt.join() === '롤의 정리,평균값의 정리,평균값 정리의 활용 및 변형' && r.split.vel === 5 && r.split.um === 31, JSON.stringify(r.split));
   check('중등: 소인수분해 → 최대공약수·최소공배수 중단원 분리', r.mid.gcd && !r.mid.pf, JSON.stringify(r.mid));
-  check('초등 수학 과목: 대단원 = 대분류, 소단원 = 학년', r.elem.subj && r.elem.chaps.includes('수와 연산') && r.elem.chaps.includes('실생활 적용') && r.elem.g5.length === 4 && r.elem.multi.join() === '1학년,2학년,3학년', JSON.stringify(r.elem));
+  check('초등: 학기별 과목(초1-1 … 초6-2) · 대단원 = 대분류 · 소단원 = N단원', r.elem.subj && r.elem.nSem === 12 && r.elem.chaps.includes('수와 연산') && r.elem.chaps.includes('실생활 적용') && r.elem.g5.length === 4 && r.elem.multi.join() === '초1-1,초1-2,초2-1,초3-1', JSON.stringify(r.elem));
   check('공통수학1 에 이차방정식 중단원 추가(풀이·활용 유형)', r.newSect);
 
   // [스터디피크 유형표로 맞추기]: 예전(랩 세분류) DB를 쓰던 사람도 표 그대로, 내 단원은 유지
@@ -61,32 +61,32 @@ const check = (n, ok, x) => { console.log((ok?'PASS':'FAIL'), n, x!==undefined?(
     const own = unitsOwnPreset(); own[ukey('학원 자체','특강','내 단원')] = { '내 소단원': { '내 유형': [] } };
     localStorage.setItem('sp-lab-units', JSON.stringify(own)); UNITS_CACHE = null;
     const before = unitSubs('수학Ⅰ','수열','등차수열');
-    delete CURRICULUM['초등 수학']; saveCurriculum();
+    delete CURRICULUM['초5-1']; saveCurriculum();
     go('tags'); renderTags();
     const btn = [...document.querySelectorAll('#view-tags button')].find(x => /스터디피크 유형표로 맞추기/.test(x.textContent));
     btn.click();
     await new Promise(r => setTimeout(r, 100));
     const saved = JSON.parse(localStorage.getItem('sp-lab-units'));
     return { btn: !!btn, before, after: unitSubs('수학Ⅰ','수열','등차수열'), mine: unitSubs('학원 자체','특강','내 단원'),
-      elem: !!CURRICULUM['초등 수학'] && !!JSON.parse(localStorage.getItem('sp-lab-curriculum'))['초등 수학'],
-      saved: !!saved[ukey('초등 수학','수와 연산','약수와 배수')], toast: ($('#toast') || {}).textContent || '' };
+      elem: !!CURRICULUM['초5-1'] && !!JSON.parse(localStorage.getItem('sp-lab-curriculum'))['초5-1'],
+      saved: !!saved[ukey('초5-1','수와 연산','약수와 배수')], toast: ($('#toast') || {}).textContent || '' };
   });
   check('맞추기 버튼: 표 그대로 바뀌고 내 단원은 유지, 초등 과목 복구·저장', ap.btn && ap.before.join() === '등차수열' && ap.after.join() === '등차수열과 등비수열' && ap.mine.length === 1 && ap.elem && ap.saved, JSON.stringify(ap));
 
   // 문제 상세에서 스터디피크 유형 고르기
   const det = await page.evaluate(async () => {
-    const p = { id:'S1', question:'q', answer:'1', solution:'s', subject:'초등 수학', chapter:'수와 연산', section:'약수와 배수', grade:'', srcType:'기출', srcName:'u', difficulty:2, tags:[], reviewed:true, images:[], choices:[], createdAt:1, updatedAt:1 };
+    const p = { id:'S1', question:'q', answer:'1', solution:'s', subject:'초5-1', chapter:'수와 연산', section:'약수와 배수', grade:'', srcType:'기출', srcName:'u', difficulty:2, tags:[], reviewed:true, images:[], choices:[], createdAt:1, updatedAt:1 };
     await saveProblem(p); state.problems.push(lightenProblem(p));
     await openDetail('S1');
     const subs = [...$('#e-sub').options].map(o => o.value);
-    $('#e-sub').value = '5학년'; $('#e-sub').dispatchEvent(new Event('change'));
+    $('#e-sub').value = '2단원'; $('#e-sub').dispatchEvent(new Event('change'));
     const types = [...$('#e-utype').options].map(o => o.value);
     $('#e-utype').value = '공약수와 최대공약수'; $('#e-utype').dispatchEvent(new Event('change'));
     await saveDetail('S1');
     const got = await DB.get('problems','S1');
     return { subs, types, got: [got.subsection, got.utype] };
   });
-  check('문제 상세: 초등 단원 → 학년 → 스터디피크 유형 선택·저장', det.subs.includes('5학년') && det.types.length === 5 && det.got.join() === '5학년,공약수와 최대공약수', JSON.stringify(det));
+  check('문제 상세: 초등 학기 과목 → 단원 → 스터디피크 유형 선택·저장', det.subs.includes('2단원') && det.types.length === 5 && det.got.join() === '2단원,공약수와 최대공약수', JSON.stringify(det));
 
   check('페이지 오류 없음', errors.length === 0, errors.join(' / '));
   await lab.close();

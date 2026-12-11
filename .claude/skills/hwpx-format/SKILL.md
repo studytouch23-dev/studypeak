@@ -58,6 +58,10 @@ BinData/imageN.jpg        이미지 (registerHwpxBin)
   (10pt 기준: 라틴 520, 한글 1050 hwpunit/자, 분수=max(분자,분모)+500, 첨자 62%).
 - 그림: `<hp:pic>` (orgSz/curSz/renderingInfo/`<hc:img binaryItemIDRef>`/imgRect/imgClip/
   imgDim/sz/pos/outMargin) — `hwpxPic()`. px→hwpunit: 스케일2 크롭 기준 ×50, 본문 최대폭 42000.
+  **크기 두 가지를 섞지 말 것**: 놓이는 크기(orgSz·curSz·imgRect·sz) = 화면에 보일 크기(hwpunit, 크롭 px×50×배율),
+  그림 자체의 크기(`imgClip` right/bottom·`imgDim`) = **그림 파일 픽셀 × 75**(96dpi 기준 1px = 75 hwpunit) — `hwpxPic(binId, w, h, pxW, pxH)`.
+  imgClip 을 놓이는 크기로 적으면 HWPX 는 멀쩡해 보여도 HWP(rhwp 변환 → 그림 레코드의 자르기 범위)에서는 그림의 왼쪽 위 일부만
+  확대되어 보인다(자르기 범위 < 그림). 확인: `tests/smoke96.js` 가 .hwp 의 SHAPE_COMPONENT_PICTURE 레코드를 직접 읽는다.
 - 단위: 1 hwpunit = 1/7200 inch. A4 = 59528×84188, 본문폭(여백 8504×2 제외) ≈ 42520.
 
 ## 한글 수식 스크립트 ↔ LaTeX
@@ -77,6 +81,7 @@ BinData/imageN.jpg        이미지 (registerHwpxBin)
 | `LEQ/le, GEQ/ge, !=` | `\le \ge \ne` | 소문자 `le`도 실파일에 등장 |
 | `cases{a # b}` | `\begin{cases}a\\b\end{cases}` | `#`=행 구분 |
 | `vec X` / `vec{X}` / `bar{X}` | `\vec{X}` / `\overline{X}` | 중괄호 없는 형태도 옴 |
+| `dyad{AB}` | `\overleftrightarrow{AB}` | 직선 AB(양쪽 화살표). 내보낼 때 `\overrightarrow` → `vec`, 호(`\overgroup`·`\overarc`) → `arch` |
 | `rm, it` | 제거 | 서체 전환. 내보내기는 `\mathrm/\text/\operatorname/\mathbf → rm`, `\mathit → it` |
 | `PI, SIGMA, DELTA…`(전부 대문자) | `\Pi \Sigma \Delta…` | 대문자 그리스는 대문자 토큰. 소문자 `pi`=π와 구분 |
 | `{}_{3} H _{2}` | `_{3}H_{2}` (조합·중복순열) | 첨자로 시작하면 빈 그룹 `{}`를 앞에 붙여야 렌더됨 — 내보내기가 `^/_` 선행 시 자동 보정 |

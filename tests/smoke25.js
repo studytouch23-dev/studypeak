@@ -66,7 +66,7 @@ const check = (n, ok, x) => { console.log((ok?'PASS':'FAIL'), n, x!==undefined?(
       daesu: Object.keys(PRESET_CURRICULUM['대수']||{}),
       mj2: Object.keys(PRESET_CURRICULUM['미적분Ⅱ']||{}) };
   });
-  check('과목 14개(2022 개정 5과목 + 초등 수학)', info.nSub===14 && info.subs.includes('초등 수학'), info.subs.join(','));
+  check('과목 30개(고등 12 + 중등 학기별 6 + 초등 학기별 12)', info.nSub===30 && info.subs.includes('공통수학1') && info.subs.includes('중1-2') && info.subs.includes('초6-2') && !info.subs.includes('중등 수학') && !info.subs.includes('초등 수학'), info.subs.join(','));
   check('세부 단원 220개 이상', info.sect>=220, info.chap+'대단원 / '+info.sect+'중단원');
   check('공통수학1 행렬 신설', !!info.matrix && info.matrix.length>=3, (info.matrix||[]).join(','));
   check('대수·미적분Ⅱ 구성', info.daesu.length===3 && info.mj2.length===3, info.daesu.join(','));
@@ -75,6 +75,10 @@ const check = (n, ok, x) => { console.log((ok?'PASS':'FAIL'), n, x!==undefined?(
   const missing = await page.evaluate((OLD) => {
     const out = [];
     for(const [s,chs] of Object.entries(OLD)){
+      if(s === '중등 수학'){                                   // 학기별 과목으로 나뉨 — 대단원·중단원 이름은 그대로, 과목만 SEM_OF 로
+        for(const [c,sects] of Object.entries(chs)) for(const sec of sects){ const sem = SEM_OF[sec]; if(!sem || !(PRESET_CURRICULUM[sem][c]||[]).includes(sec)) out.push(s+'>'+c+'>'+sec); }
+        continue;
+      }
       if(!PRESET_CURRICULUM[s]){ out.push(s); continue; }
       for(const [c,sects] of Object.entries(chs)){
         if(!PRESET_CURRICULUM[s][c]){ out.push(s+'>'+c); continue; }
